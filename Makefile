@@ -2,6 +2,8 @@
 # GTK 2.24 + Cairo. Compila en Slackware 15.0 (también 32 bits) y en cualquier Linux o BSD con GTK 2.24.
 #
 #   make            programa
+#   make test       pruebas del núcleo (no necesitan GTK)
+#   make asan       pruebas con AddressSanitizer y UBSan
 #   make install    PREFIX=/usr/local, DESTDIR para paquetes
 
 PREFIX    ?= /usr/local
@@ -35,14 +37,19 @@ MO      = $(LINGUAS:%=locale/%/LC_MESSAGES/telescopium.mo)
 I18N    = -DGETTEXT_PACKAGE='"telescopium"' -DLOCALEDIR='"$(LOCALEDIR)"'
 
 APP  = telescopium
-# Por ahora solo la presentación y los módulos comunes de la familia; el simulador llega en la 0.1.
-CORE =
-SRC  = src/splash.o src/app_icon.o src/sculptor_icons.o src/i18n.o src/app.o
+# core/: sin GTK. fft viene de Photometria (por Planetographia), json de Uranographia, profile de Ephemerides
+# (el perfil del observador compartido); optics y scopes son propios.
+CORE = core/fft.o core/json.o core/profile.o core/optics.o core/scopes.o
+SRC  = src/settings.o src/sim.o src/draw.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o \
+       src/tp_icons.o src/i18n.o src/app.o
 
 all: $(APP) $(MO)
 
-$(APP): $(SRC)
+$(APP): $(CORE) $(SRC)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(GTK_LIBS) $(LDLIBS)
+
+core/%.o: core/%.c core/*.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(I18N) -c -o $@ $<
 
 src/%.o: src/%.c src/*.h core/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Wno-deprecated-declarations -DDATADIR='"$(DATADIR)"' $(I18N) $(GTK_CFLAGS) -c -o $@ $<
@@ -54,9 +61,20 @@ locale/%/LC_MESSAGES/telescopium.mo: po/%.po
 # po/telescopium.pot desde las fuentes, y las traducciones al día con él
 pot:
 	xgettext --from-code=UTF-8 -k_ -kN_ -kC_:1c,2 -kngettext:1,2 --add-comments=TRANSLATORS: --package-name=Telescopium \
-	  --msgid-bugs-address=https://github.com/sculptor-astro-soft/telescopium/issues -o po/telescopium.pot src/*.c
+	  --msgid-bugs-address=https://github.com/sculptor-astro-soft/telescopium/issues -o po/telescopium.pot core/*.c src/*.c
 update-po: pot
 	for l in $(LINGUAS); do msgmerge -q --backup=none -U po/$$l.po po/telescopium.pot; msgattrib --no-obsolete -o po/$$l.po po/$$l.po; done
+
+tests/test_core: tests/test_core.c $(CORE:.o=.c) core/*.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/test_core.c $(CORE:.o=.c) $(LDLIBS)
+
+test: tests/test_core
+	./tests/test_core
+
+asan:
+	$(CC) $(CPPFLAGS) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lm
+	./tests/test_core_asan
 
 # Sin «install -D» (GNU): así también anda con el install de los BSD.
 SHARE = $(DESTDIR)$(PREFIX)/share
@@ -75,7 +93,7 @@ install: $(APP) $(MO)
 	  install -m 644 art/icon/telescopium-$$s.png $(SHARE)/icons/hicolor/$${s}x$${s}/apps/telescopium.png; fi; done
 	mkdir -p $(SHARE)/icons/hicolor/scalable/apps
 	install -m 644 art/icon/telescopium.svg $(SHARE)/icons/hicolor/scalable/apps/
-	install -m 644 README.md $(SHARE)/doc/telescopium/
+	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/telescopium/
 
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(SHARE)/applications/telescopium.desktop
@@ -84,7 +102,7 @@ uninstall:
 
 clean:
 	rm -rf locale
-	rm -f $(APP) src/*.o
+	rm -f $(APP) core/*.o src/*.o tests/test_core tests/test_core_asan
 
 # Redibuja los PNG del medallón, art/icon, src/app_icon_img.h y src/splash_img.h desde art/splash/telescopium.svg
 # (el medallón se dibuja en uranographia/tools/splash_art.py; necesita rsvg-convert).
@@ -94,4 +112,4 @@ art:
 	python3 tools/png2c.py art/splash/telescopium-168.png src/splash_img.h
 	python3 tools/app_icon.py art/splash/telescopium.svg telescopium art/icon && mv art/icon/app_icon_img.h src/
 
-.PHONY: art all install uninstall clean pot update-po
+.PHONY: art all test asan install uninstall clean pot update-po
