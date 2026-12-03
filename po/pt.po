@@ -3,9 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Telescopium\n"
-"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/telescopium/"
-"issues\n"
-"POT-Creation-Date: 2026-12-03 12:36-0300\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/telescopium/issues\n"
+"POT-Creation-Date: 2026-12-03 12:46-0300\n"
 "PO-Revision-Date: 2026-12-02\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Português\n"
@@ -87,11 +86,11 @@ msgstr "câmera"
 #: src/app.c:120
 #, c-format
 msgid ""
-"<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %.3f λ   ·   RMS %.3f λ   ·   λ/"
-"D %.3f″   ·   star test ±%.1f λ = ±%.2f mm%s"
+"<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %.3f λ   ·   RMS %.3f λ   ·   "
+"λ/D %.3f″   ·   star test ±%.1f λ = ±%.2f mm%s"
 msgstr ""
-"<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %.3f λ   ·   RMS %.3f λ   ·   λ/"
-"D %.3f″   ·   star test ±%.1f λ = ±%.2f mm%s"
+"<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %.3f λ   ·   RMS %.3f λ   ·   "
+"λ/D %.3f″   ·   star test ±%.1f λ = ±%.2f mm%s"
 
 #: src/app.c:136
 msgid "No hay memoria para la simulación."
@@ -110,7 +109,8 @@ msgstr "%.3f P-V"
 #: src/app.c:205
 msgid ""
 "Sin aberraciones: el telescopio perfecto, con su obstrucción y su araña."
-msgstr "Sem aberrações: o telescópio perfeito, com sua obstrução e sua aranha."
+msgstr ""
+"Sem aberrações: o telescópio perfeito, com sua obstrução e sua aranha."
 
 #: src/app.c:215
 #, c-format
@@ -157,7 +157,8 @@ msgstr "Tirar “%s” da lista do Telescopium?"
 msgid ""
 "Sigue en el perfil compartido, para las otras apps de Sculptor Astro Soft."
 msgstr ""
-"Continua no perfil compartilhado, para os outros apps da Sculptor Astro Soft."
+"Continua no perfil compartilhado, para os outros apps da Sculptor Astro "
+"Soft."
 
 #: src/app.c:441
 msgid "Guardar la vista en PNG"
@@ -493,27 +494,19 @@ msgstr ""
 msgid "Instrumentos"
 msgstr "Instrumentos"
 
-#: src/app.c:846
-msgid ""
-"Óptica del telescopio y seeing: el star test, la simulación de la óptica de "
-"cualquier telescopio y la medición del seeing."
-msgstr ""
-"Óptica do telescópio e seeing: o star test, a simulação da óptica de "
-"qualquer telescópio e a medição do seeing."
-
-#: src/app.c:849
+#: src/app.c:848
 msgid "Leyendo los instrumentos…"
 msgstr "Lendo os instrumentos…"
 
-#: src/app.c:851
+#: src/app.c:850
 msgid "Armando la ventana…"
 msgstr "Montando a janela…"
 
-#: src/app.c:867
+#: src/app.c:866
 msgid "Calculando la primera simulación…"
 msgstr "Calculando a primeira simulação…"
 
-#: src/app.c:874
+#: src/app.c:873
 #, c-format
 msgid "Telescopium %s — F1 muestra las teclas"
 msgstr "Telescopium %s — F1 mostra as teclas"
@@ -523,27 +516,20 @@ msgstr "Telescopium %s — F1 mostra as teclas"
 msgid ""
 "Uso:\n"
 "  telescopium                          la ventana\n"
-"  telescopium --list                   los instrumentos (los del perfil "
-"compartido y los propios)\n"
-"  telescopium --sim [opciones]         simular sin ventana: informe, vistas "
-"en PNG, curvas en CSV\n"
+"  telescopium --list                   los instrumentos (los del perfil compartido y los propios)\n"
+"  telescopium --sim [opciones]         simular sin ventana: informe, vistas en PNG, curvas en CSV\n"
 "\n"
 "El telescopio (por defecto el último que se usó en la ventana):\n"
 "  --instrument NOMBRE   uno de la lista (o el principio de su nombre)\n"
-"  --type T              achromat, apochromat, newtonian, cassegrain, ritchey-"
-"chretien, sct, maksutov, other\n"
+"  --type T              achromat, apochromat, newtonian, cassegrain, ritchey-chretien, sct, maksutov, other\n"
 "  --aperture MM  --focal MM\n"
-"  --obstruction F       obstrucción central, fracción del diámetro (0,33) o "
-"en %% (33%%)\n"
+"  --obstruction F       obstrucción central, fracción del diámetro (0,33) o en %% (33%%)\n"
 "  --vanes N  --vane-mm MM  --vane-angle GRADOS     la araña\n"
 "\n"
 "Las aberraciones (ondas RMS, o P-V con --pv):\n"
-"  --defocus C  --spherical C  --spherical2 C  --astigmatism C  --coma C  --"
-"trefoil C  --turned-edge C\n"
-"  --astigmatism-angle G  --coma-angle G  --trefoil-angle G  --turned-edge-"
-"start R (0,85)\n"
-"  --pv                  los coeficientes son el pico a valle de cada "
-"término\n"
+"  --defocus C  --spherical C  --spherical2 C  --astigmatism C  --coma C  --trefoil C  --turned-edge C\n"
+"  --astigmatism-angle G  --coma-angle G  --trefoil-angle G  --turned-edge-start R (0,85)\n"
+"  --pv                  los coeficientes son el pico a valle de cada término\n"
 "  --perfect             sin aberraciones\n"
 "\n"
 "La simulación y las salidas:\n"
@@ -561,25 +547,19 @@ msgid ""
 msgstr ""
 "Uso:\n"
 "  telescopium                          a janela\n"
-"  telescopium --list                   os instrumentos (os do perfil "
-"compartilhado e os próprios)\n"
-"  telescopium --sim [opções]           simular sem janela: relatório, vistas "
-"em PNG, curvas em CSV\n"
+"  telescopium --list                   os instrumentos (os do perfil compartilhado e os próprios)\n"
+"  telescopium --sim [opções]           simular sem janela: relatório, vistas em PNG, curvas em CSV\n"
 "\n"
 "O telescópio (por padrão o último usado na janela):\n"
 "  --instrument NOME     um da lista (ou o começo do seu nome)\n"
-"  --type T              achromat, apochromat, newtonian, cassegrain, ritchey-"
-"chretien, sct, maksutov, other\n"
+"  --type T              achromat, apochromat, newtonian, cassegrain, ritchey-chretien, sct, maksutov, other\n"
 "  --aperture MM  --focal MM\n"
-"  --obstruction F       obstrução central, fração do diâmetro (0.33) ou em "
-"%% (33%%)\n"
+"  --obstruction F       obstrução central, fração do diâmetro (0.33) ou em %% (33%%)\n"
 "  --vanes N  --vane-mm MM  --vane-angle GRAUS      a aranha\n"
 "\n"
 "As aberrações (ondas RMS, ou P-V com --pv):\n"
-"  --defocus C  --spherical C  --spherical2 C  --astigmatism C  --coma C  --"
-"trefoil C  --turned-edge C\n"
-"  --astigmatism-angle G  --coma-angle G  --trefoil-angle G  --turned-edge-"
-"start R (0.85)\n"
+"  --defocus C  --spherical C  --spherical2 C  --astigmatism C  --coma C  --trefoil C  --turned-edge C\n"
+"  --astigmatism-angle G  --coma-angle G  --trefoil-angle G  --turned-edge-start R (0.85)\n"
 "  --pv                  os coeficientes são o pico a vale de cada termo\n"
 "  --perfect             sem aberrações\n"
 "\n"
@@ -669,11 +649,11 @@ msgstr "Star test a ±%.1f ondas: ±%.3f mm na focalizadora\n"
 #: src/cli.c:128
 #, c-format
 msgid ""
-"Cámara %s, píxel de %.2f µm: %.3f″/px, %.2f px por λ/D (Nyquist pide 2: f/"
-"%.1f)\n"
+"Cámara %s, píxel de %.2f µm: %.3f″/px, %.2f px por λ/D (Nyquist pide 2: "
+"f/%.1f)\n"
 msgstr ""
-"Câmera %s, pixel de %.2f µm: %.3f″/px, %.2f px por λ/D (Nyquist pede 2: f/"
-"%.1f)\n"
+"Câmera %s, pixel de %.2f µm: %.3f″/px, %.2f px por λ/D (Nyquist pede 2: "
+"f/%.1f)\n"
 
 #: src/cli.c:162
 #, c-format
@@ -801,8 +781,8 @@ msgstr "_Idioma:"
 
 #: src/dialogs.c:213
 msgid ""
-"<small>El idioma es el mismo para todas las apps de Sculptor Astro Soft.</"
-"small>"
+"<small>El idioma es el mismo para todas las apps de Sculptor Astro "
+"Soft.</small>"
 msgstr ""
 "<small>O idioma é o mesmo para todos os apps da Sculptor Astro Soft.</small>"
 
@@ -886,27 +866,20 @@ msgstr "Teclas"
 #, c-format
 msgid ""
 "Sculptor Telescopium %s\n"
-"Optics and seeing, tested and measured\n"
+"Telescope optics simulation, star test, diffraction and atmospheric seeing\n"
 "\n"
-"Óptica del telescopio y seeing para aficionados y estudiantes: análisis del "
-"star test, simulación óptica y medición del seeing, para cualquier "
-"telescopio. La hermana de escritorio de Star Test Analyzer y Seeing "
-"Analyzer.\n"
+"Óptica del telescopio y seeing para aficionados y estudiantes: análisis del star test, simulación óptica y medición del seeing, para cualquier telescopio. La hermana de escritorio de Star Test Analyzer y Seeing Analyzer.\n"
 "\n"
-"La imagen de la estrella se calcula por difracción de Fraunhofer (FFT de la "
-"pupila), con los polinomios de Zernike normalizados de Noll.\n"
+"La imagen de la estrella se calcula por difracción de Fraunhofer (FFT de la pupila), con los polinomios de Zernike normalizados de Noll.\n"
 "\n"
 "Sculptor Astro Soft · software libre, GPL v3 o posterior."
 msgstr ""
 "Sculptor Telescopium %s\n"
-"Optics and seeing, tested and measured\n"
+"Telescope optics simulation, star test, diffraction and atmospheric seeing\n"
 "\n"
-"Óptica do telescópio e seeing para amadores e estudantes: análise do star "
-"test, simulação óptica e medição do seeing, para qualquer telescópio. A irmã "
-"de desktop do Star Test Analyzer e do Seeing Analyzer.\n"
+"Óptica do telescópio e seeing para amadores e estudantes: análise do star test, simulação óptica e medição do seeing, para qualquer telescópio. A irmã de desktop do Star Test Analyzer e do Seeing Analyzer.\n"
 "\n"
-"A imagem da estrela é calculada por difração de Fraunhofer (FFT da pupila), "
-"com os polinômios de Zernike normalizados de Noll.\n"
+"A imagem da estrela é calculada por difração de Fraunhofer (FFT da pupila), com os polinômios de Zernike normalizados de Noll.\n"
 "\n"
 "Sculptor Astro Soft · software livre, GPL v3 ou posterior."
 
@@ -1027,8 +1000,8 @@ msgid ""
 "<b>Energía encerrada</b>   50 %% en un radio de %.2f λ/D (%.2f″), 80 %% en "
 "%.2f λ/D (%.2f″)"
 msgstr ""
-"<b>Energia encerrada</b>   50 %% num raio de %.2f λ/D (%.2f″), 80 %% em %.2f "
-"λ/D (%.2f″)"
+"<b>Energia encerrada</b>   50 %% num raio de %.2f λ/D (%.2f″), 80 %% em %.2f"
+" λ/D (%.2f″)"
 
 #: src/draw.c:492
 #, c-format
@@ -1061,8 +1034,8 @@ msgstr ""
 
 #: src/i18n.c:105
 msgid ""
-"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
-"Soft."
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
+" Soft."
 msgstr ""
 "O novo idioma aparecerá na próxima vez que os aplicativos da Sculptor Astro "
 "Soft forem abertos."
@@ -1083,16 +1056,16 @@ msgstr "_OK"
 msgid "Idioma:"
 msgstr "Idioma:"
 
-#: src/splash.c:138
+#: src/splash.c:166
 #, c-format
 msgid "versión %s · software libre, GPL v3"
 msgstr "versão %s · software livre, GPL v3"
 
-#: src/splash.c:178
+#: src/splash.c:217
 #, c-format
 msgid "Iniciando…"
 msgstr "Iniciando…"
 
-#: src/splash.c:195
+#: src/splash.c:234
 msgid "Listo."
 msgstr "Pronto."

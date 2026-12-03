@@ -1,6 +1,6 @@
 # Telescopium
 
-*Optics and seeing, tested and measured*
+*Telescope optics simulation, star test, diffraction and atmospheric seeing*
 
 **Telescopium** es la app de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft) sobre **el telescopio y
 la atmósfera**, para el escritorio Unix: simular la óptica de cualquier telescopio (como Aberrator), analizar el

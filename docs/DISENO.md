@@ -19,8 +19,8 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
   crestas. **Sin texto**, como todos los medallones. Se dibuja en `uranographia/tools/splash_art.py`
   (`telescopium()`); quedan las variantes `telescopium-b` (el mismo refractor con las figuras intra, foco y extra
   calculadas) y `telescopium-c` (un Cassegrain, con la sombra del secundario y la araña).
-- **Lema** (la línea en inglés): «Optics and seeing, tested and measured». Descripción traducible: «Óptica del
-  telescopio y seeing: el star test, la simulación de la óptica de cualquier telescopio y la medición del seeing.»
+- **Presentación** (3-dic): como en toda la familia, debajo del nombre va solo el texto descriptivo, sin frase corta en
+  itálica: «Telescope optics simulation, star test, diffraction and atmospheric seeing».
 - **Licencia**: GPL v3 o posterior, como la familia.
 - **Unidades**: aberraciones en ondas de la longitud de onda de trabajo, como coeficientes de Zernike normalizados
   de Noll (RMS 1 por término sobre la pupila sin obstruir), con la opción de escribirlas como el P-V de cada término.

@@ -842,9 +842,8 @@ int main(int argc, char **argv)
         for (int i = 0; def && def[i] && i < 8; i++) snprintf(a->rc_default[a->n_rc_default++], 512, "%s", def[i]);
     }
     app_apply_theme(a);
-    const SplashText st = { "Telescopium", "Optics and seeing, tested and measured",
-        N_("Óptica del telescopio y seeing: el star test, la simulación de la óptica de cualquier telescopio y la "
-           "medición del seeing."), TS_VERSION };
+    const SplashText st = { "Telescopium", "Telescope optics simulation, star test, diffraction and atmospheric seeing",
+                            TS_VERSION };
     if (a->st.splash) splash_show(splash_png, sizeof splash_png, &st);
     splash_step(0.25, _("Leyendo los instrumentos…"));
     ts_scopes_load_all(&a->scopes);

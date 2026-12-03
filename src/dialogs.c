@@ -257,7 +257,7 @@ void ts_keys_dialog(App *a)
 void ts_about_dialog(App *a)
 {
     GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_MESSAGE_INFO, GTK_BUTTONS_CLOSE,
-               _("Sculptor Telescopium %s\nOptics and seeing, tested and measured\n\n"
+               _("Sculptor Telescopium %s\nTelescope optics simulation, star test, diffraction and atmospheric seeing\n\n"
                  "Óptica del telescopio y seeing para aficionados y estudiantes: análisis del star test, simulación "
                  "óptica y medición del seeing, para cualquier telescopio. La hermana de escritorio de Star Test "
                  "Analyzer y Seeing Analyzer.\n\n"
