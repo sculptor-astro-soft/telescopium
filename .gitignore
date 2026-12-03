@@ -1,0 +1,6 @@
+/telescopium
+/tests/test_core
+/tests/test_core_asan
+*.o
+*.tmp[0-9]*
+locale/

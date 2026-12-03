@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Sculptor Telescopium
+GenericName=Telescope optics and seeing
+GenericName[es]=Óptica del telescopio y seeing
+GenericName[fr]=Optique du télescope et seeing
+GenericName[pt]=Óptica do telescópio e seeing
+Comment=Star test analysis, optical simulation and seeing measurement, for any telescope
+Comment[es]=Análisis del star test, simulación óptica y medición del seeing, para cualquier telescopio
+Comment[fr]=Analyse du star test, simulation optique et mesure du seeing, pour n'importe quel télescope
+Comment[pt]=Análise do star test, simulação óptica e medição do seeing, para qualquer telescópio
+Exec=telescopium
+Icon=telescopium
+Terminal=false
+Categories=Education;Science;Astronomy;Physics;

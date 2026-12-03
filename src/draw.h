@@ -1,0 +1,33 @@
+/* Telescopium — el dibujo de las vistas con Cairo y Pango: la estrella en foco, el star test, el frente de onda, la
+ * MTF y la energía encerrada. Sin widgets: lo usan la ventana y la línea de comandos (que lo guarda en PNG).
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#ifndef TS_DRAW_H
+#define TS_DRAW_H
+
+#include <cairo.h>
+#include "sim.h"
+
+enum { V_FOCUS, V_STARTEST, V_WAVE, V_MTF, V_EE, V_N };
+extern const char *const V_KEYS[V_N];          /* "focus", "startest", "wavefront", "mtf", "ee" */
+enum { ST_LINEAR, ST_GAMMA, ST_LOG, ST_N };
+
+typedef struct {
+    int    view;
+    int    night;
+    int    stretch;         /* ST_* */
+    double gamma;           /* para ST_GAMMA */
+    double zoom;            /* medio campo de la imagen en foco, λ/D */
+    int    interferogram;   /* frente de onda: mapa de colores o franjas */
+    double fringes;         /* franjas de inclinación del interferograma */
+    int    show_xy;         /* MTF: también los cortes en x e y */
+} DrawOpts;
+
+void draw_opts_default(DrawOpts *o);
+void draw_view(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o);
+/* La pupila del telescopio vista de frente (obstrucción y araña), para las fichas y el editor. */
+void draw_pupil(cairo_t *cr, double cx, double cy, double r, const TsScope *sc, int night);
+
+/* Texto con marcado de Pango; align 0 izquierda, 1 centro, 2 derecha; y es la línea de base. Devuelve el ancho. */
+double dr_text(cairo_t *cr, const char *font, const char *markup, double x, double y, int align);
+
+#endif
