@@ -4,6 +4,10 @@
 #include "../core/profile.h"
 #include "../core/scopes.h"
 #include "../core/studies.h"
+#include "../core/image.h"
+#include "../core/ser.h"
+#include "../core/ststack.h"
+#include "../core/stfit.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -303,8 +307,135 @@ static void test_studies(void)
     unsetenv("XDG_DATA_HOME");
 }
 
+/* El ajuste del star test contra el de startest-android (Python) con las imágenes de ejemplo: 80 mm f/15, píxel
+ * 1,45 µm, 540 nm, canal verde, escala fija. Allí da RMS 0,041 λ, Strehl 0,937, residuo 0,0231. */
+static void test_startest(int quick)
+{
+    TsImage e, i;
+    char err[200];
+    int a = ts_png_read("tests/data/baader_extrafocal_4w.png", TS_CH_G, &e, err, sizeof err);
+    int b = ts_png_read("tests/data/baader_intrafocal_4w.png", TS_CH_G, &i, err, sizeof err);
+    CHECK(!a && !b, "no se leyeron las imágenes de ejemplo: %s", err);
+    if (a || b) return;
+    CHECK(e.w == 512 && e.h == 512 && e.maxval == 255, "PNG %dx%d", e.w, e.h);
+    TsStOpts o;
+    ts_st_opts_default(&o);
+    o.aperture = 80; o.focal = 1200; o.pixel_um = 1.45; o.lambda_nm = 540;
+    if (quick) { o.max_nfev = 8; o.nstarts = 1; }
+    TsStResult r;
+    int ok = ts_st_fit(&e, &i, &o, &r, NULL, NULL, NULL);
+    CHECK(!ok && r.ok, "el ajuste falló: %s", r.err);
+    CHECK(r.bin == 2 && r.crop == 192, "bin %d recorte %d", r.bin, r.crop);
+    NEAR(r.disk_extra, 255, 3, "disco extra (px)");
+    NEAR(r.disk_intra, 270, 3, "disco intra (px)");
+    NEAR(r.w20e0, 5.71, 0.05, "W20 extra inicial");
+    if (!quick) {
+        NEAR(r.p[0], 6.450, 0.03, "W20 extra");
+        NEAR(r.p[1], 6.847, 0.03, "W20 intra");
+        NEAR(ts_st_z(&r, 7), 0.029, 0.003, "Z7");
+        NEAR(ts_st_z(&r, 6), -0.021, 0.003, "Z6");
+        NEAR(r.all.rms, 0.041, 0.003, "RMS");
+        NEAR(r.all.strehl, 0.937, 0.01, "Strehl");
+        NEAR(r.nocoma.strehl, 0.969, 0.01, "Strehl sin coma");
+        NEAR(r.residual, 0.0231, 0.001, "residuo");
+        CHECK(r.rms_lo < r.all.rms + 0.002 && r.rms_hi > r.all.rms - 0.002, "rango RMS %.4f–%.4f", r.rms_lo, r.rms_hi);
+        CHECK(r.nwarn == 0, "%d avisos (el primero %d)", r.nwarn, r.nwarn ? r.warn[0].code : 0);
+    }
+    CHECK(r.mex && r.dex, "faltan las imágenes del ajuste");
+    if (!quick) {
+        /* las mismas aberraciones como las de una simulación: el mismo RMS en el mejor foco */
+        TsAberr ab;
+        ts_startest_to_aberr(&r, 1, &ab);
+        TsScope sc;
+        ts_scope_init(&sc);
+        TsPupil pu;
+        ts_pupil_make(&pu, &sc, &ab, 256);
+        NEAR(pu.rms, r.all.rms, 0.003, "RMS de la pupila con las aberraciones del ajuste");
+        ts_pupil_free(&pu);
+        NEAR(ab.c[TS_AB_COMA], hypot(0.0293, 0.0024), 0.003, "coma");
+        NEAR(ab.angle[TS_AB_COMA], atan2(0.0293, 0.0024) * 180 / M_PI, 6, "ángulo de la coma");
+    }
+    /* el estudio: el resultado y las imágenes, guardados y leídos */
+    {
+        char dir[] = "/tmp/ts_st_XXXXXX";
+        if (mkdtemp(dir)) {
+            setenv("XDG_DATA_HOME", dir, 1);
+            TsStudy s, t;
+            ts_study_new(&s, TS_STUDY_STARTEST, NULL);
+            snprintf(s.st.extra, sizeof s.st.extra, "/fotos/extra.png");
+            s.st.pixel_um = 1.45; s.st.barlow = 2; s.st.channel = TS_CH_R;
+            s.st.done = 1;
+            s.st.res = r;
+            s.st.res.dex = s.st.res.din = s.st.res.mex = s.st.res.min = NULL;
+            CHECK(ts_study_save(&s), "no se guardó el star test");
+            CHECK(ts_startest_save_images(&s, &r), "no se guardaron las imágenes del ajuste");
+            char p[1100];
+            ts_study_paths(&s, p, NULL, NULL, sizeof p);
+            CHECK(ts_study_load(&t, p), "no se leyó el star test");
+            CHECK(t.kind == TS_STUDY_STARTEST && t.st.done && !strcmp(t.st.extra, "/fotos/extra.png") && t.st.channel == TS_CH_R,
+                  "star test leído distinto");
+            NEAR(ts_startest_pixel(&t), 0.725, 1e-9, "píxel equivalente");
+            NEAR(t.st.res.all.strehl, r.all.strehl, 1e-9, "Strehl leído");
+            NEAR(t.st.res.p[9 + 2], r.p[9 + 2], 1e-9, "Z7 leído");
+            CHECK(t.st.res.nwarn == r.nwarn && t.st.res.crop == r.crop, "avisos o recorte leídos");
+            CHECK(ts_startest_load_images(&t, &t.st.res) && t.st.res.mex && t.st.res.mex[100] == r.mex[100], "imágenes leídas");
+            ts_st_result_free(&t.st.res);
+            ts_study_delete(&s);
+            char cmd[100];
+            snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
+            if (system(cmd)) {}
+            unsetenv("XDG_DATA_HOME");
+        }
+    }
+    ts_st_result_free(&r);
+    ts_image_free(&e);
+    ts_image_free(&i);
+}
+
+/* Un SER sintético: un disco que se mueve y un cuadro sin estrella; apilado, queda centrado y sin ese cuadro. */
+static void test_ser(void)
+{
+    const char *path = "/tmp/ts_test.ser";
+    int w = 64, h = 48, n = 12;
+    FILE *f = fopen(path, "wb");
+    unsigned char hdr[178] = { 0 };
+    memcpy(hdr, "LUCAM-RECORDER", 14);
+    int vals[] = { 0, 0, 0, w, h, 16, n };  /* LuID, color, little-endian, ancho, alto, bits, cuadros (desde el byte 14) */
+    for (int k = 0; k < 7; k++) memcpy(hdr + 14 + 4 * k, &vals[k], 4);
+    fwrite(hdr, 1, 178, f);
+    for (int t = 0; t < n; t++) {
+        double cx = 30 + 3 * sin(t), cy = 22 + 2 * cos(t);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                double v = 100 + (t == 5 ? 0 : 3000 * (hypot(x - cx, y - cy) < 6));
+                unsigned short u = (unsigned short)v;
+                fwrite(&u, 2, 1, f);
+            }
+    }
+    for (int t = 0; t < n; t++) { long long ts = 638000000000000000LL + t * 330000LL; fwrite(&ts, 8, 1, f); }
+    fclose(f);
+    TsSer s;
+    char err[200];
+    if (ts_ser_open(&s, path, 0, err, sizeof err)) { CHECK(0, "SER: %s", err); return; }
+    CHECK(s.n == n && s.w == w && s.bpp == 2, "SER %d cuadros %dx%d", s.n, s.w, s.h);
+    CHECK(s.t && fabs(s.t[3] - 0.099) < 1e-6, "marcas de tiempo");
+    TsImage out;
+    TsStackInfo info;
+    if (ts_stack_ser(&s, TS_CH_G, 1.0, &out, &info, NULL, NULL, NULL, err, sizeof err)) { CHECK(0, "apilado: %s", err); ts_ser_close(&s); return; }
+    CHECK(info.used == n - 1, "se usaron %d cuadros", info.used);
+    double S = 0, X = 0, Y = 0, bg = out.px[0];
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) { double v = out.px[y * w + x] - bg; if (v > 0) { S += v; X += v * x; Y += v * y; } }
+    NEAR(X / S, w / 2.0, 0.3, "centro x del apilado");
+    NEAR(Y / S, h / 2.0, 0.3, "centro y del apilado");
+    ts_image_free(&out);
+    ts_ser_close(&s);
+    unlink(path);
+}
+
 int main(void)
 {
+    int quick = getenv("TS_QUICK") != NULL;
     test_terms();
     test_perfect();
     test_aberrated();
@@ -313,6 +444,8 @@ int main(void)
     test_profile();
     test_scopes();
     test_studies();
+    test_ser();
+    test_startest(quick);
     printf("%d pruebas, %d fallas\n", total, fails);
     return fails != 0;
 }

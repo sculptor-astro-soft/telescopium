@@ -8,11 +8,27 @@
 
 #include <stddef.h>
 #include "optics.h"
+#include "stfit.h"
 
 typedef enum { TS_STUDY_SIM, TS_STUDY_STARTEST, TS_STUDY_SEEING, TS_STUDY_N } TsStudyKind;
 extern const char *const TS_STUDY_KEYS[TS_STUDY_N];     /* "simulation", "startest", "seeing" */
 extern const char *const TS_STUDY_GROUPS[TS_STUDY_N];   /* «Simulaciones ópticas»… (N_) */
 extern const char *const TS_STUDY_NAMES[TS_STUDY_N];    /* «Simulación de difracción»… (N_) */
+
+/* Un star test: las dos imágenes (o videos SER, que se apilan), la cámara y el resultado del ajuste. Las imágenes
+ * preparadas y el modelo ajustado quedan en <id>/ajuste.bin (ts_startest_save_images). */
+typedef struct {
+    char   extra[512], intra[512];   /* archivos: PNG, JPG, TIFF, FITS o SER */
+    int    channel;                  /* TS_CH_* (verde por defecto) */
+    double pixel_um;                 /* el píxel de la cámara */
+    double barlow;                   /* amplificación delante de la cámara; 1 en foco primario */
+    double dz_extra_mm, dz_intra_mm; /* el desenfoque medido en el enfocador, si se midió (0 = del disco) */
+    int    sym_defocus, fit_gamma, fit_z37;
+    char   stack_extra[160], stack_intra[160];   /* cómo salió el apilado, si eran videos */
+    int    done;                     /* hay resultado */
+    char   date[24];                 /* cuándo se analizó */
+    TsStResult res;                  /* sin las imágenes (dex… quedan en NULL) */
+} TsStarTest;
 
 typedef struct {
     int    kind;
@@ -25,6 +41,8 @@ typedef struct {
     /* simulación */
     TsAberr ab;
     double defocus;           /* W020 del star test, ondas P-V */
+    /* star test */
+    TsStarTest st;
     /* para la lista: el número principal de cada tipo (Strehl de la simulación y del star test, seeing en ″) */
     double strehl, rms, seeing;
 } TsStudy;
@@ -41,6 +59,20 @@ int  ts_study_save(const TsStudy *s);                 /* 1 si se pudo */
 int  ts_study_load(TsStudy *s, const char *path);     /* 1 si se pudo */
 void ts_study_paths(const TsStudy *s, char *json, char *thumb, char *dir, size_t n);
 void ts_study_delete(const TsStudy *s);               /* borra el JSON, la miniatura y la carpeta */
+
+/* El píxel equivalente en el foco primario (el de la cámara dividido por la Barlow). */
+double ts_startest_pixel(const TsStudy *s);
+/* Las cifras principales: sin la coma, que casi siempre es de colimación y no de la óptica (como WinRoddier). */
+const TsStStats *ts_startest_headline(const TsStudy *s);
+/* Las opciones del ajuste para un estudio de star test. */
+void ts_startest_opts(const TsStudy *s, TsStOpts *o);
+/* Las aberraciones del ajuste como las de una simulación (astigmatismo, coma y trébol con su ángulo; el desenfoque
+ * del mejor foco), para ver el frente de onda, la MTF y las figuras con el mismo motor. */
+void ts_startest_to_aberr(const TsStResult *r, int with_coma, TsAberr *ab);
+/* Las imágenes del ajuste (preparadas y modelo) en <id>/ajuste.bin; 1 si se pudo. Al leer, r->crop tiene que
+ * coincidir con el del archivo. */
+int  ts_startest_save_images(const TsStudy *s, const TsStResult *r);
+int  ts_startest_load_images(const TsStudy *s, TsStResult *r);
 
 /* Todos, del más nuevo al más viejo. */
 void ts_studies_load(TsStudies *l);

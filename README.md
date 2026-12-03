@@ -22,8 +22,22 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
 
 - **Estudios:** cada trabajo es un estudio que se guarda solo, agrupado por tipo en el panel izquierdo
   (*Simulaciones ópticas*, *Star tests*, *Seeing*), con su miniatura, su nombre y sus notas (F2). **Archivo → Nuevo**
-  abre una *Simulación de difracción*; la *Prueba de star test* y la *Medición de seeing* llegan en los próximos
-  pasos. Cada estudio se **exporta en PDF** (Ctrl+P): un informe A4 con los datos, los números y las vistas.
+  abre una *Simulación de difracción* o una *Prueba de star test*; la *Medición de seeing* llega en el próximo paso.
+  Cada estudio se **exporta en PDF** (Ctrl+P): un informe A4 con los datos, los números y las vistas.
+
+- **Prueba de star test con imágenes reales:** una imagen extrafocal y una intrafocal (PNG de 8 o 16 bits, JPG, TIFF,
+  FITS) o un **video SER** corto de cada lado, que se apila como en la app Star Test (centrado por centroide y
+  correlación, afuera los cuadros malos). El ajuste es el de startest-android pasado a C: recuperación de fase con
+  diversidad de foco, las dos imágenes juntas con las mismas aberraciones (Z5 a Z11, Z22 y Z37 de Noll), el
+  desenfoque y el centrado de cada una, el desenfoque del seeing y la gamma de la cámara. Da el **Strehl**, el
+  **RMS** y el **P-V** en el mejor foco (como λ/n), **sin la coma**, que suele ser de colimación y no de la óptica
+  (como en WinRoddier; el valor con coma se muestra al lado), los coeficientes con su incertidumbre formal, y los avisos de la app (saturación,
+  muestreo, desenfoque desparejo, parámetros en el límite…). La vista **Ajuste** (6) muestra cada imagen, el modelo y
+  la diferencia, con los perfiles radiales; el frente de onda, el star test, la MTF y la energía encerrada salen del
+  telescopio con las aberraciones medidas. El análisis corre aparte (se puede seguir usando la ventana o cancelarlo)
+  y con las imágenes de ejemplo de la app da lo mismo que el script de Python (Strehl 0,937 con coma, 0,969 sin coma)
+  en 4 s en lugar de 20. **Estudio → Simular con las aberraciones medidas** abre una simulación con ellas, para
+  mover cada una y ver qué cambia.
 
 - **Instrumentos:** los telescopios del **perfil del observador compartido** de la familia
   (`~/.config/sculptor-astro-soft/profile.json`) aparecen solos, con el tipo adivinado por el nombre («SCT»,
@@ -32,8 +46,8 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
   hay tres ejemplos.
 - **La pupila:** abertura, obstrucción y brazos de la araña, muestreados con antialias (una araña de 1 mm se ve igual
   que una de 3, solo que más fina).
-- **Aberraciones de Zernike** (normalizadas de Noll): desenfoque, esférica, zonas (esférica de 2.º orden),
-  astigmatismo, coma y trébol con su orientación, y **borde caído** desde un radio a elección. Se dan en **ondas RMS**
+- **Aberraciones de Zernike** (normalizadas de Noll): desenfoque, esférica, zonas (esférica de 2.º orden), esférica
+  de 3.er orden, astigmatismo, coma y trébol con su orientación, y **borde caído** desde un radio a elección. Se dan en **ondas RMS**
   o en **ondas P-V** de cada término, a gusto.
 - **La estrella**, por difracción de Fraunhofer (FFT de la pupila):
   - **en foco**, con su perfil por el centro en escala logarítmica contra el de la pupila perfecta (se ven los
@@ -52,7 +66,7 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
 Lo que viene:
 - **0.2** — cromatismo (focos por longitud de onda, mezcla en V o RGB, espectro secundario de un acromático, residuo
   de un apocromático) y turbulencia (pantallas de fase de Kolmogorov con r₀); planetas y dobles simulados.
-- **0.3** — análisis del star test con imágenes reales: ajuste de Zernike, P-V, RMS y Strehl.
+- **0.3** — ~~análisis del star test con imágenes reales~~ (adelantado: ya está).
 - **0.4** — seeing con videos cortos de estrella: FWHM y movimiento por cuadro, r₀ y seeing en segundos de arco.
 
 La hoja de ruta está en [`docs/DISENO.md`](docs/DISENO.md).
@@ -68,6 +82,9 @@ telescopium --sim --aperture 200 --focal 1200 --type newtonian --coma 0.05 --com
 telescopium --sim --instrument C8 --astigmatism 0.06 --view wavefront --interferogram --png franjas.png
 telescopium --sim --instrument C8 --mtf mtf.csv --ee energia.csv
 telescopium --sim --instrument Refractor --spherical 0.07 --pdf informe.pdf --title "Mi refractor"
+telescopium --startest extra.png intra.png --instrument Refractor --pixel 1.45 --pdf startest.pdf --save
+                                                    # el star test: los números, el informe y el estudio
+telescopium --startest extra.ser intra.ser --pixel 2.9 --barlow 2 --channel green --png ajuste.png
 ```
 
 `telescopium --help` muestra todas las opciones.
@@ -101,7 +118,8 @@ make asan       # las mismas con AddressSanitizer y UBSan
 make install    # PREFIX=/usr/local; DESTDIR para paquetes. Sin «install -D»: anda con el install de los BSD
 ```
 
-Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. En Slackware 15.0 está todo.
+Hace falta GTK 2.24 (con Cairo y Pango), libpng (para los PNG de 16 bits; viene con GTK), pthreads, gettext (`msgfmt`)
+y un compilador de C99. En Slackware 15.0 está todo.
 Hay un SlackBuild en `slackware/`. Una simulación entera (ocho FFT, cuatro de ellas de 1024×1024) usa unos 30 MB y tarda unas
 décimas de segundo; al mover un control se recalcula solo lo que cambió.
 
@@ -112,7 +130,7 @@ los archivos de desarrollo de GTK 2 (que traen también los de GLib, Cairo, Pang
 compila las traducciones. Telescopium no usa la red.
 
 ```sh
-sudo apt install build-essential pkg-config libgtk2.0-dev gettext git
+sudo apt install build-essential pkg-config libgtk2.0-dev libpng-dev gettext git
 git clone https://github.com/sculptor-astro-soft/telescopium.git
 cd telescopium
 make

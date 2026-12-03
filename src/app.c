@@ -16,6 +16,7 @@
 #include "i18n.h"
 #include "sculptor_icons.h"
 #include "tp_icons.h"
+#include "sttext.h"
 
 #include <gdk/gdkkeysyms.h>
 #include <math.h>
@@ -108,6 +109,14 @@ static double fratio(const TsScope *s) { return s->aperture > 0 ? s->focal / s->
 static void update_info(App *a)
 {
     const Sim *s = &a->sim;
+    const TsStudy *st = app_study(a);
+    if (st && st->kind == TS_STUDY_STARTEST) {
+        char h[600];
+        if (st->st.done) st_headline(st, h, sizeof h);
+        else snprintf(h, sizeof h, "%s", _("Star test sin analizar"));
+        gtk_label_set_markup(GTK_LABEL(a->info_label), h);
+        return;
+    }
     if (!s->ok) { gtk_label_set_text(GTK_LABEL(a->info_label), ""); return; }
     char buf[1024], cam[300] = "";
     const TsScope *sc = &s->scope;
@@ -117,9 +126,12 @@ static void update_info(App *a)
                  sc->camera[0] ? sc->camera : _("cámara"), sc->pixel_um, ps, ps > 0 ? sim_lambda_d(s) / ps : 0,
                  ts_nyquist_fratio(sc->pixel_um, s->lambda_nm));
     }
-    snprintf(buf, sizeof buf, _("<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %.3f λ   ·   RMS %.3f λ   ·   λ/D %.3f″   ·   "
+    char pv[32] = "0", rms[32] = "0";
+    if (s->pup.pv > 1e-6) snprintf(pv, sizeof pv, "λ/%.1f", 1 / s->pup.pv);
+    if (s->pup.rms > 1e-6) snprintf(rms, sizeof rms, "λ/%.0f", 1 / s->pup.rms);
+    snprintf(buf, sizeof buf, _("<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %s   ·   RMS %s   ·   λ/D %.3f″   ·   "
                                 "star test ±%.1f λ = ±%.2f mm%s"),
-             s->strehl, s->marechal, s->pup.pv, s->pup.rms, sim_lambda_d(s), s->defocus, sim_focus_shift(s), cam);
+             s->strehl, s->marechal, pv, rms, sim_lambda_d(s), s->defocus, sim_focus_shift(s), cam);
     gtk_label_set_markup(GTK_LABEL(a->info_label), buf);
 }
 
@@ -130,15 +142,31 @@ static gboolean run_sim(gpointer d)
     GdkWindow *w = a->win ? gtk_widget_get_window(a->win) : NULL;
     GdkCursor *cur = w ? gdk_cursor_new(GDK_WATCH) : NULL;
     if (w) { gdk_window_set_cursor(w, cur); gdk_flush(); }
-    a->sim.lambda_nm = a->st.lambda_nm;
-    a->sim.defocus = a->st.defocus;
-    a->sim.ab = a->st.ab;
+    const TsStudy *st = app_study(a);
+    if (st && st->kind == TS_STUDY_STARTEST) {
+        /* el telescopio con las aberraciones del ajuste, y el desenfoque de las imágenes */
+        a->sim.scope = st->scope;
+        a->sim.lambda_nm = st->lambda_nm;
+        if (st->st.done) ts_startest_to_aberr(&st->st.res, 0, &a->sim.ab);   /* sin la coma, como las cifras */
+        else ts_aberr_zero(&a->sim.ab);
+        double w = st->st.done ? (st->st.res.p[0] + st->st.res.p[1]) / 2 : 5;
+        a->sim.defocus = w < 0.5 ? 0.5 : w > SIM_DEFOCUS_MAX ? SIM_DEFOCUS_MAX : round(w * 2) / 2;
+    } else {
+        a->sim.lambda_nm = a->st.lambda_nm;
+        a->sim.defocus = a->st.defocus;
+        a->sim.ab = a->st.ab;
+    }
     if (sim_run(&a->sim)) app_status(a, _("No hay memoria para la simulación."));
     if (w) { gdk_window_set_cursor(w, NULL); gdk_cursor_unref(cur); }
     update_info(a);
     redraw(a);
     studies_after_sim(a);
     return FALSE;
+}
+
+void app_sim_now(App *a)
+{
+    if (a->pending) { g_source_remove(a->pending); run_sim(a); }
 }
 
 static void schedule(App *a)
@@ -293,7 +321,9 @@ void app_title(App *a)
 {
     const TsStudy *st = app_study(a);
     char t[300];
-    snprintf(t, sizeof t, "Sculptor Telescopium — %s", st && st->name[0] ? st->name : a->sim.scope.name);
+    char dn[200];
+    if (st) study_name(st, dn, sizeof dn);
+    snprintf(t, sizeof t, "Sculptor Telescopium — %s", st ? dn : a->sim.scope.name);
     gtk_window_set_title(GTK_WINDOW(a->win), t);
 }
 
@@ -399,7 +429,16 @@ static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, App *a)
     GtkAllocation al;
     gtk_widget_get_allocation(w, &al);
     cairo_t *cr = gdk_cairo_create(gtk_widget_get_window(w));
-    draw_view(cr, al.width, al.height, &a->sim, &a->st.draw);
+    const TsStudy *st = app_study(a);
+    if (st && st->kind == TS_STUDY_STARTEST && (a->st.draw.view == V_FIT || !st->st.done)) {
+        char h[600];
+        if (st->st.done) st_headline(st, h, sizeof h);
+        draw_fit(cr, al.width, al.height, st->st.done ? &a->fit : NULL, h, &a->st.draw);
+    } else if (a->st.draw.view == V_FIT) {
+        draw_message(cr, al.width, al.height, _("La comparación con las imágenes es de los star tests."), &a->st.draw);
+    } else {
+        draw_view(cr, al.width, al.height, &a->sim, &a->st.draw);
+    }
     cairo_destroy(cr);
     return TRUE;
 }
@@ -423,9 +462,26 @@ static gboolean on_press(GtkWidget *w, GdkEventButton *e, App *a)
 static void set_view(App *a, int v)
 {
     if (v < 0 || v >= V_N) return;
-    static const char *ACT[V_N] = { "ViewFocus", "ViewStarTest", "ViewWave", "ViewMtf", "ViewEe" };
+    static const char *ACT[V_N] = { "ViewFocus", "ViewStarTest", "ViewWave", "ViewMtf", "ViewEe", "ViewFit" };
     GtkAction *ac = gtk_action_group_get_action(a->actions, ACT[v]);
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(ac), TRUE);
+}
+
+void app_study_kind_changed(App *a)
+{
+    const TsStudy *st = app_study(a);
+    int kind = st ? st->kind : TS_STUDY_SIM;
+    static int last = -1;
+    gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, "ViewFit"), kind == TS_STUDY_STARTEST);
+    gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, "Perfect"), kind == TS_STUDY_SIM);
+    gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, "FitSim"), kind == TS_STUDY_STARTEST);
+    if (kind != last) {
+        /* al pasar a un star test se ve el ajuste; al volver a una simulación, el star test simulado */
+        if (kind == TS_STUDY_STARTEST) set_view(a, V_FIT);
+        else if (a->st.draw.view == V_FIT) set_view(a, V_STARTEST);
+        last = kind;
+    }
+    update_info(a);
 }
 
 /* ---------- acciones ---------- */
@@ -489,6 +545,7 @@ static void act_pdf(GtkAction *x, App *a) { (void)x; studies_export_pdf(a); }
 static void act_new_sim(GtkAction *x, App *a) { (void)x; studies_new(a, TS_STUDY_SIM); }
 static void act_new_startest(GtkAction *x, App *a) { (void)x; studies_new(a, TS_STUDY_STARTEST); }
 static void act_new_seeing(GtkAction *x, App *a) { (void)x; studies_new(a, TS_STUDY_SEEING); }
+static void act_fit_sim(GtkAction *x, App *a) { (void)x; startest_new_sim(a); }
 static void act_rename(GtkAction *x, App *a) { (void)x; studies_rename(a); }
 static void act_duplicate(GtkAction *x, App *a) { (void)x; studies_duplicate(a); }
 static void act_study_delete(GtkAction *x, App *a) { (void)x; studies_delete(a); }
@@ -518,6 +575,7 @@ static const GtkActionEntry ACTIONS[] = {
     { "Export", GTK_STOCK_SAVE_AS, N_("_Guardar la vista en PNG…"), "<control>s", N_("La vista tal como se ve (Ctrl+S)"), G_CALLBACK(act_export) },
     { "Quit", NULL, N_("_Salir"), "<control>q", NULL, G_CALLBACK(act_quit) },
     { "Rename", NULL, N_("_Nombre y notas…"), "F2", NULL, G_CALLBACK(act_rename) },
+    { "FitSim", NULL, N_("_Simular con las aberraciones medidas"), NULL, N_("Una simulación nueva con el resultado del star test"), G_CALLBACK(act_fit_sim) },
     { "Duplicate", NULL, N_("_Duplicar"), NULL, N_("Una copia del estudio, para probar cambios sin perder el original"), G_CALLBACK(act_duplicate) },
     { "StudyDelete", NULL, N_("_Borrar…"), NULL, NULL, G_CALLBACK(act_study_delete) },
     { "New", "tp-scope", N_("Instrumento _nuevo…"), NULL, N_("Agregar un telescopio, también al perfil compartido (N)"), G_CALLBACK(act_new) },
@@ -540,6 +598,7 @@ static const GtkRadioActionEntry VIEW_ACTIONS[] = {
     { "ViewWave", "tp-wave", N_("Frente de _onda"), NULL, N_("El error del frente de onda, en colores o como interferograma (3)"), V_WAVE },
     { "ViewMtf", "tp-mtf", N_("_MTF"), NULL, N_("El contraste según el tamaño del detalle (4)"), V_MTF },
     { "ViewEe", "tp-ee", N_("_Energía encerrada"), NULL, N_("Cuánta luz cae dentro de cada radio (5)"), V_EE },
+    { "ViewFit", "tp-fit", N_("_Ajuste del star test"), NULL, N_("Las imágenes del star test, el modelo ajustado y la diferencia (6)"), V_FIT },
 };
 
 static const char *UI =
@@ -548,17 +607,18 @@ static const char *UI =
     "<menuitem action='NewSeeing'/></menu><separator/><menuitem action='Pdf'/><menuitem action='Export'/><separator/>"
     "<menuitem action='Quit'/></menu>"
     "<menu action='StudyMenu'><menuitem action='Rename'/><menuitem action='Duplicate'/><separator/>"
+    "<menuitem action='FitSim'/><separator/>"
     "<menuitem action='StudyDelete'/></menu>"
     "<menu action='ScopeMenu'><menuitem action='New'/><menuitem action='Edit'/><separator/><menuitem action='Delete'/></menu>"
     "<menu action='SimMenu'><menuitem action='Perfect'/></menu>"
     "<menu action='ViewMenu'><menuitem action='ViewFocus'/><menuitem action='ViewStarTest'/><menuitem action='ViewWave'/>"
-    "<menuitem action='ViewMtf'/><menuitem action='ViewEe'/><separator/><menuitem action='Night'/><menuitem action='Full'/></menu>"
+    "<menuitem action='ViewMtf'/><menuitem action='ViewEe'/><menuitem action='ViewFit'/><separator/><menuitem action='Night'/><menuitem action='Full'/></menu>"
     "<menu action='EditMenu'><menuitem action='Prefs'/></menu>"
     "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='About'/></menu>"
     "</menubar>"
     "<toolbar name='Tools'><toolitem action='NewSim'/><toolitem action='Pdf'/><separator/>"
     "<toolitem action='ViewFocus'/><toolitem action='ViewStarTest'/><toolitem action='ViewWave'/><toolitem action='ViewMtf'/>"
-    "<toolitem action='ViewEe'/><separator/><toolitem action='Perfect'/><toolitem action='Export'/><separator/>"
+    "<toolitem action='ViewEe'/><toolitem action='ViewFit'/><separator/><toolitem action='Perfect'/><toolitem action='Export'/><separator/>"
     "<toolitem action='Night'/></toolbar></ui>";
 
 /* ---------- teclado ---------- */
@@ -578,7 +638,7 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
     }
     if (e->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK)) return FALSE;
     switch (e->keyval) {
-    case GDK_1: case GDK_2: case GDK_3: case GDK_4: case GDK_5: set_view(a, (int)(e->keyval - GDK_1)); return TRUE;
+    case GDK_1: case GDK_2: case GDK_3: case GDK_4: case GDK_5: case GDK_6: set_view(a, (int)(e->keyval - GDK_1)); return TRUE;
     case GDK_plus: case GDK_KP_Add: case GDK_equal: bump(a->zoom_spin, 1 / 1.25); return TRUE;
     case GDK_minus: case GDK_KP_Subtract: bump(a->zoom_spin, 1.25); return TRUE;
     case GDK_bracketleft: spin_set(a->defocus_spin, spin_get(a->defocus_spin) - 0.5); return TRUE;
@@ -788,12 +848,11 @@ static void build(App *a)
     gtk_ui_manager_add_ui_from_string(a->ui, UI, -1, NULL);
     gtk_window_add_accel_group(GTK_WINDOW(a->win), gtk_ui_manager_get_accel_group(a->ui));
     static const char *SHORT[][2] = { { "NewSim", N_("Nueva") }, { "Pdf", N_("PDF") }, { "ViewFocus", N_("Foco") }, { "ViewStarTest", N_("Star test") },
-                                      { "ViewWave", N_("Onda") }, { "ViewMtf", N_("MTF") }, { "ViewEe", N_("Energía") },
+                                      { "ViewWave", N_("Onda") }, { "ViewMtf", N_("MTF") }, { "ViewEe", N_("Energía") }, { "ViewFit", N_("Ajuste") },
                                       { "Perfect", N_("Perfecto") }, { "Export", N_("PNG") }, { "Night", N_("Noche") } };
     for (size_t i = 0; i < G_N_ELEMENTS(SHORT); i++)
         gtk_action_set_short_label(gtk_action_group_get_action(a->actions, SHORT[i][0]), _(SHORT[i][1]));
     /* lo que llega en las próximas versiones */
-    gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, "NewStarTest"), FALSE);
     gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, "NewSeeing"), FALSE);
 
     GtkWidget *vbox = gtk_vbox_new(FALSE, 0);
@@ -862,8 +921,8 @@ static void build(App *a)
     gtk_notebook_set_show_tabs(GTK_NOTEBOOK(a->right_nb), FALSE);
     gtk_notebook_set_show_border(GTK_NOTEBOOK(a->right_nb), FALSE);
     gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), a->right_box, NULL);
-    for (int k = 1; k < TS_STUDY_N; k++)      /* star test y seeing: en las próximas versiones */
-        gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), gtk_label_new(""), NULL);
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), startest_panel_new(a), NULL);
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), gtk_label_new(""), NULL);   /* seeing: en la próxima versión */
     gtk_paned_pack2(GTK_PANED(pr), a->right_nb, FALSE, FALSE);
 
     /* Abajo: los números y el estado. */
@@ -925,7 +984,7 @@ int main(int argc, char **argv)
         /* la primera vez: una simulación con lo último que se usó */
         TsStudy s;
         ts_study_new(&s, TS_STUDY_SIM, &a->sim.scope);
-        snprintf(s.name, sizeof s.name, "%s — %s", _(TS_STUDY_NAMES[TS_STUDY_SIM]), a->sim.scope.name);
+        snprintf(s.name, sizeof s.name, "%s — %s", TS_STUDY_NAMES[TS_STUDY_SIM], a->sim.scope.name);
         s.ab = a->st.ab;
         s.lambda_nm = a->st.lambda_nm;
         s.defocus = a->st.defocus;
@@ -945,6 +1004,7 @@ int main(int argc, char **argv)
         if (!strcmp(argv[i], "--view"))
             for (int v = 0; v < V_N; v++) if (!strcmp(argv[i + 1], V_KEYS[v])) set_view(a, v);
     gtk_main();
+    startest_finish(a);
     if (a->save_pending && app_study(a)) ts_study_save(app_study(a));
     settings_save(&a->st);
     return 0;

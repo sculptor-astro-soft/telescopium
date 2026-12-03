@@ -40,7 +40,7 @@ void ts_scope_init(TsScope *s);
 void ts_scope_type_defaults(TsScope *s, int type);
 
 /* Las aberraciones, en el orden de los controles. */
-enum { TS_AB_DEFOCUS, TS_AB_SPHERICAL, TS_AB_SPHERICAL2, TS_AB_ASTIG, TS_AB_COMA, TS_AB_TREFOIL, TS_AB_TDE, TS_AB_N };
+enum { TS_AB_DEFOCUS, TS_AB_SPHERICAL, TS_AB_SPHERICAL2, TS_AB_SPHERICAL3, TS_AB_ASTIG, TS_AB_COMA, TS_AB_TREFOIL, TS_AB_TDE, TS_AB_N };
 extern const char *const TS_AB_KEYS[TS_AB_N];        /* "defocus", "spherical"… (archivos, línea de comandos) */
 extern const char *const TS_AB_NAMES[TS_AB_N];       /* en español, N_() */
 extern const int TS_AB_HAS_ANGLE[TS_AB_N];           /* astigmatismo, coma y trébol tienen orientación */

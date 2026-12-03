@@ -36,10 +36,8 @@ int pm_fft2d(float *d, int nx, int ny, int inverse)
     double *cw = malloc(sizeof(double) * (size_t)n), *sw = malloc(sizeof(double) * (size_t)n);
     float *col = malloc(sizeof(float) * 2 * (size_t)ny);
     if (!cw || !sw || !col) { free(cw); free(sw); free(col); return -1; }
-    for (int y = 0; y < ny; y++) {
-        for (int k = 0; k < nx; k++) { cw[k] = cos(2 * M_PI * k / nx); sw[k] = sin(2 * M_PI * k / nx); }
-        fft1(d + 2 * (size_t)y * nx, nx, inverse, cw, sw);
-    }
+    for (int k = 0; k < nx; k++) { cw[k] = cos(2 * M_PI * k / nx); sw[k] = sin(2 * M_PI * k / nx); }
+    for (int y = 0; y < ny; y++) fft1(d + 2 * (size_t)y * nx, nx, inverse, cw, sw);
     for (int k = 0; k < ny; k++) { cw[k] = cos(2 * M_PI * k / ny); sw[k] = sin(2 * M_PI * k / ny); }
     for (int x = 0; x < nx; x++) {
         for (int y = 0; y < ny; y++) { col[2 * y] = d[2 * ((size_t)y * nx + x)]; col[2 * y + 1] = d[2 * ((size_t)y * nx + x) + 1]; }
@@ -54,3 +52,35 @@ int pm_fft2d(float *d, int nx, int ny, int inverse)
     return 0;
 }
 
+/* FFT 1D sobre un arreglo de n complejos de double (para series de tiempo). */
+int ts_fft1d(double *d, int n, int inverse)
+{
+    if (n < 1 || (n & (n - 1))) return -1;
+    for (int i = 1, j = 0; i < n; i++) {
+        int bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) {
+            double t = d[2 * i]; d[2 * i] = d[2 * j]; d[2 * j] = t;
+            t = d[2 * i + 1]; d[2 * i + 1] = d[2 * j + 1]; d[2 * j + 1] = t;
+        }
+    }
+    for (int len = 2; len <= n; len <<= 1) {
+        double ang = (inverse ? 2 : -2) * M_PI / len;
+        double wr = cos(ang), wi = sin(ang);
+        for (int i = 0; i < n; i += len) {
+            double cr = 1, ci = 0;
+            for (int k = 0; k < len / 2; k++) {
+                double *a = d + 2 * (i + k), *b = d + 2 * (i + k + len / 2);
+                double br = b[0] * cr - b[1] * ci, bi = b[0] * ci + b[1] * cr;
+                b[0] = a[0] - br; b[1] = a[1] - bi;
+                a[0] += br; a[1] += bi;
+                double t = cr * wr - ci * wi;
+                ci = cr * wi + ci * wr;
+                cr = t;
+            }
+        }
+    }
+    if (inverse) for (int i = 0; i < 2 * n; i++) d[i] /= n;
+    return 0;
+}

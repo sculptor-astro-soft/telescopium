@@ -6,9 +6,11 @@
 
 #include <cairo.h>
 #include "sim.h"
+#include "../core/stfit.h"
 
-enum { V_FOCUS, V_STARTEST, V_WAVE, V_MTF, V_EE, V_N };
-extern const char *const V_KEYS[V_N];          /* "focus", "startest", "wavefront", "mtf", "ee" */
+enum { V_FOCUS, V_STARTEST, V_WAVE, V_MTF, V_EE, V_FIT, V_N };
+/* "focus", "startest", "wavefront", "mtf", "ee", "fit" (V_FIT: solo en los star tests: imagen, modelo y diferencia) */
+extern const char *const V_KEYS[V_N];
 enum { ST_LINEAR, ST_GAMMA, ST_LOG, ST_N };
 
 typedef struct {
@@ -30,6 +32,16 @@ void draw_pupil(cairo_t *cr, double cx, double cy, double r, const TsScope *sc, 
 
 /* La miniatura de una simulación para la lista de estudios: la figura extrafocal. */
 void draw_sim_thumb(cairo_t *cr, double size, const Sim *s, int night);
+
+/* El ajuste de un star test: las imágenes preparadas, el modelo, la diferencia y los perfiles radiales. headline: el
+ * renglón de arriba (marcado de Pango). Sin resultado, una indicación de qué hacer. */
+void draw_fit(cairo_t *cr, double W, double H, const TsStResult *r, const char *headline, const DrawOpts *o);
+/* La altura en la que el ajuste de draw_fit entra justo, para un ancho dado. */
+double draw_fit_height(double W);
+/* Un aviso en el centro de la vista (con marcado). */
+void draw_message(cairo_t *cr, double W, double H, const char *markup, const DrawOpts *o);
+/* La miniatura de un star test: la imagen extrafocal preparada. */
+void draw_fit_thumb(cairo_t *cr, double size, const TsStResult *r);
 
 /* Texto con marcado de Pango; align 0 izquierda, 1 centro, 2 derecha; y es la línea de base. Devuelve el ancho. */
 double dr_text(cairo_t *cr, const char *font, const char *markup, double x, double y, int align);

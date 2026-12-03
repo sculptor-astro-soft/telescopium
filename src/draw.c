@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-const char *const V_KEYS[V_N] = { "focus", "startest", "wavefront", "mtf", "ee" };
+const char *const V_KEYS[V_N] = { "focus", "startest", "wavefront", "mtf", "ee", "fit" };
 
 #define FONT "Sans 9"
 #define FONT_SMALL "Sans 8"
@@ -292,7 +292,11 @@ static void view_startest(cairo_t *cr, double W, double H, const Sim *s, const D
             if (c == 1) star(cr, x, y, side, im[c], s->nf, sim_px_focus(s), hz, o, p);
             else star(cr, x, y, side, im[c], s->ns, sim_px_startest(s), half, o, p);
             rgb(cr, p->dim, 1);
-            if (c == 0) snprintf(buf, sizeof buf, _("intrafocal: −%.1f ondas  (−%.2f mm)"), s->defocus, mm);
+            if (side < 190) {      /* angosto (el PDF): rótulos cortos */
+                if (c == 0) snprintf(buf, sizeof buf, _("intra −%.1f λ (−%.2f mm)"), s->defocus, mm);
+                else if (c == 1) snprintf(buf, sizeof buf, "%s", _("en foco"));
+                else snprintf(buf, sizeof buf, _("extra +%.1f λ (+%.2f mm)"), s->defocus, mm);
+            } else if (c == 0) snprintf(buf, sizeof buf, _("intrafocal: −%.1f ondas  (−%.2f mm)"), s->defocus, mm);
             else if (c == 1) snprintf(buf, sizeof buf, _("en foco  (±%.0f λ/D)"), hz);
             else snprintf(buf, sizeof buf, _("extrafocal: +%.1f ondas  (+%.2f mm)"), s->defocus, mm);
             dr_text(cr, FONT_SMALL, buf, x + side / 2, y + side + 15, 1);
@@ -313,9 +317,9 @@ static void wave_color(double t, int night, double *r, double *g, double *b)
 static void view_wave(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o, const Pal *p)
 {
     char buf[512];
-    snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   P-V %.3f λ (λ/%.1f)  ·  RMS %.3f λ (λ/%.1f)  ·  "
+    snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   P-V λ/%.1f (%.3f λ)  ·  RMS λ/%.0f (%.3f λ)  ·  "
                                 "Strehl %.3f (Maréchal %.3f)"),
-             s->pup.pv, s->pup.pv > 1e-6 ? 1 / s->pup.pv : 0, s->pup.rms, s->pup.rms > 1e-6 ? 1 / s->pup.rms : 0,
+             s->pup.pv > 1e-6 ? 1 / s->pup.pv : 0, s->pup.pv, s->pup.rms > 1e-6 ? 1 / s->pup.rms : 0, s->pup.rms,
              s->strehl, s->marechal);
     if (s->pup.pv <= 1e-6) snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   perfecto: sin aberraciones"));
     caption(cr, buf, 16, 22, p);
@@ -402,7 +406,8 @@ static double GY(const Graph *g, double y) { return g->gy + (1 - (y - g->y0) / (
 static void graph_axes(cairo_t *cr, const Graph *g, const char *xlabel, const char *ylabel, const Pal *p)
 {
     char s[32];
-    double sx = nice_step(g->x1 - g->x0, 6), sy = nice_step(g->y1 - g->y0, 5);
+    int nx = (int)(g->gw / 55), ny = (int)(g->gh / 28);
+    double sx = nice_step(g->x1 - g->x0, nx < 2 ? 2 : nx > 6 ? 6 : nx), sy = nice_step(g->y1 - g->y0, ny < 2 ? 2 : ny > 5 ? 5 : ny);
     cairo_set_line_width(cr, 1);
     for (double t = ceil(g->x0 / sx) * sx; t <= g->x1 + 1e-9; t += sx) {
         rgb(cr, p->grid, 1);
@@ -474,7 +479,7 @@ static void view_mtf(cairo_t *cr, double W, double H, const Sim *s, const DrawOp
     const double *main_col = o->print ? p->ink : p->star;
     rgb(cr, main_col, 1); cairo_set_line_width(cr, 2);
     curve(cr, &g, s->mtf_avg, SIM_NMTF, 1);
-    double lx = g.gx + g.gw - 250, ly = g.gy + 18;
+    double lx = g.gx + g.gw - (g.gw < 450 ? 195 : 250), ly = g.gy + 18;
     legend(cr, lx, ly, main_col, 2, NULL, 0, _("este telescopio (promedio)"), p);
     if (o->show_xy) {
         legend(cr, lx, ly + 16, p->cyan, 1, NULL, 0, _("en x (horizontal)"), p);
@@ -490,8 +495,11 @@ static void view_ee(cairo_t *cr, double W, double H, const Sim *s, const DrawOpt
     (void)o;
     char buf[512];
     double ld = sim_lambda_d(s);
-    snprintf(buf, sizeof buf, _("<b>Energía encerrada</b>   50 %% en un radio de %.2f λ/D (%.2f″), 80 %% en %.2f λ/D (%.2f″)"),
-             s->ee50, s->ee50 * ld, s->ee80, s->ee80 * ld);
+    if (W < 560)
+        snprintf(buf, sizeof buf, _("<b>Energía encerrada</b>   50 %% en %.2f″, 80 %% en %.2f″"), s->ee50 * ld, s->ee80 * ld);
+    else
+        snprintf(buf, sizeof buf, _("<b>Energía encerrada</b>   50 %% en un radio de %.2f λ/D (%.2f″), 80 %% en %.2f λ/D (%.2f″)"),
+                 s->ee50, s->ee50 * ld, s->ee80, s->ee80 * ld);
     caption(cr, buf, 16, 22, p);
     Graph g = { 60, 56, W - 60 - 30, H - 56 - 60, 0, SIM_EE_RMAX, 0, 1 };
     if (g.gw < 80 || g.gh < 60) return;
@@ -510,7 +518,7 @@ static void view_ee(cairo_t *cr, double W, double H, const Sim *s, const DrawOpt
     cairo_stroke(cr);
     cairo_set_dash(cr, NULL, 0, 0);
     dr_text(cr, FONT_SMALL, _("disco de Airy"), GX(&g, 1.22) + 4, g.gy + g.gh - 6, 0);
-    double lx = g.gx + g.gw - 250, ly = g.gy + g.gh - 40;
+    double lx = g.gx + g.gw - (g.gw < 450 ? 195 : 250), ly = g.gy + g.gh - 40;
     legend(cr, lx, ly, main_col, 2, NULL, 0, _("este telescopio"), p);
     legend(cr, lx, ly + 16, p->gold, 1, dash, 2, _("perfecto, con la misma pupila"), p);
 }
@@ -571,4 +579,214 @@ void draw_pupil(cairo_t *cr, double cx, double cy, double r, const TsScope *sc, 
     cairo_arc(cr, cx, cy, r, 0, 2 * M_PI);
     cairo_stroke(cr);
     cairo_restore(cr);
+}
+
+/* ---------- el ajuste del star test ---------- */
+
+/* Una imagen del ajuste (c×c) en un cuadrado: mode 0 brillo (con el estiramiento de la vista), 1 diferencia
+ * (colores del frente de onda, ±lim). */
+static void crop_img(cairo_t *cr, double x, double y, double side, const float *img, int c, int mode, double lim,
+                     const DrawOpts *o, const Pal *p)
+{
+    int S = (int)side;
+    if (S < 8 || !img) return;
+    cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, S, S);
+    unsigned char *d = cairo_image_surface_get_data(sf);
+    int stride = cairo_image_surface_get_stride(sf);
+    double mx = 0;
+    for (int k = 0; k < c * c; k++) if (img[k] > mx) mx = img[k];
+    if (mx <= 0) mx = 1;
+    cairo_surface_flush(sf);
+    for (int j = 0; j < S; j++) {
+        uint32_t *row = (uint32_t *)(d + (size_t)j * stride);
+        for (int i = 0; i < S; i++) {
+            double u = (i + 0.5) / S * c - 0.5, v = (j + 0.5) / S * c - 0.5;
+            double val = 0;
+            int x0 = (int)floor(u), y0 = (int)floor(v);
+            if (x0 >= 0 && y0 >= 0 && x0 < c - 1 && y0 < c - 1) {
+                double tx = u - x0, ty = v - y0;
+                const float *q = img + (size_t)y0 * c + x0;
+                val = (1 - tx) * (1 - ty) * q[0] + tx * (1 - ty) * q[1] + (1 - tx) * ty * q[c] + tx * ty * q[c + 1];
+            }
+            double r, g, b;
+            if (mode == 0) {
+                double t = stretch(val / mx, o);
+                r = t * p->star[0]; g = t * p->star[1]; b = t * p->star[2];
+            } else {
+                wave_color(val / lim, o->night, &r, &g, &b);
+            }
+            row[i] = 0xFF000000u | ((uint32_t)(r * 255) << 16) | ((uint32_t)(g * 255) << 8) | (uint32_t)(b * 255);
+        }
+    }
+    cairo_surface_mark_dirty(sf);
+    cairo_set_source_surface(cr, sf, floor(x), floor(y));
+    cairo_paint(cr);
+    cairo_surface_destroy(sf);
+    rgb(cr, p->grid, 1);
+    cairo_set_line_width(cr, 1);
+    cairo_rectangle(cr, floor(x) - 0.5, floor(y) - 0.5, S + 1, S + 1);
+    cairo_stroke(cr);
+}
+
+/* El promedio por anillos de 1 px alrededor del centroide de ref (el dato), para dato y modelo. */
+static int radial(const float *ref, const float *mod, int c, double *pd, double *pm, int nmax)
+{
+    double s = 0, sx = 0, sy = 0;
+    for (int y = 0; y < c; y++)
+        for (int x = 0; x < c; x++) { double v = ref[(size_t)y * c + x]; s += v; sx += v * x; sy += v * y; }
+    if (s <= 0) return 0;
+    double cx = sx / s, cy = sy / s;
+    int n = c / 2 < nmax ? c / 2 : nmax;
+    int *cnt = calloc((size_t)n, sizeof(int));
+    if (!cnt) return 0;
+    for (int k = 0; k < n; k++) pd[k] = pm[k] = 0;
+    for (int y = 0; y < c; y++)
+        for (int x = 0; x < c; x++) {
+            int k = (int)hypot(x - cx, y - cy);
+            if (k >= n) continue;
+            pd[k] += ref[(size_t)y * c + x];
+            pm[k] += mod[(size_t)y * c + x];
+            cnt[k]++;
+        }
+    for (int k = 0; k < n; k++) if (cnt[k]) { pd[k] /= cnt[k]; pm[k] /= cnt[k]; }
+    free(cnt);
+    return n;
+}
+
+void draw_message(cairo_t *cr, double W, double H, const char *markup, const DrawOpts *o)
+{
+    Pal p = palette(o->print ? 2 : o->night);
+    rgb(cr, p.bg, 1);
+    cairo_paint(cr);
+    PangoLayout *ly = pango_cairo_create_layout(cr);
+    PangoFontDescription *fd = pango_font_description_from_string(FONT);
+    pango_layout_set_font_description(ly, fd);
+    pango_font_description_free(fd);
+    pango_layout_set_markup(ly, markup, -1);
+    pango_layout_set_width(ly, (int)(fmin(W - 40, 560) * PANGO_SCALE));
+    pango_layout_set_alignment(ly, PANGO_ALIGN_CENTER);
+    int w, h;
+    pango_layout_get_pixel_size(ly, &w, &h);
+    rgb(cr, p.dim, 1);
+    cairo_move_to(cr, (W - w) / 2, (H - h) / 2);
+    pango_cairo_show_layout(cr, ly);
+    g_object_unref(ly);
+}
+
+double draw_fit_height(double W)
+{
+    double m = 16, gap = 14, gw = fmax(W * 0.26, 180);
+    double side = (W - 2 * m - 3 * gap - gw) / 3;
+    return 58 + 2 * side + 44 + 44;
+}
+
+void draw_fit(cairo_t *cr, double W, double H, const TsStResult *r, const char *headline, const DrawOpts *o)
+{
+    Pal p = palette(o->print ? 2 : o->night);
+    caption_w = W;
+    if (!r || !r->ok || !r->dex || !r->mex) {
+        draw_message(cr, W, H, _("Todavía no hay ajuste.\nElegí la imagen extrafocal y la intrafocal (o dos videos SER) a la "
+                                 "derecha y apretá <b>Analizar</b>."), o);
+        return;
+    }
+    rgb(cr, p.bg, 1);
+    cairo_paint(cr);
+    caption(cr, headline ? headline : "", 16, 22, &p);
+    int c = r->crop;
+    double m = 16, gap = 14, top = 58, rowgap = 44;
+    double gw = fmax(W * 0.26, 180);                   /* el gráfico de perfiles, a la derecha */
+    double side = fmin((W - 2 * m - 3 * gap - gw) / 3, (H - top - rowgap - 40) / 2);
+    if (side < 40) { gw = 0; side = fmin((W - 2 * m - 2 * gap) / 3, (H - top - rowgap - 40) / 2); }
+    if (side < 30) return;
+    const float *dat[2] = { r->dex, r->din }, *mod[2] = { r->mex, r->min };
+    const char *rows[2] = { _("Extrafocal"), _("Intrafocal") };
+    double w20[2] = { r->p[0], r->p[1] };
+    /* la diferencia se dibuja con el mismo tope en las dos filas: el 98 % de |dato − modelo| */
+    double lim = 0.05;
+    {
+        size_t n = (size_t)c * c, k2 = 0;
+        float *t = malloc(sizeof(float) * 2 * n);
+        if (t) {
+            for (int q = 0; q < 2; q++) for (size_t k = 0; k < n; k++) t[k2++] = fabsf(dat[q][k] - mod[q][k]);
+            /* el percentil a ojo: el máximo de los que no son el 2 % más alto, por histograma */
+            int hist[200] = { 0 };
+            float mx = 0;
+            for (size_t k = 0; k < k2; k++) if (t[k] > mx) mx = t[k];
+            if (mx > 0) {
+                for (size_t k = 0; k < k2; k++) { int b = (int)(t[k] / mx * 199); hist[b]++; }
+                size_t acc = 0;
+                for (int b = 0; b < 200; b++) { acc += hist[b]; if (acc >= 0.98 * k2) { lim = (b + 1) / 200.0 * mx; break; } }
+            }
+            free(t);
+        }
+        if (lim < 0.02) lim = 0.02;
+    }
+    float *diff = malloc(sizeof(float) * (size_t)c * c);
+    double pd[2][512], pm[2][512];
+    int np[2] = { 0, 0 };
+    for (int q = 0; q < 2; q++) {
+        double y = top + q * (side + rowgap);
+        rgb(cr, p.gold, 1);
+        char buf[256];
+        snprintf(buf, sizeof buf, _("%s: W20 %.2f ondas"), rows[q], w20[q]);
+        dr_text(cr, FONT_TITLE, buf, m, y - 8, 0);
+        const char *cols[3] = { side > 200 ? _("la imagen") : _("imagen"), side > 200 ? _("el modelo ajustado") : _("modelo"), NULL };
+        for (int k = 0; k < 3; k++) {
+            double x = m + k * (side + gap);
+            if (k < 2) crop_img(cr, x, y, side, k ? mod[q] : dat[q], c, 0, 0, o, &p);
+            else if (diff) {
+                for (size_t i = 0; i < (size_t)c * c; i++) diff[i] = dat[q][i] - mod[q][i];
+                crop_img(cr, x, y, side, diff, c, 1, lim, o, &p);
+            }
+            rgb(cr, p.dim, 1);
+            if (k == 2) snprintf(buf, sizeof buf, side > 200 ? _("imagen − modelo (±%.0f %% del pico)") : _("diferencia (±%.0f %%)"), 100 * lim);
+            dr_text(cr, FONT_SMALL, k < 2 ? cols[k] : buf, x + side / 2, y + side + 15, 1);
+        }
+        np[q] = radial(dat[q], mod[q], c, pd[q], pm[q], 512);
+    }
+    free(diff);
+    rgb(cr, p.dim, 1);
+    char buf[300];
+    snprintf(buf, sizeof buf, _("recorte de %d × %d (binning %d: 1 px = %.2f µm en el foco primario)   ·   residuo %.4f"),
+             c, c, r->bin, r->pix_eff, r->residual);
+    dr_text(cr, FONT_SMALL, buf, m, top + 2 * side + rowgap + 30, 0);
+    /* los perfiles radiales */
+    if (gw > 0 && np[0] > 2) {
+        double gx = m + 3 * (side + gap) + 40, gww = W - gx - m - 6;
+        for (int q = 0; q < 2; q++) {
+            double y = top + q * (side + rowgap);
+            double ymax = 0;
+            for (int k = 0; k < np[q]; k++) ymax = fmax(ymax, fmax(pd[q][k], pm[q][k]));
+            Graph g = { gx, y, gww, side - 12, 0, np[q] * r->bin, 0, ymax > 0 ? ymax * 1.05 : 1 };
+            graph_axes(cr, &g, q ? _("radio, px de la cámara") : "", "", &p);
+            for (int pass = 0; pass < 2; pass++) {
+                const double *v = pass ? pm[q] : pd[q];
+                double dash[] = { 4, 3 };
+                if (pass) { rgb(cr, p.gold, 1); cairo_set_line_width(cr, 1.3); cairo_set_dash(cr, dash, 2, 0); }
+                else { rgb(cr, o->print ? p.ink : p.star, 1); cairo_set_line_width(cr, 1.6); }
+                for (int k = 0; k < np[q]; k++) {
+                    double X = GX(&g, (k + 0.5) * r->bin), Y = GY(&g, v[k]);
+                    if (!k) cairo_move_to(cr, X, Y); else cairo_line_to(cr, X, Y);
+                }
+                cairo_stroke(cr);
+                cairo_set_dash(cr, NULL, 0, 0);
+            }
+            rgb(cr, p.gold, 1);
+            dr_text(cr, FONT_TITLE, _("Perfil radial"), gx, y - 8, 0);
+        }
+        double ly = top + side + 22, dash[] = { 4, 3 };        /* entre los dos gráficos: el de arriba no tiene rótulo */
+        legend(cr, gx, ly, o->print ? p.ink : p.star, 1.6, NULL, 0, _("imagen"), &p);
+        legend(cr, gx + (gww > 200 ? 90 : 72), ly, p.gold, 1.3, dash, 2, _("modelo"), &p);
+    }
+}
+
+void draw_fit_thumb(cairo_t *cr, double size, const TsStResult *r)
+{
+    DrawOpts o;
+    draw_opts_default(&o);
+    o.gamma = 0.7;
+    Pal p = palette(0);
+    rgb(cr, p.bg, 1);
+    cairo_paint(cr);
+    if (r && r->dex) crop_img(cr, 0, 0, size, r->dex, r->crop, 0, 0, &o, &p);
 }
