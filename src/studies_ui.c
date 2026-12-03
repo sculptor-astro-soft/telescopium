@@ -10,6 +10,7 @@
 #include <gdk/gdkkeysyms.h>
 
 #include <math.h>
+#include <unistd.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -105,9 +106,11 @@ void studies_open(App *a, int i)
         a->st.ab = s->ab;
         a->st.defocus = s->defocus;
         a->st.lambda_nm = s->lambda_nm;
-        a->sim.scope = s->scope;
     }
+    a->sim.scope = s->scope;
     gtk_notebook_set_current_page(GTK_NOTEBOOK(a->right_nb), s->kind);
+    startest_open(a);
+    app_study_kind_changed(a);
     app_sim_to_ui(a);
     app_title(a);
 }
@@ -130,6 +133,30 @@ static gboolean save_later(gpointer d)
     return FALSE;
 }
 
+void studies_save_soon(App *a)
+{
+    if (a->save_pending) g_source_remove(a->save_pending);
+    a->save_pending = g_timeout_add(600, save_later, a);
+    gtk_tree_model_foreach(GTK_TREE_MODEL(a->study_store), update_row, a);
+}
+
+void studies_save_thumb(App *a)
+{
+    TsStudy *s = app_study(a);
+    if (!s) return;
+    char thumb[1100];
+    ts_study_paths(s, NULL, thumb, NULL, sizeof thumb);
+    ts_mkdirs_for(thumb);
+    cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, 48, 48);
+    cairo_t *cr = cairo_create(sf);
+    if (s->kind == TS_STUDY_STARTEST) draw_fit_thumb(cr, 48, &a->fit);
+    else draw_sim_thumb(cr, 48, &a->sim, 0);
+    cairo_destroy(cr);
+    cairo_surface_write_to_png(sf, thumb);
+    cairo_surface_destroy(sf);
+    gtk_tree_model_foreach(GTK_TREE_MODEL(a->study_store), update_row, a);
+}
+
 void studies_after_sim(App *a)
 {
     TsStudy *s = app_study(a);
@@ -141,30 +168,27 @@ void studies_after_sim(App *a)
     s->strehl = a->sim.strehl;
     s->rms = a->sim.pup.rms;
     /* la miniatura, en colores de día (la lista se ve también de noche, pero el archivo queda para siempre) */
-    char thumb[1100];
-    ts_study_paths(s, NULL, thumb, NULL, sizeof thumb);
-    ts_mkdirs_for(thumb);
-    cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, 48, 48);
-    cairo_t *cr = cairo_create(sf);
-    draw_sim_thumb(cr, 48, &a->sim, 0);
-    cairo_destroy(cr);
-    cairo_surface_write_to_png(sf, thumb);
-    cairo_surface_destroy(sf);
-    if (a->save_pending) g_source_remove(a->save_pending);
-    a->save_pending = g_timeout_add(600, save_later, a);   /* al mover un control se guarda una vez, al final */
-    gtk_tree_model_foreach(GTK_TREE_MODEL(a->study_store), update_row, a);
+    studies_save_thumb(a);
+    studies_save_soon(a);   /* al mover un control se guarda una vez, al final */
 }
 
 void studies_scope_changed(App *a)
 {
     TsStudy *s = app_study(a);
     if (s && s->kind == TS_STUDY_SIM) s->scope = a->sim.scope;
+    if (s && s->kind == TS_STUDY_STARTEST && strcmp(s->scope.name, a->sim.scope.name)) {
+        s->scope = a->sim.scope;
+        if (a->sim.scope.pixel_um > 0) s->st.pixel_um = a->sim.scope.pixel_um;
+        startest_open(a);
+        studies_save_soon(a);
+        if (s->st.done) app_status(a, _("Otro instrumento para «%s»: volvé a analizar para que el resultado sea con él."), s->name);
+    }
     app_title(a);
 }
 
 void studies_new(App *a, int kind)
 {
-    if (kind != TS_STUDY_SIM) {
+    if (kind == TS_STUDY_SEEING) {
         app_status(a, _("«%s» llega en la próxima versión."), _(TS_STUDY_NAMES[kind]));
         return;
     }
@@ -172,10 +196,16 @@ void studies_new(App *a, int kind)
     TsStudy s;
     ts_study_new(&s, kind, &a->sim.scope);
     snprintf(s.name, sizeof s.name, "%s — %s", _(TS_STUDY_NAMES[kind]), a->sim.scope.name[0] ? a->sim.scope.name : _("sin instrumento"));
-    s.lambda_nm = a->st.lambda_nm;
+    s.lambda_nm = kind == TS_STUDY_STARTEST ? 540 : a->st.lambda_nm;
     s.defocus = a->st.defocus;
     s.ab.tde_start = a->st.ab.tde_start;
     ts_study_save(&s);
+    if (kind == TS_STUDY_STARTEST) {
+        /* la miniatura, vacía hasta que se analice */
+        char thumb[1100];
+        ts_study_paths(&s, NULL, thumb, NULL, sizeof thumb);
+        unlink(thumb);
+    }
     /* el más nuevo va primero */
     TsStudies *l = &a->studies;
     if (ts_studies_add(l, &s) < 0) return;
@@ -184,7 +214,10 @@ void studies_new(App *a, int kind)
     a->cur_study = 0;
     studies_fill(a);
     studies_open(a, 0);
-    app_status(a, _("Estudio nuevo: %s. Se guarda solo; F2 para cambiarle el nombre."), s.name);
+    if (kind == TS_STUDY_STARTEST)
+        app_status(a, _("Star test nuevo con %s: elegí las dos imágenes a la derecha y apretá Analizar."),
+                    s.scope.name[0] ? s.scope.name : _("sin instrumento"));
+    else app_status(a, _("Estudio nuevo: %s. Se guarda solo; F2 para cambiarle el nombre."), s.name);
 }
 
 void studies_rename(App *a)
@@ -223,6 +256,22 @@ void studies_duplicate(App *a)
     gchar *buf;
     gsize len;
     if (g_file_get_contents(src, &buf, &len, NULL)) { g_file_set_contents(dst, buf, (gssize)len, NULL); g_free(buf); }
+    /* y lo que haya en su carpeta (las imágenes del ajuste del star test) */
+    char sd[1100], dd[1100];
+    ts_study_paths(s, NULL, NULL, sd, sizeof sd);
+    ts_study_paths(&c, NULL, NULL, dd, sizeof dd);
+    GDir *dir = g_dir_open(sd, 0, NULL);
+    if (dir) {
+        g_mkdir_with_parents(dd, 0755);
+        const char *f;
+        while ((f = g_dir_read_name(dir))) {
+            char *a1 = g_build_filename(sd, f, NULL), *a2 = g_build_filename(dd, f, NULL);
+            if (g_file_get_contents(a1, &buf, &len, NULL)) { g_file_set_contents(a2, buf, (gssize)len, NULL); g_free(buf); }
+            g_free(a1);
+            g_free(a2);
+        }
+        g_dir_close(dir);
+    }
     TsStudies *l = &a->studies;
     if (ts_studies_add(l, &c) < 0) return;
     memmove(l->s + 1, l->s, sizeof *l->s * (size_t)(l->n - 1));
@@ -245,6 +294,7 @@ void studies_delete(App *a)
     gtk_widget_destroy(d);
     if (r != GTK_RESPONSE_OK) return;
     if (a->save_pending) { g_source_remove(a->save_pending); a->save_pending = 0; }
+    startest_cancel_for(a, s->id);
     ts_study_delete(s);
     ts_studies_remove(&a->studies, a->cur_study);
     if (!a->studies.n) {
@@ -262,6 +312,12 @@ void studies_export_pdf(App *a)
     TsStudy *s = app_study(a);
     if (!s) return;
     if (s->kind == TS_STUDY_SIM && !a->sim.ok) return;
+    if (s->kind == TS_STUDY_STARTEST && (!s->st.done || !a->fit.dex)) {
+        app_status(a, _("Primero hay que analizar el star test."));
+        return;
+    }
+    if (s->kind == TS_STUDY_SEEING) return;
+    app_sim_now(a);
     GtkWidget *d = gtk_file_chooser_dialog_new(_("Exportar el informe en PDF"), GTK_WINDOW(a->win),
                                                GTK_FILE_CHOOSER_ACTION_SAVE, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
                                                GTK_STOCK_SAVE, GTK_RESPONSE_ACCEPT, NULL);
@@ -282,6 +338,7 @@ void studies_export_pdf(App *a)
         char *f = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(d));
         int ok = 0;
         if (s->kind == TS_STUDY_SIM) ok = ts_report_simulation(f, s, &a->sim, &a->st.draw);
+        else if (s->kind == TS_STUDY_STARTEST) ok = ts_report_startest(f, s, &a->fit, &a->sim, &a->st.draw);
         if (ok) app_status(a, _("Informe guardado en %s"), f);
         else app_status(a, _("No se pudo escribir %s"), f);
         g_free(f);
@@ -335,7 +392,7 @@ static void on_new_button(GtkWidget *b, App *a)
     for (int k = 0; k < TS_STUDY_N; k++) {
         GtkWidget *mi = gtk_menu_item_new_with_label(_(TS_STUDY_NAMES[k]));
         g_object_set_data(G_OBJECT(mi), "kind", GINT_TO_POINTER(k));
-        gtk_widget_set_sensitive(mi, k == TS_STUDY_SIM);
+        gtk_widget_set_sensitive(mi, k != TS_STUDY_SEEING);
         g_signal_connect(mi, "activate", G_CALLBACK(on_new_item), a);
         gtk_menu_shell_append(GTK_MENU_SHELL(menu), mi);
     }

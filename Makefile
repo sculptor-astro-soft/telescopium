@@ -21,7 +21,7 @@ LDLIBS    += -lm
 # «glib.h: No such file or directory». Se avisa antes, solo si se compila el programa (las pruebas no usan GTK).
 ifneq ($(if $(MAKECMDGOALS),$(filter all telescopium install,$(MAKECMDGOALS)),si),)
 ifneq ($(shell pkg-config --exists gtk+-2.0 2>/dev/null && echo si),si)
-$(error Faltan pkg-config o los archivos de desarrollo de GTK 2 (gtk+-2.0). Debian/Ubuntu: sudo apt install build-essential pkg-config libgtk2.0-dev gettext ; Fedora: sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext ; Slackware 15: vienen con gtk+2)
+$(error Faltan pkg-config o los archivos de desarrollo de GTK 2 (gtk+-2.0). Debian/Ubuntu: sudo apt install build-essential pkg-config libgtk2.0-dev libpng-dev gettext ; Fedora: sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext ; Slackware 15: vienen con gtk+2)
 endif
 ifeq ($(shell command -v msgfmt 2>/dev/null),)
 $(error Falta msgfmt para compilar las traducciones. Debian/Ubuntu: sudo apt install gettext ; Fedora: sudo dnf install gettext ; Slackware 15: paquete gettext-tools)
@@ -30,6 +30,11 @@ endif
 
 GTK_CFLAGS := $(shell pkg-config --cflags gtk+-2.0)
 GTK_LIBS   := $(shell pkg-config --libs gtk+-2.0)
+# libpng: para los PNG de 16 bits (gdk-pixbuf los baja a 8). Viene con GTK en todas partes.
+PNG_CFLAGS := $(shell pkg-config --cflags libpng 2>/dev/null)
+PNG_LIBS   := $(or $(shell pkg-config --libs libpng 2>/dev/null),-lpng)
+CPPFLAGS   += $(PNG_CFLAGS)
+LDLIBS     += $(PNG_LIBS) -lpthread
 
 # Idiomas: el texto de las fuentes está en español; po/<idioma>.po lo traduce.
 LINGUAS = en fr pt
@@ -39,9 +44,10 @@ I18N    = -DGETTEXT_PACKAGE='"telescopium"' -DLOCALEDIR='"$(LOCALEDIR)"'
 APP  = telescopium
 # core/: sin GTK. fft viene de Photometria (por Planetographia), json de Uranographia, profile de Ephemerides
 # (el perfil del observador compartido); optics y scopes son propios.
-CORE = core/fft.o core/json.o core/jsonw.o core/profile.o core/optics.o core/scopes.o core/studies.o
+CORE = core/fft.o core/json.o core/jsonw.o core/profile.o core/optics.o core/scopes.o core/studies.o \
+       core/image.o core/ser.o core/ststack.o core/stfit.o
 SRC  = src/settings.o src/sim.o src/draw.o src/report.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o \
-       src/tp_icons.o src/studies_ui.o src/i18n.o src/app.o
+       src/tp_icons.o src/studies_ui.o src/imgload.o src/sttext.o src/startest_ui.o src/i18n.o src/app.o
 
 all: $(APP) $(MO)
 
@@ -73,8 +79,8 @@ test: tests/test_core
 
 asan:
 	$(CC) $(CPPFLAGS) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lm
-	./tests/test_core_asan
+	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) $(LDLIBS)
+	TS_QUICK=1 ./tests/test_core_asan
 
 # Sin «install -D» (GNU): así también anda con el install de los BSD.
 SHARE = $(DESTDIR)$(PREFIX)/share

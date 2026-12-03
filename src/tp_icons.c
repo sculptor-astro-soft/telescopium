@@ -110,6 +110,24 @@ static void icon_ee(cairo_t *cr)
     cairo_stroke(cr);
 }
 
+/* El ajuste: una figura extrafocal real (punteada) y el modelo encima (anillo lleno). */
+static void icon_fit(cairo_t *cr)
+{
+    cairo_set_source_rgb(cr, INK);
+    cairo_set_line_width(cr, 3);
+    double dash[] = { 2, 2 };
+    cairo_set_dash(cr, dash, 2, 0);
+    cairo_arc(cr, 12, 12, 8, 0, 2 * M_PI);
+    cairo_stroke(cr);
+    cairo_set_dash(cr, NULL, 0, 0);
+    cairo_set_source_rgb(cr, GREEN);
+    cairo_set_line_width(cr, 1.3);
+    cairo_arc(cr, 12, 12, 8, 0, 2 * M_PI);
+    cairo_stroke(cr);
+    cairo_arc(cr, 12, 12, 3, 0, 2 * M_PI);
+    cairo_stroke(cr);
+}
+
 /* Un instrumento: el tubo de un refractor con su objetivo. */
 static void icon_scope(cairo_t *cr)
 {
@@ -178,7 +196,7 @@ void tp_icons_init(void)
 {
     static const SculptorIcon I[] = {
         { "tp-focus", icon_focus }, { "tp-startest", icon_startest }, { "tp-wave", icon_wave },
-        { "tp-mtf", icon_mtf }, { "tp-ee", icon_ee }, { "tp-scope", icon_scope }, { "tp-perfect", icon_perfect }, { "tp-pdf", icon_pdf },
+        { "tp-mtf", icon_mtf }, { "tp-ee", icon_ee }, { "tp-fit", icon_fit }, { "tp-scope", icon_scope }, { "tp-perfect", icon_perfect }, { "tp-pdf", icon_pdf },
         { "tp-night", icon_night },
     };
     sculptor_icons_add(I, (int)(sizeof I / sizeof *I));
