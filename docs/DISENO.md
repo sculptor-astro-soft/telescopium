@@ -58,7 +58,8 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
   no un defecto de la óptica, y así se compara con WinRoddier. El frente de onda, la MTF y las figuras del telescopio
   medido también van sin coma; la tabla del resultado muestra igual las tres (sin coma, sin coma ni astigmatismo, con
   coma).
-- **El seeing portado** (`core/seeing.c`): seeing_tau0.py 2.5 sin el modo de dos exposiciones ni el GIF. El modelo
+- **El seeing portado** (`core/seeing.c`): seeing_tau0.py 2.5 sin el modo de dos exposiciones (afuera a propósito) ni
+  el GIF. El modelo
   G-tilt se integra igual (60 000 frecuencias, 501 separaciones, J0 y J2 = 2J1/z − J0 de la libm, en hasta 4 hilos).
   Sin pasa-altos, la varianza esperada después de quitar la deriva se calcula exacta (n·c(0) − Σ qᵀCq con la base
   polinómica de cada tramo) en lugar del Monte Carlo de Python; con pasa-altos, Monte Carlo de 300 series. Los
@@ -87,8 +88,9 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
 - **0.3** — análisis del star test con imágenes reales: **hecho** (adelantado con los estudios). Pendiente: el método
   «donut» de la app (cada imagen por separado) y comparar con un frente de onda de referencia.
 - **0.4** — seeing con videos cortos de estrella: **hecho** (adelantado con los estudios, port de seeing_tau0.py 2.5).
-  Pendiente: el modo de dos exposiciones (método E, V y τ₀ con cámaras lentas), el GIF, AVI, y un registro de noches
-  comparable entre instrumentos.
+  **El modo de dos exposiciones (método E) queda afuera** (3-dic, con el usuario): Telescopium no maneja la cámara, y
+  con una cámara rápida (≳ 8/D fps) V y τ₀ ya salen del método C con un solo video. Pendiente: el GIF, AVI y un
+  registro de noches comparable entre instrumentos.
 
 ## 2. Código
 
