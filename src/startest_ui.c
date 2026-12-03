@@ -347,7 +347,9 @@ void startest_new_sim(App *a)
     a->st.ab = ab;
     a->st.lambda_nm = s->lambda_nm;
     char name[128];
-    snprintf(name, sizeof name, _("Simulación de «%s»"), s->name);
+    char dn[200];
+    study_name(s, dn, sizeof dn);
+    snprintf(name, sizeof name, _("Simulación de «%s»"), dn);
     a->sim.scope = s->scope;
     studies_new(a, TS_STUDY_SIM);
     TsStudy *n = app_study(a);

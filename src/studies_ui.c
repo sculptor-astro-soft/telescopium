@@ -4,6 +4,7 @@
 #include "app.h"
 #include "draw.h"
 #include "report.h"
+#include "sttext.h"
 #include "i18n.h"
 #include "../core/jsonw.h"
 
@@ -34,7 +35,9 @@ static GdkPixbuf *thumb_for(const TsStudy *s)
 
 static char *row_text(const TsStudy *s)
 {
-    char *name = g_markup_escape_text(s->name[0] ? s->name : _(TS_STUDY_NAMES[s->kind]), -1);
+    char dn[200];
+    study_name(s, dn, sizeof dn);
+    char *name = g_markup_escape_text(dn, -1);
     char *scope = g_markup_escape_text(s->scope.name[0] ? s->scope.name : _("sin instrumento"), -1);
     char val[80] = "";
     if (s->kind == TS_STUDY_SEEING && isfinite(s->seeing)) snprintf(val, sizeof val, _(" · seeing %.2f″"), s->seeing);
@@ -195,7 +198,8 @@ void studies_new(App *a, int kind)
     if (a->save_pending) { g_source_remove(a->save_pending); a->save_pending = 0; save_now(a); }
     TsStudy s;
     ts_study_new(&s, kind, &a->sim.scope);
-    snprintf(s.name, sizeof s.name, "%s — %s", _(TS_STUDY_NAMES[kind]), a->sim.scope.name[0] ? a->sim.scope.name : _("sin instrumento"));
+    /* en español: se muestra traducido (study_name) */
+    snprintf(s.name, sizeof s.name, "%s — %s", TS_STUDY_NAMES[kind], a->sim.scope.name[0] ? a->sim.scope.name : "sin instrumento");
     s.lambda_nm = kind == TS_STUDY_STARTEST ? 540 : a->st.lambda_nm;
     s.defocus = a->st.defocus;
     s.ab.tde_start = a->st.ab.tde_start;
@@ -214,10 +218,12 @@ void studies_new(App *a, int kind)
     a->cur_study = 0;
     studies_fill(a);
     studies_open(a, 0);
+    char dn[200];
+    study_name(&s, dn, sizeof dn);
     if (kind == TS_STUDY_STARTEST)
         app_status(a, _("Star test nuevo con %s: elegí las dos imágenes a la derecha y apretá Analizar."),
                     s.scope.name[0] ? s.scope.name : _("sin instrumento"));
-    else app_status(a, _("Estudio nuevo: %s. Se guarda solo; F2 para cambiarle el nombre."), s.name);
+    else app_status(a, _("Estudio nuevo: %s. Se guarda solo; F2 para cambiarle el nombre."), dn);
 }
 
 void studies_rename(App *a)
@@ -225,8 +231,11 @@ void studies_rename(App *a)
     TsStudy *s = app_study(a);
     if (!s) return;
     TsStudy c = *s;
+    char dn[200];
+    study_name(s, dn, sizeof dn);
+    snprintf(c.name, sizeof c.name, "%s", dn);      /* se edita el nombre como se lo ve */
     if (!ts_study_dialog(a, &c)) return;
-    snprintf(s->name, sizeof s->name, "%s", c.name);
+    if (strcmp(c.name, dn)) snprintf(s->name, sizeof s->name, "%s", c.name);
     snprintf(s->notes, sizeof s->notes, "%s", c.notes);
     save_now(a);
     gtk_tree_model_foreach(GTK_TREE_MODEL(a->study_store), update_row, a);
@@ -246,7 +255,9 @@ void studies_duplicate(App *a)
     snprintf(c.id, sizeof c.id, "%s", id);
     snprintf(c.created, sizeof c.created, "%s", created);
     char name[128];
-    snprintf(name, sizeof name, _("%s (copia)"), s->name);
+    char dn[200];
+    study_name(s, dn, sizeof dn);
+    snprintf(name, sizeof name, _("%s (copia)"), dn);
     snprintf(c.name, sizeof c.name, "%s", name);
     ts_study_save(&c);
     /* la miniatura, copiada */
@@ -325,7 +336,9 @@ void studies_export_pdf(App *a)
     /* el nombre del archivo: el del estudio, sin caracteres que molesten */
     char name[160];
     size_t k = 0;
-    for (const char *p = s->name; *p && k < sizeof name - 5; p++) {
+    char dn[200];
+    study_name(s, dn, sizeof dn);
+    for (const char *p = dn; *p && k < sizeof name - 5; p++) {
         unsigned char c = (unsigned char)*p;
         name[k++] = (c == '/' || c == '\\' || c == ':' || c == '*' || c == '?' || c == '"' || c == '<' || c == '>' ||
                      c == '|' || c == '#' || c == '&') ? '-' : (char)c;

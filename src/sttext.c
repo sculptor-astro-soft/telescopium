@@ -80,3 +80,18 @@ void st_headline(const TsStudy *s, char *out, size_t n)
              h->strehl, s->st.include_coma ? _("con coma") : _("sin coma"), o->strehl,
              s->st.include_coma ? _("sin coma") : _("con coma"), h->rms, h->rms > 0 ? 1 / h->rms : 0, h->pv, r->residual);
 }
+
+void study_name(const TsStudy *s, char *out, size_t n)
+{
+    const char *k = TS_STUDY_NAMES[s->kind];
+    size_t kl = strlen(k);
+    static const char *const SEP = " — ", *const NONE = "sin instrumento";
+    if (!s->name[0]) { snprintf(out, n, "%s", _(k)); return; }
+    if (!strncmp(s->name, k, kl) && (!s->name[kl] || !strncmp(s->name + kl, SEP, strlen(SEP)))) {
+        const char *rest = s->name + kl;
+        if (*rest && !strcmp(rest + strlen(SEP), NONE)) snprintf(out, n, "%s%s%s", _(k), SEP, _(NONE));
+        else snprintf(out, n, "%s%s", _(k), rest);
+        return;
+    }
+    snprintf(out, n, "%s", s->name);
+}

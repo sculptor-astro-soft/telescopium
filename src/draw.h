@@ -36,6 +36,8 @@ void draw_sim_thumb(cairo_t *cr, double size, const Sim *s, int night);
 /* El ajuste de un star test: las imágenes preparadas, el modelo, la diferencia y los perfiles radiales. headline: el
  * renglón de arriba (marcado de Pango). Sin resultado, una indicación de qué hacer. */
 void draw_fit(cairo_t *cr, double W, double H, const TsStResult *r, const char *headline, const DrawOpts *o);
+/* La altura en la que el ajuste de draw_fit entra justo, para un ancho dado. */
+double draw_fit_height(double W);
 /* Un aviso en el centro de la vista (con marcado). */
 void draw_message(cairo_t *cr, double W, double H, const char *markup, const DrawOpts *o);
 /* La miniatura de un star test: la imagen extrafocal preparada. */

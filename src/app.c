@@ -318,7 +318,9 @@ void app_title(App *a)
 {
     const TsStudy *st = app_study(a);
     char t[300];
-    snprintf(t, sizeof t, "Sculptor Telescopium — %s", st && st->name[0] ? st->name : a->sim.scope.name);
+    char dn[200];
+    if (st) study_name(st, dn, sizeof dn);
+    snprintf(t, sizeof t, "Sculptor Telescopium — %s", st ? dn : a->sim.scope.name);
     gtk_window_set_title(GTK_WINDOW(a->win), t);
 }
 
@@ -979,7 +981,7 @@ int main(int argc, char **argv)
         /* la primera vez: una simulación con lo último que se usó */
         TsStudy s;
         ts_study_new(&s, TS_STUDY_SIM, &a->sim.scope);
-        snprintf(s.name, sizeof s.name, "%s — %s", _(TS_STUDY_NAMES[TS_STUDY_SIM]), a->sim.scope.name);
+        snprintf(s.name, sizeof s.name, "%s — %s", TS_STUDY_NAMES[TS_STUDY_SIM], a->sim.scope.name);
         s.ab = a->st.ab;
         s.lambda_nm = a->st.lambda_nm;
         s.defocus = a->st.defocus;
