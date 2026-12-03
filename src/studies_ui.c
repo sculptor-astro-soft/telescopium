@@ -113,6 +113,7 @@ void studies_open(App *a, int i)
     a->sim.scope = s->scope;
     gtk_notebook_set_current_page(GTK_NOTEBOOK(a->right_nb), s->kind);
     startest_open(a);
+    seeing_open(a);
     app_study_kind_changed(a);
     app_sim_to_ui(a);
     app_title(a);
@@ -153,6 +154,7 @@ void studies_save_thumb(App *a)
     cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, 48, 48);
     cairo_t *cr = cairo_create(sf);
     if (s->kind == TS_STUDY_STARTEST) draw_fit_thumb(cr, 48, &a->fit);
+    else if (s->kind == TS_STUDY_SEEING) draw_seeing_thumb(cr, 48, &a->see_plot);
     else draw_sim_thumb(cr, 48, &a->sim, 0);
     cairo_destroy(cr);
     cairo_surface_write_to_png(sf, thumb);
@@ -186,15 +188,18 @@ void studies_scope_changed(App *a)
         studies_save_soon(a);
         if (s->st.done) app_status(a, _("Otro instrumento para «%s»: volvé a analizar para que el resultado sea con él."), s->name);
     }
+    if (s && s->kind == TS_STUDY_SEEING && strcmp(s->scope.name, a->sim.scope.name)) {
+        s->scope = a->sim.scope;
+        if (a->sim.scope.pixel_um > 0) s->see.pixel_um = a->sim.scope.pixel_um;
+        seeing_open(a);
+        studies_save_soon(a);
+        if (s->see.done) app_status(a, _("Otro instrumento para «%s»: volvé a analizar para que el resultado sea con él."), s->name);
+    }
     app_title(a);
 }
 
 void studies_new(App *a, int kind)
 {
-    if (kind == TS_STUDY_SEEING) {
-        app_status(a, _("«%s» llega en la próxima versión."), _(TS_STUDY_NAMES[kind]));
-        return;
-    }
     if (a->save_pending) { g_source_remove(a->save_pending); a->save_pending = 0; save_now(a); }
     TsStudy s;
     ts_study_new(&s, kind, &a->sim.scope);
@@ -203,8 +208,9 @@ void studies_new(App *a, int kind)
     s.lambda_nm = kind == TS_STUDY_STARTEST ? 540 : a->st.lambda_nm;
     s.defocus = a->st.defocus;
     s.ab.tde_start = a->st.ab.tde_start;
+    if (kind == TS_STUDY_SEEING) seeing_new_defaults(a, &s);
     ts_study_save(&s);
-    if (kind == TS_STUDY_STARTEST) {
+    if (kind != TS_STUDY_SIM) {
         /* la miniatura, vacía hasta que se analice */
         char thumb[1100];
         ts_study_paths(&s, NULL, thumb, NULL, sizeof thumb);
@@ -220,7 +226,10 @@ void studies_new(App *a, int kind)
     studies_open(a, 0);
     char dn[200];
     study_name(&s, dn, sizeof dn);
-    if (kind == TS_STUDY_STARTEST)
+    if (kind == TS_STUDY_SEEING)
+        app_status(a, _("Medición de seeing nueva con %s: elegí el video a la derecha y apretá Analizar."),
+                    s.scope.name[0] ? s.scope.name : _("sin instrumento"));
+    else if (kind == TS_STUDY_STARTEST)
         app_status(a, _("Star test nuevo con %s: elegí las dos imágenes a la derecha y apretá Analizar."),
                     s.scope.name[0] ? s.scope.name : _("sin instrumento"));
     else app_status(a, _("Estudio nuevo: %s. Se guarda solo; F2 para cambiarle el nombre."), dn);
@@ -306,6 +315,7 @@ void studies_delete(App *a)
     if (r != GTK_RESPONSE_OK) return;
     if (a->save_pending) { g_source_remove(a->save_pending); a->save_pending = 0; }
     startest_cancel_for(a, s->id);
+    seeing_cancel_for(a, s->id);
     ts_study_delete(s);
     ts_studies_remove(&a->studies, a->cur_study);
     if (!a->studies.n) {
@@ -327,7 +337,10 @@ void studies_export_pdf(App *a)
         app_status(a, _("Primero hay que analizar el star test."));
         return;
     }
-    if (s->kind == TS_STUDY_SEEING) return;
+    if (s->kind == TS_STUDY_SEEING && (!s->see.done || !a->see_plot.nv)) {
+        app_status(a, _("Primero hay que analizar el video."));
+        return;
+    }
     app_sim_now(a);
     GtkWidget *d = gtk_file_chooser_dialog_new(_("Exportar el informe en PDF"), GTK_WINDOW(a->win),
                                                GTK_FILE_CHOOSER_ACTION_SAVE, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
@@ -352,6 +365,7 @@ void studies_export_pdf(App *a)
         int ok = 0;
         if (s->kind == TS_STUDY_SIM) ok = ts_report_simulation(f, s, &a->sim, &a->st.draw);
         else if (s->kind == TS_STUDY_STARTEST) ok = ts_report_startest(f, s, &a->fit, &a->sim, &a->st.draw);
+        else ok = ts_report_seeing(f, s, &a->see_plot, &a->st.draw);
         if (ok) app_status(a, _("Informe guardado en %s"), f);
         else app_status(a, _("No se pudo escribir %s"), f);
         g_free(f);
@@ -405,7 +419,6 @@ static void on_new_button(GtkWidget *b, App *a)
     for (int k = 0; k < TS_STUDY_N; k++) {
         GtkWidget *mi = gtk_menu_item_new_with_label(_(TS_STUDY_NAMES[k]));
         g_object_set_data(G_OBJECT(mi), "kind", GINT_TO_POINTER(k));
-        gtk_widget_set_sensitive(mi, k != TS_STUDY_SEEING);
         g_signal_connect(mi, "activate", G_CALLBACK(on_new_item), a);
         gtk_menu_shell_append(GTK_MENU_SHELL(menu), mi);
     }

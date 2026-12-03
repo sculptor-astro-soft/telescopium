@@ -58,6 +58,14 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
   no un defecto de la óptica, y así se compara con WinRoddier. El frente de onda, la MTF y las figuras del telescopio
   medido también van sin coma; la tabla del resultado muestra igual las tres (sin coma, sin coma ni astigmatismo, con
   coma).
+- **El seeing portado** (`core/seeing.c`): seeing_tau0.py 2.5 sin el modo de dos exposiciones ni el GIF. El modelo
+  G-tilt se integra igual (60 000 frecuencias, 501 separaciones, J0 y J2 = 2J1/z − J0 de la libm, en hasta 4 hilos).
+  Sin pasa-altos, la varianza esperada después de quitar la deriva se calcula exacta (n·c(0) − Σ qᵀCq con la base
+  polinómica de cada tramo) en lugar del Monte Carlo de Python; con pasa-altos, Monte Carlo de 300 series. Los
+  apilados se desplazan con Lanczos-3 (Python usa splines cúbicos) y el espectro usa segmentos de 2ⁿ. Con un video
+  sintético (r₀ 7 cm, V 8 m/s, 4000 cuadros a 100 fps) da r₀ B 6,95 cm, C 6,85 cm, V 7,7 m/s, como Python; también
+  igual con 15 fps (V sin determinar y el rango), con pasa-altos y con saltos y oscilación al principio. Los avisos
+  quedan en el estudio en el idioma en que se analizó.
 - **λ/n primero**: el RMS y el P-V se dan como λ/36, λ/5,3 (como se los nombra), con las ondas debajo o entre
   paréntesis.
 - **Informes claros para la impresora**: sin fondo oscuro ni logo en el membrete; el nombre del estudio sobre una raya
@@ -78,9 +86,9 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
   óptica (MTF y demás). **Presets** de telescopios con distintas características para comparar.
 - **0.3** — análisis del star test con imágenes reales: **hecho** (adelantado con los estudios). Pendiente: el método
   «donut» de la app (cada imagen por separado) y comparar con un frente de onda de referencia.
-- **0.4** — seeing con videos cortos de estrella en foco: FWHM por cuadro y movimiento del centroide, r₀ y seeing en
-  segundos de arco corregido por la PSF propia del telescopio; registro con fecha, sitio, altura de la estrella e
-  instrumento, comparable entre noches e instrumentos. Lector de SER/AVI de Planetographia.
+- **0.4** — seeing con videos cortos de estrella: **hecho** (adelantado con los estudios, port de seeing_tau0.py 2.5).
+  Pendiente: el modo de dos exposiciones (método E, V y τ₀ con cámaras lentas), el GIF, AVI, y un registro de noches
+  comparable entre instrumentos.
 
 ## 2. Código
 
@@ -92,14 +100,16 @@ core/   sin GTK, probado con make test
   image.*     imagen de un canal; PNG de 8/16 bits (libpng) y FITS
   ser.*       videos SER;  ststack.*  apilado del star test
   stfit.*     el ajuste del star test (de startest_fit.py)
+  seeing.*    la medición del seeing (de seeing_tau0.py): seguimiento, deriva, modelo G-tilt, métodos A–D
   fft.*       FFT 2D de Photometria;  json.* de Uranographia;  profile.* de Ephemerides
 src/
   sim.*       una simulación completa, con lo calculado la vez anterior para no repetirlo
   draw.*      las seis vistas con Cairo y Pango (las usan la ventana, --png y los PDF)
   report.*    los informes en PDF;  studies_ui.c  la lista de estudios
-  startest_ui.c  el panel del star test y el análisis en otro hilo;  imgload.*  abrir imágenes y SER;  sttext.*  avisos
+  startest_ui.c, seeing_ui.c  los paneles del star test y del seeing, con el análisis en otro hilo
+  imgload.*   abrir imágenes, SER y carpetas de cuadros;  sttext.*  textos compartidos (avisos, renglones, fechas)
   app.c       la ventana;  dialogs.c  el instrumento, preferencias, teclas, acerca de
-  cli.*       --sim, --startest, --list
+  cli.*       --sim, --startest, --seeing, --list
   tp_icons.*  los íconos de la barra
   splash.*, i18n.*, app_icon.*, sculptor_icons.*   módulos comunes de la familia
 ```

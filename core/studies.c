@@ -38,6 +38,8 @@ void ts_study_paths(const TsStudy *s, char *json, char *thumb, char *dir, size_t
     if (dir) snprintf(dir, n, "%s/%s", d, s->id);
 }
 
+static void seeing_defaults(TsSeeing *g, const TsScope *sc);
+
 void ts_study_new(TsStudy *s, int kind, const TsScope *scope)
 {
     memset(s, 0, sizeof *s);
@@ -62,6 +64,294 @@ void ts_study_new(TsStudy *s, int kind, const TsScope *scope)
     s->st.barlow = 1;
     s->st.fit_gamma = 1;
     s->st.fit_z37 = 1;
+    seeing_defaults(&s->see, &s->scope);
+}
+
+static void seeing_defaults(TsSeeing *g, const TsScope *sc)
+{
+    memset(g, 0, sizeof *g);
+    g->channel = TS_CH_G;
+    g->pixel_um = sc ? sc->pixel_um : 0;
+    g->barlow = 1;
+    g->lat = g->lon = NAN;
+    g->L0 = 25;
+    g->rejection = 3;
+    g->deg = 2;
+    g->axis = SE_AXIS_AUTO;
+    g->drift_scale = SE_SCALE_AUTO;
+}
+
+double ts_seeing_scale(const TsStudy *s)
+{
+    if (s->see.scale_as > 0) return s->see.scale_as;
+    double f = s->scope.focal * (s->see.barlow > 0 ? s->see.barlow : 1);
+    return s->see.pixel_um > 0 && f > 0 ? s->see.pixel_um * 1e-3 / f * 206264.806 : 0;
+}
+
+void ts_seeing_opts(const TsStudy *s, TsSeeOpts *o)
+{
+    const TsSeeing *g = &s->see;
+    ts_see_opts_default(o);
+    o->D_mm = s->scope.aperture;
+    o->lambda_nm = s->lambda_nm > 0 ? s->lambda_nm : 550;
+    o->scale_as = ts_seeing_scale(s);
+    o->exp_ms = g->exp_ms;
+    o->fps = g->fps;
+    o->altitude = g->altitude;
+    o->lat = g->lat;
+    o->lon = g->lon;
+    o->L0 = g->L0;
+    o->rejection = g->rejection;
+    o->hp_sec = g->hp_sec;
+    o->from_s = g->from_s > 0 ? g->from_s : NAN;
+    o->to_s = g->to_s > 0 ? g->to_s : NAN;
+    o->deg = g->deg > 0 ? g->deg : 2;
+    o->axis = g->axis;
+    o->drift_scale = g->drift_scale;
+    o->channel = g->channel;
+    snprintf(o->star, sizeof o->star, "%s", g->star);
+}
+
+/* seeing.bin: «TSSEE1», y por cada arreglo: una etiqueta de 4 letras, la cantidad (int32) y los float */
+static void put_arr(FILE *f, const char *tag, const float *a, int32_t n)
+{
+    if (!a || n <= 0) return;
+    fwrite(tag, 1, 4, f);
+    fwrite(&n, sizeof n, 1, f);
+    fwrite(a, sizeof(float), (size_t)n, f);
+}
+
+int ts_seeing_save_plot(const TsStudy *s, const TsSeePlot *p)
+{
+    char d[1100], path[1200];
+    ts_study_paths(s, NULL, NULL, d, sizeof d);
+    snprintf(path, sizeof path, "%s/seeing.bin", d);
+    ts_mkdirs_for(path);
+    FILE *f = ts_open_tmp(path);
+    if (!f) return 0;
+    fwrite("TSSEE1\n", 1, 8, f);
+    int32_t nv = p->nv, nsf = p->nsf, np = p->npsd, ns = p->nstack * p->nstack, nm = p->nmtf;
+    put_arr(f, "time", p->t, nv); put_arr(f, "posx", p->x, nv); put_arr(f, "posy", p->y, nv);
+    put_arr(f, "trnx", p->xt, nv); put_arr(f, "trny", p->yt, nv); put_arr(f, "flux", p->flux, nv);
+    put_arr(f, "strl", p->strehl, nv);
+    put_arr(f, "sftu", p->sf_tau, nsf); put_arr(f, "sfdm", p->sf_D, nsf); put_arr(f, "sfmo", p->sf_model, nsf);
+    put_arr(f, "psdf", p->psd_f, np); put_arr(f, "psdp", p->psd_P, np); put_arr(f, "psdx", p->psd_Px, np);
+    put_arr(f, "psdy", p->psd_Py, np);
+    put_arr(f, "stsa", p->saa, ns); put_arr(f, "stle", p->le, ns);
+    put_arr(f, "mtff", p->mtf_f, nm); put_arr(f, "mtfs", p->mtf_saa, nm); put_arr(f, "mtfl", p->mtf_le, nm);
+    return ts_commit(f, path);
+}
+
+int ts_seeing_load_plot(const TsStudy *s, TsSeePlot *p)
+{
+    memset(p, 0, sizeof *p);
+    char d[1100], path[1200], magic[8];
+    ts_study_paths(s, NULL, NULL, d, sizeof d);
+    snprintf(path, sizeof path, "%s/seeing.bin", d);
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    if (fread(magic, 1, 8, f) != 8 || memcmp(magic, "TSSEE1\n", 8)) { fclose(f); return 0; }
+    static const char *const TAGS[] = { "time", "posx", "posy", "trnx", "trny", "flux", "strl", "sftu", "sfdm", "sfmo",
+                                        "psdf", "psdp", "psdx", "psdy", "stsa", "stle", "mtff", "mtfs", "mtfl" };
+    float **dst[] = { &p->t, &p->x, &p->y, &p->xt, &p->yt, &p->flux, &p->strehl, &p->sf_tau, &p->sf_D, &p->sf_model,
+                      &p->psd_f, &p->psd_P, &p->psd_Px, &p->psd_Py, &p->saa, &p->le, &p->mtf_f, &p->mtf_saa, &p->mtf_le };
+    int *cnt[] = { &p->nv, &p->nv, &p->nv, &p->nv, &p->nv, &p->nv, &p->nv, &p->nsf, &p->nsf, &p->nsf,
+                   &p->npsd, &p->npsd, &p->npsd, &p->npsd, &p->nstack, &p->nstack, &p->nmtf, &p->nmtf, &p->nmtf };
+    char tag[4];
+    int32_t n;
+    int ok = 1;
+    while (fread(tag, 1, 4, f) == 4 && fread(&n, sizeof n, 1, f) == 1) {
+        if (n <= 0 || n > 50000000) { ok = 0; break; }
+        float *a = malloc(sizeof(float) * (size_t)n);
+        if (!a || fread(a, sizeof(float), (size_t)n, f) != (size_t)n) { free(a); ok = 0; break; }
+        int k = -1;
+        for (size_t q = 0; q < sizeof TAGS / sizeof TAGS[0]; q++) if (!memcmp(tag, TAGS[q], 4)) k = (int)q;
+        if (k < 0 || *dst[k]) { free(a); continue; }
+        *dst[k] = a;
+        *cnt[k] = (k == 14 || k == 15) ? (int)lround(sqrt((double)n)) : n;
+    }
+    fclose(f);
+    if (!ok) ts_see_plot_free(p);
+    return ok;
+}
+
+static const char *const AXIS_KEYS[5] = { "auto", "both", "minor", "x", "y" };
+static const char *const DSCALE_KEYS[3] = { "auto", "yes", "no" };
+
+static void write_seeing(JW *w, const TsSeeing *g)
+{
+    jw_obj(w, "seeing");
+    jw_str(w, "video", g->video);
+    jw_str(w, "channel", (const char *[]){ "red", "green", "blue", "mean" }[g->channel & 3]);
+    jw_num(w, "pixel_um", g->pixel_um);
+    jw_num(w, "barlow", g->barlow);
+    jw_num(w, "scale_arcsec_px", g->scale_as);
+    jw_num(w, "fps", g->fps);
+    jw_num(w, "exposure_ms", g->exp_ms);
+    jw_str(w, "star", g->star);
+    jw_num(w, "altitude_deg", g->altitude);
+    jw_str(w, "site", g->site);
+    jw_num(w, "lat", g->lat);
+    jw_num(w, "lon", g->lon);
+    jw_obj(w, "options");
+    jw_num(w, "L0_m", g->L0);
+    jw_num(w, "rejection_sigma", g->rejection);
+    jw_num(w, "high_pass_s", g->hp_sec);
+    jw_num(w, "from_s", g->from_s);
+    jw_num(w, "to_s", g->to_s);
+    jw_int(w, "drift_degree", g->deg);
+    jw_str(w, "axis", AXIS_KEYS[g->axis >= 0 && g->axis < 5 ? g->axis : 0]);
+    jw_str(w, "drift_scale", DSCALE_KEYS[g->drift_scale >= 0 && g->drift_scale < 3 ? g->drift_scale : 0]);
+    jw_close_obj(w);
+    if (g->done) {
+        const TsSeeResult *r = &g->res;
+        jw_obj(w, "result");
+        jw_str(w, "date", g->date);
+        jw_int(w, "frames", r->N);
+        jw_int(w, "valid_frames", r->nvalid);
+        jw_num(w, "fps", r->fps);
+        jw_num(w, "duration_s", r->duration);
+        jw_int(w, "times", r->times);
+        jw_num(w, "scale_arcsec_px", r->scale_as);
+        jw_num(w, "scale_nominal_arcsec_px", r->scale_nominal);
+        jw_bool(w, "scale_from_drift", r->scale_from_drift);
+        jw_int(w, "tracking", r->tracking);
+        jw_num(w, "lambda_over_d_px", r->lod_px);
+        jw_num(w, "aperture_px", r->r_ap);
+        jw_num(w, "saturated_pct", r->sat_pct);
+        jw_num(w, "start_jd", r->start_jd);
+        jw_str(w, "star", r->star);
+        jw_num(w, "star_dec", r->star_dec);
+        jw_num(w, "altitude_calc_deg", r->alt_calc);
+        jw_num(w, "altitude_deg", r->altitude);
+        jw_arr(w, "excluded_s");
+        for (int k = 0; k < r->nexcl; k++) { jw_arr(w, NULL); jw_num(w, NULL, r->excl[k][0]); jw_num(w, NULL, r->excl[k][1]); jw_close_arr(w); }
+        jw_close_arr(w);
+        jw_num(w, "drift_x_arcsec_s", r->vdx);
+        jw_num(w, "drift_y_arcsec_s", r->vdy);
+        jw_num(w, "sigma_x_arcsec", r->sigma_x);
+        jw_num(w, "sigma_y_arcsec", r->sigma_y);
+        jw_num(w, "sigma_used_arcsec", r->sigma_used);
+        jw_num(w, "sigma_raw_arcsec", r->sigma_raw);
+        jw_num(w, "centroid_noise_arcsec", r->noise_as);
+        jw_num(w, "anisotropy", r->aniso);
+        jw_num(w, "angle_min_deg", r->ang_min);
+        jw_int(w, "axis_used", r->axis_used);
+        jw_bool(w, "drift_axis", r->drift_axis);
+        jw_num(w, "kurtosis", r->kurt);
+        jw_int(w, "rejected", r->nrej);
+        jw_num(w, "K_Gtilt", r->K);
+        jw_num(w, "model_variance_fraction", r->frac_model);
+        jw_num(w, "r0_A_m", r->r0_A);
+        jw_num(w, "r0_B_m", r->r0_B);
+        jw_num(w, "r0_C_m", r->r0_C);
+        jw_num(w, "r0_D_long_m", r->r0_Dle);
+        jw_num(w, "r0_D_short_m", r->r0_Dse);
+        jw_num(w, "r0_B_lo_m", r->r0_B_lo);
+        jw_num(w, "r0_B_hi_m", r->r0_B_hi);
+        jw_num(w, "V_ms", r->V);
+        jw_num(w, "V_fit_ms", r->V_fit);
+        jw_num(w, "nugget_px2", r->nug);
+        jw_bool(w, "V_undetermined", r->v_limit);
+        jw_num(w, "sf_rms", r->sf_rms);
+        jw_num(w, "r0_m", r->r0);
+        jw_num(w, "r0_500_m", r->r0_500);
+        jw_num(w, "seeing_lambda_arcsec", r->eps_lam);
+        jw_num(w, "seeing_500_arcsec", r->eps_500);
+        jw_num(w, "r0_500_zenith_m", r->r0_500z);
+        jw_num(w, "seeing_500_zenith_arcsec", r->eps_500z);
+        jw_num(w, "tau0_s", r->tau0);
+        jw_num(w, "tau0_500_s", r->tau0_500);
+        jw_num(w, "tau0_500_zenith_s", r->tau0_500z);
+        jw_int(w, "antoniadi", r->antoniadi);
+        jw_int(w, "pickering", r->pickering);
+        jw_num(w, "D_over_r0", r->D_r0);
+        jw_num(w, "strehl_median", r->strehl_med);
+        jw_num(w, "strehl_p90", r->strehl_p90);
+        jw_num(w, "strehl_frac_05", r->strehl_f05);
+        jw_arr(w, "vibrations_hz");
+        for (int k = 0; k < r->nvib; k++) jw_num(w, NULL, r->vib[k]);
+        jw_close_arr(w);
+        jw_arr(w, "warnings");
+        for (int k = 0; k < r->nwarn; k++) jw_str(w, NULL, r->warn[k]);
+        jw_close_arr(w);
+        jw_close_obj(w);
+    }
+    jw_close_obj(w);
+}
+
+static double jn_or(const JVal *v, double d) { return json_is(v, J_NUM) ? v->num : d; }
+
+static void read_seeing(const JVal *o, TsSeeing *g)
+{
+    if (!o) return;
+    snprintf(g->video, sizeof g->video, "%s", json_str(json_get(o, "video"), ""));
+    const char *ch = json_str(json_get(o, "channel"), "green");
+    g->channel = !strcmp(ch, "red") ? TS_CH_R : !strcmp(ch, "blue") ? TS_CH_B : !strcmp(ch, "mean") ? TS_CH_MEAN : TS_CH_G;
+    g->pixel_um = jn_or(json_get(o, "pixel_um"), g->pixel_um);
+    g->barlow = jn_or(json_get(o, "barlow"), 1);
+    g->scale_as = jn_or(json_get(o, "scale_arcsec_px"), 0);
+    g->fps = jn_or(json_get(o, "fps"), 0);
+    g->exp_ms = jn_or(json_get(o, "exposure_ms"), 0);
+    snprintf(g->star, sizeof g->star, "%s", json_str(json_get(o, "star"), ""));
+    g->altitude = jn_or(json_get(o, "altitude_deg"), 0);
+    snprintf(g->site, sizeof g->site, "%s", json_str(json_get(o, "site"), ""));
+    g->lat = jn_or(json_get(o, "lat"), NAN);
+    g->lon = jn_or(json_get(o, "lon"), NAN);
+    JVal *op = json_get(o, "options");
+    g->L0 = jn_or(json_get(op, "L0_m"), 25);
+    g->rejection = jn_or(json_get(op, "rejection_sigma"), 3);
+    g->hp_sec = jn_or(json_get(op, "high_pass_s"), 0);
+    g->from_s = jn_or(json_get(op, "from_s"), 0);
+    g->to_s = jn_or(json_get(op, "to_s"), 0);
+    g->deg = (int)jn_or(json_get(op, "drift_degree"), 2);
+    const char *ax = json_str(json_get(op, "axis"), "auto"), *ds = json_str(json_get(op, "drift_scale"), "auto");
+    for (int k = 0; k < 5; k++) if (!strcmp(ax, AXIS_KEYS[k])) g->axis = k;
+    for (int k = 0; k < 3; k++) if (!strcmp(ds, DSCALE_KEYS[k])) g->drift_scale = k;
+    JVal *r = json_get(o, "result");
+    if (!r) return;
+    TsSeeResult *s = &g->res;
+    memset(s, 0, sizeof *s);
+    g->done = 1;
+    s->ok = 1;
+    snprintf(g->date, sizeof g->date, "%s", json_str(json_get(r, "date"), ""));
+#define GN(key, field, d) s->field = jn_or(json_get(r, key), d)
+#define GI(key, field, d) s->field = (int)jn_or(json_get(r, key), d)
+    GI("frames", N, 0); GI("valid_frames", nvalid, 0); GN("fps", fps, 0); GN("duration_s", duration, NAN); GI("times", times, 0);
+    GN("scale_arcsec_px", scale_as, 0); GN("scale_nominal_arcsec_px", scale_nominal, 0);
+    s->scale_from_drift = json_bool(json_get(r, "scale_from_drift"), 0);
+    GI("tracking", tracking, -1); GN("lambda_over_d_px", lod_px, 0); GN("aperture_px", r_ap, 0); GN("saturated_pct", sat_pct, 0);
+    GN("start_jd", start_jd, 0);
+    snprintf(s->star, sizeof s->star, "%s", json_str(json_get(r, "star"), ""));
+    GN("star_dec", star_dec, NAN); GN("altitude_calc_deg", alt_calc, NAN); GN("altitude_deg", altitude, 0);
+    JVal *ex = json_get(r, "excluded_s");
+    for (int k = 0; k < json_len(ex) && s->nexcl < SE_MAXEXCL; k++) {
+        s->excl[s->nexcl][0] = jn_or(json_at(json_at(ex, k), 0), 0);
+        s->excl[s->nexcl][1] = jn_or(json_at(json_at(ex, k), 1), 0);
+        s->nexcl++;
+    }
+    GN("drift_x_arcsec_s", vdx, NAN); GN("drift_y_arcsec_s", vdy, NAN);
+    GN("sigma_x_arcsec", sigma_x, NAN); GN("sigma_y_arcsec", sigma_y, NAN); GN("sigma_used_arcsec", sigma_used, NAN);
+    GN("sigma_raw_arcsec", sigma_raw, NAN); GN("centroid_noise_arcsec", noise_as, NAN); GN("anisotropy", aniso, 1);
+    GN("angle_min_deg", ang_min, 0); GI("axis_used", axis_used, SE_AXIS_BOTH);
+    s->drift_axis = json_bool(json_get(r, "drift_axis"), 0);
+    GN("kurtosis", kurt, 0); GI("rejected", nrej, 0); GN("K_Gtilt", K, NAN); GN("model_variance_fraction", frac_model, NAN);
+    GN("r0_A_m", r0_A, NAN); GN("r0_B_m", r0_B, NAN); GN("r0_C_m", r0_C, NAN); GN("r0_D_long_m", r0_Dle, NAN);
+    GN("r0_D_short_m", r0_Dse, NAN); GN("r0_B_lo_m", r0_B_lo, NAN); GN("r0_B_hi_m", r0_B_hi, NAN);
+    GN("V_ms", V, NAN); GN("V_fit_ms", V_fit, NAN); GN("nugget_px2", nug, NAN);
+    s->v_limit = json_bool(json_get(r, "V_undetermined"), 0);
+    GN("sf_rms", sf_rms, NAN); GN("r0_m", r0, NAN); GN("r0_500_m", r0_500, NAN); GN("seeing_lambda_arcsec", eps_lam, NAN);
+    GN("seeing_500_arcsec", eps_500, NAN); GN("r0_500_zenith_m", r0_500z, NAN); GN("seeing_500_zenith_arcsec", eps_500z, NAN);
+    GN("tau0_s", tau0, NAN); GN("tau0_500_s", tau0_500, NAN); GN("tau0_500_zenith_s", tau0_500z, NAN);
+    GI("antoniadi", antoniadi, 0); GI("pickering", pickering, 0); GN("D_over_r0", D_r0, NAN);
+    GN("strehl_median", strehl_med, NAN); GN("strehl_p90", strehl_p90, NAN); GN("strehl_frac_05", strehl_f05, NAN);
+#undef GN
+#undef GI
+    JVal *vb = json_get(r, "vibrations_hz");
+    for (int k = 0; k < json_len(vb) && k < 3; k++) s->vib[s->nvib++] = jn_or(json_at(vb, k), 0);
+    JVal *wa = json_get(r, "warnings");
+    for (int k = 0; k < json_len(wa) && s->nwarn < SE_MAXWARN; k++)
+        snprintf(s->warn[s->nwarn++], sizeof s->warn[0], "%s", json_str(json_at(wa, k), ""));
 }
 
 const TsStStats *ts_startest_headline(const TsStudy *s)
@@ -387,6 +677,7 @@ int ts_study_save(const TsStudy *s)
         jw_close_obj(&w);
     }
     if (s->kind == TS_STUDY_STARTEST) write_startest(&w, &s->st);
+    if (s->kind == TS_STUDY_SEEING) write_seeing(&w, &s->see);
     jw_obj(&w, "summary");
     jw_num(&w, "strehl", s->strehl);
     jw_num(&w, "rms_waves", s->rms);
@@ -431,6 +722,8 @@ int ts_study_load(TsStudy *s, const char *path)
     s->st.barlow = 1;
     s->st.fit_gamma = s->st.fit_z37 = 1;
     if (s->kind == TS_STUDY_STARTEST) read_startest(json_get(r, "startest"), &s->st);
+    seeing_defaults(&s->see, &s->scope);
+    if (s->kind == TS_STUDY_SEEING) read_seeing(json_get(r, "seeing"), &s->see);
     JVal *sum = json_get(r, "summary");
     s->strehl = num_or_nan(json_get(sum, "strehl"));
     s->rms = num_or_nan(json_get(sum, "rms_waves"));

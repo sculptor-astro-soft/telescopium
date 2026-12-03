@@ -8,6 +8,7 @@
 #include "../core/ser.h"
 #include "../core/ststack.h"
 #include "../core/stfit.h"
+#include "../core/seeing.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -433,6 +434,99 @@ static void test_ser(void)
     unlink(path);
 }
 
+/* El seeing: la constante del G-tilt, las estrellas y un video sintético (como el de las pruebas de seeing-android):
+ * un Airy (80 mm, 540 nm, 0,25″/px) que salta con un movimiento gaussiano conocido en cada cuadro, a 15 fps. */
+static void test_seeing(void)
+{
+    NEAR(ts_tilt_K(0.08, 540e-9), 0.1706, 0.0005, "K del G-tilt (Kolmogorov)");
+    CHECK(ts_tilt_var_unit(0.08, 540e-9, 25) < ts_tilt_var_unit(0.08, 540e-9, 0), "L0 finito baja la varianza");
+    const TsBrightStar *a = ts_star_by_name("Proción"), *b = ts_star_by_name("alf Eri"), *c = ts_star_by_name("Sirio");
+    CHECK(a && !strcmp(a->name, "Procyon") && b && !strcmp(b->name, "Achernar") && c && !strcmp(c->name, "Sirius"), "estrellas por nombre");
+    double alt, az;
+    ts_star_altaz(37.9546, 89.2641, 2461000.5, 40, -3.7, &alt, &az);
+    NEAR(alt, 40, 1.2, "altura de la Polar desde la latitud 40");
+
+    const char *path = "/tmp/ts_seeing.ser";
+    int w = 96, h = 96, n = 300;
+    FILE *f = fopen(path, "wb");
+    unsigned char hdr[178] = { 0 };
+    memcpy(hdr, "LUCAM-RECORDER", 14);
+    int vals[] = { 0, 0, 0, w, h, 8, n };
+    for (int k = 0; k < 7; k++) memcpy(hdr + 14 + 4 * k, &vals[k], 4);
+    fwrite(hdr, 1, 178, f);
+    double lod = 540e-9 / 0.08 * 206264.806 / 0.25, sigma = 2.0;
+    unsigned long long seed = 99;
+    double sx = 0, sy = 0;
+    unsigned char *img = malloc((size_t)w * h);
+    for (int t = 0; t < n; t++) {
+        /* normales por Box–Muller */
+        double u1, u2;
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL; u1 = ((seed >> 11) + 0.5) / 9007199254740992.0;
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL; u2 = ((seed >> 11) + 0.5) / 9007199254740992.0;
+        double dx = sigma * sqrt(-2 * log(u1)) * cos(2 * M_PI * u2), dy = sigma * sqrt(-2 * log(u1)) * sin(2 * M_PI * u2);
+        sx += dx * dx; sy += dy * dy;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) {
+                double r = hypot(x - w / 2.0 - dx, y - h / 2.0 - dy) / lod * M_PI + 1e-9;
+                double v = 8 + 180 * pow(2 * j1(r) / r, 2) + ((x * 7 + y * 13 + t * 5) % 5 - 2) * 0.6;
+                img[y * w + x] = (unsigned char)(v < 0 ? 0 : v > 255 ? 255 : lround(v));
+            }
+        fwrite(img, 1, (size_t)w * h, f);
+    }
+    free(img);
+    for (int t = 0; t < n; t++) { long long ts = 638000000000000000LL + (long long)llround(t * 1e7 / 15.0); fwrite(&ts, 8, 1, f); }
+    fclose(f);
+    double inj = sqrt(0.5 * (sx + sy) / n) * 0.25;
+    TsSer s;
+    char err[200];
+    if (ts_ser_open(&s, path, 0, err, sizeof err)) { CHECK(0, "SER: %s", err); return; }
+    TsFrames fr;
+    ts_frames_from_ser(&fr, &s);
+    TsSeeOpts o;
+    ts_see_opts_default(&o);
+    o.D_mm = 80; o.lambda_nm = 540; o.scale_as = 0.25; o.exp_ms = 2; o.altitude = 60;
+    TsSeeResult r;
+    int ok = ts_see_run(&fr, &o, &r, NULL, NULL, NULL);
+    CHECK(!ok && r.ok, "el análisis falló: %s", r.err);
+    if (r.ok) {
+        CHECK(r.nvalid == n, "%d cuadros válidos", r.nvalid);
+        NEAR(r.fps, 15.0, 0.01, "fps de las marcas de tiempo");
+        NEAR(r.sigma_used / inj, 1.0, 0.12, "el movimiento inyectado vuelve");
+        CHECK(r.eps_500 > 0.3 && isfinite(r.eps_500z) && r.eps_500z < r.eps_500, "seeing %.2f″ (cenit %.2f″)", r.eps_500, r.eps_500z);
+        CHECK(r.v_limit && isnan(r.V) && r.r0_B_lo <= 1.02 * r.r0_B && r.r0_B_hi >= 0.98 * r.r0_B, "a 15 fps V no se determina y se da el rango");
+        CHECK(r.plot.nv == n && r.plot.nstack > 0 && r.plot.npsd > 0, "lo que se dibuja");
+        /* el estudio: guardar y leer */
+        char dir[] = "/tmp/ts_see_XXXXXX";
+        if (mkdtemp(dir)) {
+            setenv("XDG_DATA_HOME", dir, 1);
+            TsStudy st, rd;
+            ts_study_new(&st, TS_STUDY_SEEING, NULL);
+            snprintf(st.see.video, sizeof st.see.video, "%s", path);
+            st.see.exp_ms = 2;
+            st.see.done = 1;
+            st.see.res = r;
+            memset(&st.see.res.plot, 0, sizeof st.see.res.plot);
+            CHECK(ts_study_save(&st) && ts_seeing_save_plot(&st, &r.plot), "no se guardó el seeing");
+            char p[1100];
+            ts_study_paths(&st, p, NULL, NULL, sizeof p);
+            CHECK(ts_study_load(&rd, p) && rd.see.done, "no se leyó el seeing");
+            NEAR(rd.see.res.eps_500, r.eps_500, 1e-9, "seeing leído");
+            CHECK(rd.see.res.nwarn == r.nwarn && isnan(rd.see.res.V) && rd.see.exp_ms == 2, "avisos y opciones leídos");
+            TsSeePlot pl;
+            CHECK(ts_seeing_load_plot(&rd, &pl) && pl.nv == n && pl.nstack == r.plot.nstack && pl.x[10] == r.plot.x[10], "lo que se dibuja, leído");
+            ts_see_plot_free(&pl);
+            ts_study_delete(&st);
+            char cmd[100];
+            snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
+            if (system(cmd)) {}
+            unsetenv("XDG_DATA_HOME");
+        }
+    }
+    ts_see_result_free(&r);
+    ts_ser_close(&s);
+    unlink(path);
+}
+
 int main(void)
 {
     int quick = getenv("TS_QUICK") != NULL;
@@ -446,6 +540,7 @@ int main(void)
     test_studies();
     test_ser();
     test_startest(quick);
+    test_seeing();
     printf("%d pruebas, %d fallas\n", total, fails);
     return fails != 0;
 }

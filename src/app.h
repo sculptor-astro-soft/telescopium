@@ -36,6 +36,13 @@ typedef struct {
     GtkWidget *st_sim_btn;
     struct StJob *st_job;
     guint st_timer;
+    /* el seeing (seeing_ui.c) */
+    TsSeePlot see_plot;              /* lo que se dibuja del estudio abierto */
+    GtkWidget *se_video, *se_channel, *se_pixel, *se_barlow, *se_scale, *se_scale_note, *se_lambda, *se_exp, *se_fps;
+    GtkWidget *se_star, *se_alt, *se_site, *se_L0, *se_rej, *se_hp, *se_deg, *se_axis, *se_dscale, *se_from, *se_to;
+    GtkWidget *se_run, *se_cancel, *se_progress, *se_result;
+    struct SeJob *se_job;
+    guint se_timer;
     guint pending;                   /* el cálculo pendiente (para no recalcular a cada tecla) */
     int filling, full;
     char rc_default[8][512];
@@ -76,6 +83,13 @@ int  startest_busy(const App *a);
 void startest_cancel_for(App *a, const char *id);   /* id NULL: cualquiera */
 void startest_finish(App *a);        /* al salir: cancelar y esperar el análisis que esté andando */
 void startest_new_sim(App *a);       /* una simulación nueva con las aberraciones del ajuste */
+
+/* seeing_ui.c: el panel de la derecha de las mediciones de seeing */
+GtkWidget *seeing_panel_new(App *a);
+void seeing_open(App *a);
+void seeing_new_defaults(App *a, TsStudy *s);   /* el lugar del perfil, la cámara del instrumento */
+void seeing_cancel_for(App *a, const char *id);
+void seeing_finish(App *a);
 
 /* dialogs.c */
 int  ts_study_dialog(App *a, TsStudy *s);   /* nombre y notas; 1 si se aceptó */

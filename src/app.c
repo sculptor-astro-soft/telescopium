@@ -110,6 +110,13 @@ static void update_info(App *a)
 {
     const Sim *s = &a->sim;
     const TsStudy *st = app_study(a);
+    if (st && st->kind == TS_STUDY_SEEING) {
+        char h[600];
+        if (st->see.done) see_headline(st, h, sizeof h);
+        else snprintf(h, sizeof h, "%s", _("Medición de seeing sin analizar"));
+        gtk_label_set_markup(GTK_LABEL(a->info_label), h);
+        return;
+    }
     if (st && st->kind == TS_STUDY_STARTEST) {
         char h[600];
         if (st->st.done) st_headline(st, h, sizeof h);
@@ -423,22 +430,32 @@ static void on_scope_delete(GtkWidget *w, App *a) { (void)w; scope_delete(a); }
 
 /* ---------- la vista ---------- */
 
+/* Lo que se ve en el centro: la vista de la óptica, el ajuste del star test o el tablero del seeing. */
+static void draw_current(App *a, cairo_t *cr, double W, double H)
+{
+    const TsStudy *st = app_study(a);
+    if (st && st->kind == TS_STUDY_SEEING) {
+        char h[600] = "";
+        if (st->see.done) see_headline(st, h, sizeof h);
+        draw_seeing(cr, W, H, st->see.done ? &st->see.res : NULL, &a->see_plot, h, &a->st.draw, SP_DASH);
+    } else if (st && st->kind == TS_STUDY_STARTEST && (a->st.draw.view == V_FIT || !st->st.done)) {
+        char h[600];
+        if (st->st.done) st_headline(st, h, sizeof h);
+        draw_fit(cr, W, H, st->st.done ? &a->fit : NULL, h, &a->st.draw);
+    } else if (a->st.draw.view == V_FIT) {
+        draw_message(cr, W, H, _("La comparación con las imágenes es de los star tests."), &a->st.draw);
+    } else {
+        draw_view(cr, W, H, &a->sim, &a->st.draw);
+    }
+}
+
 static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, App *a)
 {
     (void)e;
     GtkAllocation al;
     gtk_widget_get_allocation(w, &al);
     cairo_t *cr = gdk_cairo_create(gtk_widget_get_window(w));
-    const TsStudy *st = app_study(a);
-    if (st && st->kind == TS_STUDY_STARTEST && (a->st.draw.view == V_FIT || !st->st.done)) {
-        char h[600];
-        if (st->st.done) st_headline(st, h, sizeof h);
-        draw_fit(cr, al.width, al.height, st->st.done ? &a->fit : NULL, h, &a->st.draw);
-    } else if (a->st.draw.view == V_FIT) {
-        draw_message(cr, al.width, al.height, _("La comparación con las imágenes es de los star tests."), &a->st.draw);
-    } else {
-        draw_view(cr, al.width, al.height, &a->sim, &a->st.draw);
-    }
+    draw_current(a, cr, al.width, al.height);
     cairo_destroy(cr);
     return TRUE;
 }
@@ -475,6 +492,10 @@ void app_study_kind_changed(App *a)
     gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, "ViewFit"), kind == TS_STUDY_STARTEST);
     gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, "Perfect"), kind == TS_STUDY_SIM);
     gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, "FitSim"), kind == TS_STUDY_STARTEST);
+    /* el seeing tiene su propio tablero: las vistas de la óptica no se aplican */
+    static const char *VIEWS[] = { "ViewFocus", "ViewStarTest", "ViewWave", "ViewMtf", "ViewEe" };
+    for (size_t k = 0; k < G_N_ELEMENTS(VIEWS); k++)
+        gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, VIEWS[k]), kind != TS_STUDY_SEEING);
     if (kind != last) {
         /* al pasar a un star test se ve el ajuste; al volver a una simulación, el star test simulado */
         if (kind == TS_STUDY_STARTEST) set_view(a, V_FIT);
@@ -521,7 +542,8 @@ static void export_png(App *a)
                                                GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL, GTK_STOCK_SAVE, GTK_RESPONSE_ACCEPT, NULL);
     gtk_file_chooser_set_do_overwrite_confirmation(GTK_FILE_CHOOSER(d), TRUE);
     char name[160];
-    snprintf(name, sizeof name, "telescopium-%s.png", V_KEYS[a->st.draw.view]);
+    const TsStudy *cs = app_study(a);
+    snprintf(name, sizeof name, "telescopium-%s.png", cs && cs->kind == TS_STUDY_SEEING ? "seeing" : V_KEYS[a->st.draw.view]);
     gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(d), name);
     if (gtk_dialog_run(GTK_DIALOG(d)) == GTK_RESPONSE_ACCEPT) {
         char *f = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(d));
@@ -530,7 +552,7 @@ static void export_png(App *a)
         int W = al.width > 400 ? al.width : 1000, H = al.height > 300 ? al.height : 640;
         cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, W, H);
         cairo_t *cr = cairo_create(sf);
-        draw_view(cr, W, H, &a->sim, &a->st.draw);
+        draw_current(a, cr, W, H);
         cairo_destroy(cr);
         if (cairo_surface_write_to_png(sf, f) == CAIRO_STATUS_SUCCESS) app_status(a, _("Guardado %s"), f);
         else app_status(a, _("No se pudo guardar %s"), f);
@@ -852,8 +874,6 @@ static void build(App *a)
                                       { "Perfect", N_("Perfecto") }, { "Export", N_("PNG") }, { "Night", N_("Noche") } };
     for (size_t i = 0; i < G_N_ELEMENTS(SHORT); i++)
         gtk_action_set_short_label(gtk_action_group_get_action(a->actions, SHORT[i][0]), _(SHORT[i][1]));
-    /* lo que llega en las próximas versiones */
-    gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, "NewSeeing"), FALSE);
 
     GtkWidget *vbox = gtk_vbox_new(FALSE, 0);
     gtk_container_add(GTK_CONTAINER(a->win), vbox);
@@ -922,7 +942,7 @@ static void build(App *a)
     gtk_notebook_set_show_border(GTK_NOTEBOOK(a->right_nb), FALSE);
     gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), a->right_box, NULL);
     gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), startest_panel_new(a), NULL);
-    gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), gtk_label_new(""), NULL);   /* seeing: en la próxima versión */
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), seeing_panel_new(a), NULL);
     gtk_paned_pack2(GTK_PANED(pr), a->right_nb, FALSE, FALSE);
 
     /* Abajo: los números y el estado. */
@@ -998,6 +1018,8 @@ int main(int argc, char **argv)
     run_sim(a);
     splash_close();
     gtk_widget_show_all(a->win);
+    /* el panel de la derecha del estudio abierto (antes de mostrar la ventana las páginas no se pueden elegir) */
+    if (app_study(a)) gtk_notebook_set_current_page(GTK_NOTEBOOK(a->right_nb), app_study(a)->kind);
     gtk_widget_grab_focus(a->area);
     app_status(a, _("Telescopium %s — F1 muestra las teclas"), TS_VERSION);
     for (int i = 1; i + 1 < argc; i++)
@@ -1005,6 +1027,7 @@ int main(int argc, char **argv)
             for (int v = 0; v < V_N; v++) if (!strcmp(argv[i + 1], V_KEYS[v])) set_view(a, v);
     gtk_main();
     startest_finish(a);
+    seeing_finish(a);
     if (a->save_pending && app_study(a)) ts_study_save(app_study(a));
     settings_save(&a->st);
     return 0;

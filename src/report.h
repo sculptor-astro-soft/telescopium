@@ -14,4 +14,7 @@ int ts_report_simulation(const char *path, const TsStudy *st, const Sim *s, cons
  * MTF del telescopio con esas aberraciones (s: la simulación con ellas). r con las imágenes del ajuste. */
 int ts_report_startest(const char *path, const TsStudy *st, const TsStResult *r, const Sim *s, const DrawOpts *base);
 
+/* El informe de una medición de seeing. */
+int ts_report_seeing(const char *path, const TsStudy *st, const TsSeePlot *p, const DrawOpts *base);
+
 #endif

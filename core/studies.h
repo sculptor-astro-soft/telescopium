@@ -9,6 +9,7 @@
 #include <stddef.h>
 #include "optics.h"
 #include "stfit.h"
+#include "seeing.h"
 
 typedef enum { TS_STUDY_SIM, TS_STUDY_STARTEST, TS_STUDY_SEEING, TS_STUDY_N } TsStudyKind;
 extern const char *const TS_STUDY_KEYS[TS_STUDY_N];     /* "simulation", "startest", "seeing" */
@@ -30,6 +31,25 @@ typedef struct {
     TsStResult res;                  /* sin las imágenes (dex… quedan en NULL) */
 } TsStarTest;
 
+/* Una medición de seeing: el video, la cámara, las opciones y el resultado. Lo que se dibuja (las series, los
+ * espectros, los apilados) queda en <id>/seeing.bin (ts_seeing_save_plot). */
+typedef struct {
+    char   video[512];               /* un SER o una carpeta de cuadros */
+    int    channel;
+    double pixel_um, barlow;         /* la escala sale de la cámara y la focal del instrumento… */
+    double scale_as;                 /* …salvo que se dé (> 0) */
+    double fps, exp_ms;              /* fps solo si el video no trae marcas de tiempo */
+    char   star[48];
+    double altitude;                 /* 0 = con la estrella, el lugar y la hora */
+    char   site[64];
+    double lat, lon;                 /* NAN si no se saben */
+    double L0, rejection, hp_sec, from_s, to_s;   /* from_s/to_s: 0 = todo */
+    int    deg, axis, drift_scale;
+    int    done;
+    char   date[24];
+    TsSeeResult res;                 /* sin lo que se dibuja (plot vacío) */
+} TsSeeing;
+
 typedef struct {
     int    kind;
     char   id[40];            /* fecha y hora de creación más un sufijo: 20261203-144512-3f2a */
@@ -43,6 +63,8 @@ typedef struct {
     double defocus;           /* W020 del star test, ondas P-V */
     /* star test */
     TsStarTest st;
+    /* seeing */
+    TsSeeing see;
     /* para la lista: el número principal de cada tipo (Strehl de la simulación y del star test, seeing en ″) */
     double strehl, rms, seeing;
 } TsStudy;
@@ -73,6 +95,13 @@ void ts_startest_to_aberr(const TsStResult *r, int with_coma, TsAberr *ab);
  * coincidir con el del archivo. */
 int  ts_startest_save_images(const TsStudy *s, const TsStResult *r);
 int  ts_startest_load_images(const TsStudy *s, TsStResult *r);
+
+/* La escala (″/px) de una medición de seeing: la dada, o la de la cámara con la focal y la Barlow. */
+double ts_seeing_scale(const TsStudy *s);
+void ts_seeing_opts(const TsStudy *s, TsSeeOpts *o);
+/* Lo que se dibuja, en <id>/seeing.bin. 1 si se pudo. */
+int  ts_seeing_save_plot(const TsStudy *s, const TsSeePlot *p);
+int  ts_seeing_load_plot(const TsStudy *s, TsSeePlot *p);
 
 /* Todos, del más nuevo al más viejo. */
 void ts_studies_load(TsStudies *l);
