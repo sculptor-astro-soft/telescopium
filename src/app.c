@@ -137,6 +137,7 @@ static gboolean run_sim(gpointer d)
     if (w) { gdk_window_set_cursor(w, NULL); gdk_cursor_unref(cur); }
     update_info(a);
     redraw(a);
+    studies_after_sim(a);
     return FALSE;
 }
 
@@ -288,15 +289,37 @@ void app_fill_scopes(App *a)
     a->filling--;
 }
 
+void app_title(App *a)
+{
+    const TsStudy *st = app_study(a);
+    char t[300];
+    snprintf(t, sizeof t, "Sculptor Telescopium — %s", st && st->name[0] ? st->name : a->sim.scope.name);
+    gtk_window_set_title(GTK_WINDOW(a->win), t);
+}
+
 void app_select_scope(App *a, int i)
 {
     if (i < 0 || i >= a->scopes.n) return;
     a->cur = i;
     a->sim.scope = a->scopes.s[i];
     snprintf(a->st.instrument, sizeof a->st.instrument, "%s", a->sim.scope.id[0] ? a->sim.scope.id : a->sim.scope.name);
-    char t[200];
-    snprintf(t, sizeof t, "Sculptor Telescopium — %s", a->sim.scope.name);
-    gtk_window_set_title(GTK_WINDOW(a->win), t);
+    studies_scope_changed(a);
+    defocus_label(a);
+    schedule(a);
+}
+
+/* Lo que tiene el estudio abierto (ya copiado en a->st y a->sim.scope) pasa a los controles; se recalcula. */
+void app_sim_to_ui(App *a)
+{
+    draw_to_ui(a);
+    ab_to_ui(a);
+    a->cur = -1;   /* el instrumento de la lista que coincide con el del estudio, si está */
+    for (int i = 0; i < a->scopes.n && a->cur < 0; i++)
+        if (!a->scopes.hidden[i] && ((a->sim.scope.id[0] && !strcmp(a->scopes.s[i].id, a->sim.scope.id)) ||
+                                     (!a->sim.scope.id[0] && !strcmp(a->scopes.s[i].name, a->sim.scope.name))))
+            a->cur = i;
+    app_fill_scopes(a);
+    if (a->cur < 0) gtk_tree_selection_unselect_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->scope_view)));
     defocus_label(a);
     schedule(a);
 }
@@ -427,11 +450,11 @@ static void set_full(App *a, int on)
     a->full = on;
     if (on) {
         gtk_widget_hide(a->left_nb);
-        gtk_widget_hide(a->right_box);
+        gtk_widget_hide(a->right_nb);
         gtk_window_fullscreen(GTK_WINDOW(a->win));
     } else {
         gtk_widget_show(a->left_nb);
-        gtk_widget_show(a->right_box);
+        gtk_widget_show(a->right_nb);
         gtk_window_unfullscreen(GTK_WINDOW(a->win));
     }
 }
@@ -462,6 +485,13 @@ static void export_png(App *a)
 }
 
 static void act_export(GtkAction *x, App *a) { (void)x; export_png(a); }
+static void act_pdf(GtkAction *x, App *a) { (void)x; studies_export_pdf(a); }
+static void act_new_sim(GtkAction *x, App *a) { (void)x; studies_new(a, TS_STUDY_SIM); }
+static void act_new_startest(GtkAction *x, App *a) { (void)x; studies_new(a, TS_STUDY_STARTEST); }
+static void act_new_seeing(GtkAction *x, App *a) { (void)x; studies_new(a, TS_STUDY_SEEING); }
+static void act_rename(GtkAction *x, App *a) { (void)x; studies_rename(a); }
+static void act_duplicate(GtkAction *x, App *a) { (void)x; studies_duplicate(a); }
+static void act_study_delete(GtkAction *x, App *a) { (void)x; studies_delete(a); }
 static void act_new(GtkAction *x, App *a) { (void)x; scope_new(a); }
 static void act_edit(GtkAction *x, App *a) { (void)x; scope_edit(a); }
 static void act_delete(GtkAction *x, App *a) { (void)x; scope_delete(a); }
@@ -474,13 +504,22 @@ static void act_about(GtkAction *x, App *a) { (void)x; ts_about_dialog(a); }
 
 static const GtkActionEntry ACTIONS[] = {
     { "FileMenu", NULL, N_("_Archivo"), NULL, NULL, NULL },
+    { "NewMenu", GTK_STOCK_NEW, N_("_Nuevo"), NULL, NULL, NULL },
+    { "StudyMenu", NULL, N_("_Estudio"), NULL, NULL, NULL },
     { "ScopeMenu", NULL, N_("_Instrumento"), NULL, NULL, NULL },
     { "SimMenu", NULL, N_("_Simulación"), NULL, NULL, NULL },
     { "ViewMenu", NULL, N_("_Ver"), NULL, NULL, NULL },
     { "EditMenu", NULL, N_("P_referencias"), NULL, NULL, NULL },
     { "HelpMenu", NULL, N_("Ay_uda"), NULL, NULL, NULL },
+    { "NewSim", GTK_STOCK_NEW, N_("_Simulación de difracción"), "<control>n", N_("Una simulación nueva con el instrumento elegido (Ctrl+N)"), G_CALLBACK(act_new_sim) },
+    { "NewStarTest", NULL, N_("_Prueba de star test…"), NULL, N_("Ajustar las aberraciones a imágenes intra y extrafocales reales"), G_CALLBACK(act_new_startest) },
+    { "NewSeeing", NULL, N_("_Medición de seeing…"), NULL, N_("r0, seeing y τ0 con un video corto de una estrella"), G_CALLBACK(act_new_seeing) },
+    { "Pdf", "tp-pdf", N_("_Exportar el informe en PDF…"), "<control>p", N_("El informe del estudio, para imprimir o mandar (Ctrl+P)"), G_CALLBACK(act_pdf) },
     { "Export", GTK_STOCK_SAVE_AS, N_("_Guardar la vista en PNG…"), "<control>s", N_("La vista tal como se ve (Ctrl+S)"), G_CALLBACK(act_export) },
     { "Quit", NULL, N_("_Salir"), "<control>q", NULL, G_CALLBACK(act_quit) },
+    { "Rename", NULL, N_("_Nombre y notas…"), "F2", NULL, G_CALLBACK(act_rename) },
+    { "Duplicate", NULL, N_("_Duplicar"), NULL, N_("Una copia del estudio, para probar cambios sin perder el original"), G_CALLBACK(act_duplicate) },
+    { "StudyDelete", NULL, N_("_Borrar…"), NULL, NULL, G_CALLBACK(act_study_delete) },
     { "New", "tp-scope", N_("Instrumento _nuevo…"), NULL, N_("Agregar un telescopio, también al perfil compartido (N)"), G_CALLBACK(act_new) },
     { "Edit", NULL, N_("_Editar el instrumento…"), NULL, N_("Tipo, abertura, focal, obstrucción, araña y cámara (E)"), G_CALLBACK(act_edit) },
     { "Delete", NULL, N_("_Sacar de la lista…"), NULL, NULL, G_CALLBACK(act_delete) },
@@ -505,7 +544,11 @@ static const GtkRadioActionEntry VIEW_ACTIONS[] = {
 
 static const char *UI =
     "<ui><menubar name='Menu'>"
-    "<menu action='FileMenu'><menuitem action='Export'/><separator/><menuitem action='Quit'/></menu>"
+    "<menu action='FileMenu'><menu action='NewMenu'><menuitem action='NewSim'/><menuitem action='NewStarTest'/>"
+    "<menuitem action='NewSeeing'/></menu><separator/><menuitem action='Pdf'/><menuitem action='Export'/><separator/>"
+    "<menuitem action='Quit'/></menu>"
+    "<menu action='StudyMenu'><menuitem action='Rename'/><menuitem action='Duplicate'/><separator/>"
+    "<menuitem action='StudyDelete'/></menu>"
     "<menu action='ScopeMenu'><menuitem action='New'/><menuitem action='Edit'/><separator/><menuitem action='Delete'/></menu>"
     "<menu action='SimMenu'><menuitem action='Perfect'/></menu>"
     "<menu action='ViewMenu'><menuitem action='ViewFocus'/><menuitem action='ViewStarTest'/><menuitem action='ViewWave'/>"
@@ -513,7 +556,7 @@ static const char *UI =
     "<menu action='EditMenu'><menuitem action='Prefs'/></menu>"
     "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='About'/></menu>"
     "</menubar>"
-    "<toolbar name='Tools'><toolitem action='New'/><separator/>"
+    "<toolbar name='Tools'><toolitem action='NewSim'/><toolitem action='Pdf'/><separator/>"
     "<toolitem action='ViewFocus'/><toolitem action='ViewStarTest'/><toolitem action='ViewWave'/><toolitem action='ViewMtf'/>"
     "<toolitem action='ViewEe'/><separator/><toolitem action='Perfect'/><toolitem action='Export'/><separator/>"
     "<toolitem action='Night'/></toolbar></ui>";
@@ -549,6 +592,9 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
         return TRUE;
     case GDK_z: case GDK_Z: perfect(a); return TRUE;
     case GDK_n: case GDK_N: scope_new(a); return TRUE;
+    case GDK_Delete:
+        if (gtk_window_get_focus(GTK_WINDOW(a->win)) == a->study_view) { studies_delete(a); return TRUE; }
+        return FALSE;
     case GDK_e: case GDK_E: scope_edit(a); return TRUE;
     case GDK_p: case GDK_P: case GDK_F11: set_full(a, !a->full); return TRUE;
     case GDK_v: case GDK_V: {
@@ -741,11 +787,14 @@ static void build(App *a)
     gtk_ui_manager_insert_action_group(a->ui, a->actions, 0);
     gtk_ui_manager_add_ui_from_string(a->ui, UI, -1, NULL);
     gtk_window_add_accel_group(GTK_WINDOW(a->win), gtk_ui_manager_get_accel_group(a->ui));
-    static const char *SHORT[][2] = { { "New", N_("Nuevo") }, { "ViewFocus", N_("Foco") }, { "ViewStarTest", N_("Star test") },
+    static const char *SHORT[][2] = { { "NewSim", N_("Nueva") }, { "Pdf", N_("PDF") }, { "ViewFocus", N_("Foco") }, { "ViewStarTest", N_("Star test") },
                                       { "ViewWave", N_("Onda") }, { "ViewMtf", N_("MTF") }, { "ViewEe", N_("Energía") },
                                       { "Perfect", N_("Perfecto") }, { "Export", N_("PNG") }, { "Night", N_("Noche") } };
     for (size_t i = 0; i < G_N_ELEMENTS(SHORT); i++)
         gtk_action_set_short_label(gtk_action_group_get_action(a->actions, SHORT[i][0]), _(SHORT[i][1]));
+    /* lo que llega en las próximas versiones */
+    gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, "NewStarTest"), FALSE);
+    gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, "NewSeeing"), FALSE);
 
     GtkWidget *vbox = gtk_vbox_new(FALSE, 0);
     gtk_container_add(GTK_CONTAINER(a->win), vbox);
@@ -758,9 +807,10 @@ static void build(App *a)
     GtkWidget *pl = gtk_hpaned_new(), *pr = gtk_hpaned_new();
     gtk_box_pack_start(GTK_BOX(vbox), pl, TRUE, TRUE, 0);
 
-    /* Izquierda: los instrumentos. */
+    /* Izquierda: los estudios y los instrumentos. */
     a->left_nb = gtk_notebook_new();
-    gtk_widget_set_size_request(a->left_nb, 230, -1);
+    gtk_widget_set_size_request(a->left_nb, 270, -1);
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->left_nb), studies_panel_new(a), gtk_label_new(_("Estudios")));
     GtkWidget *lb = gtk_vbox_new(FALSE, 2);
     a->scope_store = gtk_list_store_new(SC_N, GDK_TYPE_PIXBUF, G_TYPE_STRING, G_TYPE_INT);
     a->scope_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(a->scope_store));
@@ -808,7 +858,13 @@ static void build(App *a)
 
     /* Derecha: los controles. */
     build_right(a);
-    gtk_paned_pack2(GTK_PANED(pr), a->right_box, FALSE, FALSE);
+    a->right_nb = gtk_notebook_new();
+    gtk_notebook_set_show_tabs(GTK_NOTEBOOK(a->right_nb), FALSE);
+    gtk_notebook_set_show_border(GTK_NOTEBOOK(a->right_nb), FALSE);
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), a->right_box, NULL);
+    for (int k = 1; k < TS_STUDY_N; k++)      /* star test y seeing: en las próximas versiones */
+        gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), gtk_label_new(""), NULL);
+    gtk_paned_pack2(GTK_PANED(pr), a->right_nb, FALSE, FALSE);
 
     /* Abajo: los números y el estado. */
     GtkWidget *bot = gtk_hbox_new(FALSE, 6);
@@ -821,7 +877,7 @@ static void build(App *a)
     gtk_box_pack_start(GTK_BOX(vbox), frame_box(NULL, bot), FALSE, FALSE, 0);
     a->statusbar = gtk_statusbar_new();
     gtk_box_pack_start(GTK_BOX(vbox), a->statusbar, FALSE, FALSE, 0);
-    gtk_paned_set_position(GTK_PANED(pl), 250);
+    gtk_paned_set_position(GTK_PANED(pl), 280);
 }
 
 /* ---------- main ---------- */
@@ -860,21 +916,36 @@ int main(int argc, char **argv)
                                      (!a->scopes.s[i].id[0] && !strcmp(a->scopes.s[i].name, a->st.instrument))))
             a->cur = i;
     for (int i = 0; i < a->scopes.n && a->cur < 0; i++) if (!a->scopes.hidden[i]) a->cur = i;
-    draw_to_ui(a);
-    ab_to_ui(a);
-    app_fill_scopes(a);
-    splash_step(0.75, _("Calculando la primera simulación…"));
     a->sim.scope = a->scopes.s[a->cur];
+    splash_step(0.65, _("Leyendo los estudios…"));
+    ts_studies_load(&a->studies);
+    a->cur_study = a->st.study[0] ? ts_studies_find(&a->studies, a->st.study) : -1;
+    if (a->cur_study < 0 && a->studies.n) a->cur_study = 0;
+    if (a->cur_study < 0) {
+        /* la primera vez: una simulación con lo último que se usó */
+        TsStudy s;
+        ts_study_new(&s, TS_STUDY_SIM, &a->sim.scope);
+        snprintf(s.name, sizeof s.name, "%s — %s", _(TS_STUDY_NAMES[TS_STUDY_SIM]), a->sim.scope.name);
+        s.ab = a->st.ab;
+        s.lambda_nm = a->st.lambda_nm;
+        s.defocus = a->st.defocus;
+        ts_study_save(&s);
+        a->cur_study = ts_studies_add(&a->studies, &s);
+    }
+    studies_fill(a);
+    splash_step(0.8, _("Calculando la primera simulación…"));
+    studies_open(a, a->cur_study);
+    if (a->pending) { g_source_remove(a->pending); a->pending = 0; }
     run_sim(a);
     splash_close();
     gtk_widget_show_all(a->win);
-    app_select_scope(a, a->cur);
     gtk_widget_grab_focus(a->area);
     app_status(a, _("Telescopium %s — F1 muestra las teclas"), TS_VERSION);
     for (int i = 1; i + 1 < argc; i++)
         if (!strcmp(argv[i], "--view"))
             for (int v = 0; v < V_N; v++) if (!strcmp(argv[i + 1], V_KEYS[v])) set_view(a, v);
     gtk_main();
+    if (a->save_pending && app_study(a)) ts_study_save(app_study(a));
     settings_save(&a->st);
     return 0;
 }

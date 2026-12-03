@@ -7,12 +7,18 @@
 #include "settings.h"
 #include "sim.h"
 #include "../core/scopes.h"
+#include "../core/studies.h"
 
 typedef struct {
     Settings st;
     Sim sim;
     TsScopes scopes;
     int cur;                         /* instrumento elegido en la lista */
+    TsStudies studies;
+    int cur_study;                   /* el estudio abierto (índice en studies), −1 si ninguno */
+    GtkTreeStore *study_store;
+    GtkWidget *study_view, *right_nb;
+    guint save_pending;
     GtkWidget *win, *menubar, *toolbar, *statusbar, *info_label;
     GtkWidget *left_nb, *right_box, *area;
     GtkActionGroup *actions;
@@ -34,7 +40,25 @@ void app_status(App *a, const char *fmt, ...) __attribute__((format(printf, 2, 3
 void app_fill_scopes(App *a);
 void app_select_scope(App *a, int i);
 
+/* app.c: pasa a los controles lo que hay en a->st y a->sim.scope, y recalcula */
+void app_sim_to_ui(App *a);
+void app_title(App *a);
+TsStudy *app_study(App *a);
+
+/* studies_ui.c: la lista de estudios (panel izquierdo) */
+GtkWidget *studies_panel_new(App *a);
+void studies_fill(App *a);
+void studies_open(App *a, int i);
+void studies_new(App *a, int kind);
+void studies_rename(App *a);
+void studies_duplicate(App *a);
+void studies_delete(App *a);
+void studies_export_pdf(App *a);
+void studies_after_sim(App *a);      /* la simulación terminó: guardar el estudio y su miniatura */
+void studies_scope_changed(App *a);  /* se eligió otro instrumento para el estudio abierto */
+
 /* dialogs.c */
+int  ts_study_dialog(App *a, TsStudy *s);   /* nombre y notas; 1 si se aceptó */
 void ts_prefs_dialog(App *a);
 void ts_keys_dialog(App *a);
 void ts_about_dialog(App *a);

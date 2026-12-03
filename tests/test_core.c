@@ -3,6 +3,7 @@
 #include "../core/optics.h"
 #include "../core/profile.h"
 #include "../core/scopes.h"
+#include "../core/studies.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -261,6 +262,47 @@ static void test_scopes(void)
     unsetenv("XDG_CONFIG_HOME");
 }
 
+static void test_studies(void)
+{
+    char dir[] = "/tmp/tsstudiesXXXXXX";
+    if (!mkdtemp(dir)) return;
+    setenv("XDG_DATA_HOME", dir, 1);
+    TsScope sc; ts_scope_init(&sc);
+    snprintf(sc.name, sizeof sc.name, "Refractor \"oscuro\" 80/1200");
+    TsStudy a, b;
+    ts_study_new(&a, TS_STUDY_SIM, &sc);
+    snprintf(a.name, sizeof a.name, "Prueba: esférica");
+    snprintf(a.notes, sizeof a.notes, "Línea 1\nLínea 2 con «comillas»");
+    a.ab.c[TS_AB_SPHERICAL] = 0.07; a.ab.c[TS_AB_COMA] = 0.03; a.ab.angle[TS_AB_COMA] = 45;
+    a.defocus = 6.5; a.lambda_nm = 656; a.strehl = 0.81;
+    CHECK(ts_study_save(&a), "guardar un estudio");
+    ts_study_new(&b, TS_STUDY_SIM, &sc);
+    CHECK(strcmp(a.id, b.id) != 0, "dos estudios seguidos tienen ids distintos");
+    ts_study_save(&b);
+    TsStudies l;
+    ts_studies_load(&l);
+    CHECK(l.n == 2, "se leen los dos estudios (%d)", l.n);
+    int k = ts_studies_find(&l, a.id);
+    CHECK(k >= 0, "se encuentra el primero por su id");
+    if (k >= 0) {
+        TsStudy *r = &l.s[k];
+        CHECK(!strcmp(r->name, a.name) && !strcmp(r->notes, a.notes) && !strcmp(r->scope.name, sc.name),
+              "nombre, notas e instrumento, con comillas y saltos de línea");
+        CHECK(fabs(r->ab.c[TS_AB_SPHERICAL] - 0.07) < 1e-12 && fabs(r->ab.angle[TS_AB_COMA] - 45) < 1e-12 &&
+              r->defocus == 6.5 && r->lambda_nm == 656 && fabs(r->strehl - 0.81) < 1e-12, "las aberraciones y el resumen");
+        CHECK(isnan(r->seeing), "un valor que no hay queda como NaN");
+        ts_study_delete(r);
+    }
+    ts_studies_free(&l);
+    ts_studies_load(&l);
+    CHECK(l.n == 1, "después de borrar queda uno");
+    ts_studies_free(&l);
+    char cmd[300];
+    snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
+    if (system(cmd)) {}
+    unsetenv("XDG_DATA_HOME");
+}
+
 int main(void)
 {
     test_terms();
@@ -270,6 +312,7 @@ int main(void)
     test_scales();
     test_profile();
     test_scopes();
+    test_studies();
     printf("%d pruebas, %d fallas\n", total, fails);
     return fails != 0;
 }

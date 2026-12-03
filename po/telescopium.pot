@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Telescopium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/telescopium/"
 "issues\n"
-"POT-Creation-Date: 2026-12-03 12:46-0300\n"
+"POT-Creation-Date: 2026-12-03 14:47-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -78,6 +78,30 @@ msgstr ""
 msgid "Borde caído"
 msgstr ""
 
+#: core/studies.c:19
+msgid "Simulaciones ópticas"
+msgstr ""
+
+#: core/studies.c:19
+msgid "Star tests"
+msgstr ""
+
+#: core/studies.c:19
+msgid "Seeing"
+msgstr ""
+
+#: core/studies.c:20 src/cli.c:221 src/report.c:114
+msgid "Simulación de difracción"
+msgstr ""
+
+#: core/studies.c:20
+msgid "Prueba de star test"
+msgstr ""
+
+#: core/studies.c:21
+msgid "Medición de seeing"
+msgstr ""
+
 #: src/app.c:116
 #, c-format
 msgid "   ·   %s %.2f µm: %.3f″/px, %.2f px por λ/D (Nyquist a f/%.1f)"
@@ -98,413 +122,481 @@ msgstr ""
 msgid "No hay memoria para la simulación."
 msgstr ""
 
-#: src/app.c:159
+#: src/app.c:160
 #, c-format
 msgid "%.3f RMS"
 msgstr ""
 
-#: src/app.c:160
+#: src/app.c:161
 #, c-format
 msgid "%.3f P-V"
 msgstr ""
 
-#: src/app.c:205
+#: src/app.c:206
 msgid ""
 "Sin aberraciones: el telescopio perfecto, con su obstrucción y su araña."
 msgstr ""
 
-#: src/app.c:215
+#: src/app.c:216
 #, c-format
 msgid "= ±%.2f mm en el enfocador a f/%.1f"
 msgstr ""
 
-#: src/app.c:276
+#: src/app.c:277
 #, c-format
 msgid " · obstr. %.0f %%"
 msgstr ""
 
-#: src/app.c:278
+#: src/app.c:279
 msgid " · ejemplo"
 msgstr ""
 
-#: src/app.c:318
+#: src/app.c:341
 #, c-format
 msgid "No se pudo guardar %s."
 msgstr ""
 
-#: src/app.c:322
+#: src/app.c:345
 #, c-format
 msgid "Guardado «%s» (en el perfil compartido y en %s)."
 msgstr ""
 
-#: src/app.c:329
+#: src/app.c:352
 msgid "Telescopio nuevo"
 msgstr ""
 
-#: src/app.c:330
+#: src/app.c:353
 msgid "Instrumento nuevo"
 msgstr ""
 
-#: src/app.c:337
+#: src/app.c:360 src/report.c:130
 msgid "Instrumento"
 msgstr ""
 
-#: src/app.c:345
+#: src/app.c:368
 #, c-format
 msgid "¿Sacar «%s» de la lista de Telescopium?"
 msgstr ""
 
-#: src/app.c:347
+#: src/app.c:370
 msgid ""
 "Sigue en el perfil compartido, para las otras apps de Sculptor Astro Soft."
 msgstr ""
 
-#: src/app.c:441
+#: src/app.c:464
 msgid "Guardar la vista en PNG"
 msgstr ""
 
-#: src/app.c:456
+#: src/app.c:479
 #, c-format
 msgid "Guardado %s"
 msgstr ""
 
-#: src/app.c:457
+#: src/app.c:480 src/studies_ui.c:121
 #, c-format
 msgid "No se pudo guardar %s"
 msgstr ""
 
-#: src/app.c:476
+#: src/app.c:506
 msgid "_Archivo"
 msgstr ""
 
-#: src/app.c:477
+#: src/app.c:507
+msgid "_Nuevo"
+msgstr ""
+
+#: src/app.c:508
+msgid "_Estudio"
+msgstr ""
+
+#: src/app.c:509
 msgid "_Instrumento"
 msgstr ""
 
-#: src/app.c:478
+#: src/app.c:510
 msgid "_Simulación"
 msgstr ""
 
-#: src/app.c:479
+#: src/app.c:511
 msgid "_Ver"
 msgstr ""
 
-#: src/app.c:480
+#: src/app.c:512
 msgid "P_referencias"
 msgstr ""
 
-#: src/app.c:481
+#: src/app.c:513
 msgid "Ay_uda"
 msgstr ""
 
-#: src/app.c:482
+#: src/app.c:514
+msgid "_Simulación de difracción"
+msgstr ""
+
+#: src/app.c:514
+msgid "Una simulación nueva con el instrumento elegido (Ctrl+N)"
+msgstr ""
+
+#: src/app.c:515
+msgid "_Prueba de star test…"
+msgstr ""
+
+#: src/app.c:515
+msgid "Ajustar las aberraciones a imágenes intra y extrafocales reales"
+msgstr ""
+
+#: src/app.c:516
+msgid "_Medición de seeing…"
+msgstr ""
+
+#: src/app.c:516
+msgid "r0, seeing y τ0 con un video corto de una estrella"
+msgstr ""
+
+#: src/app.c:517
+msgid "_Exportar el informe en PDF…"
+msgstr ""
+
+#: src/app.c:517
+msgid "El informe del estudio, para imprimir o mandar (Ctrl+P)"
+msgstr ""
+
+#: src/app.c:518
 msgid "_Guardar la vista en PNG…"
 msgstr ""
 
-#: src/app.c:482
+#: src/app.c:518
 msgid "La vista tal como se ve (Ctrl+S)"
 msgstr ""
 
-#: src/app.c:483
+#: src/app.c:519
 msgid "_Salir"
 msgstr ""
 
-#: src/app.c:484
+#: src/app.c:520
+msgid "_Nombre y notas…"
+msgstr ""
+
+#: src/app.c:521
+msgid "_Duplicar"
+msgstr ""
+
+#: src/app.c:521
+msgid "Una copia del estudio, para probar cambios sin perder el original"
+msgstr ""
+
+#: src/app.c:522 src/studies_ui.c:375
+msgid "_Borrar…"
+msgstr ""
+
+#: src/app.c:523
 msgid "Instrumento _nuevo…"
 msgstr ""
 
-#: src/app.c:484
+#: src/app.c:523
 msgid "Agregar un telescopio, también al perfil compartido (N)"
 msgstr ""
 
-#: src/app.c:485
+#: src/app.c:524
 msgid "_Editar el instrumento…"
 msgstr ""
 
-#: src/app.c:485
+#: src/app.c:524
 msgid "Tipo, abertura, focal, obstrucción, araña y cámara (E)"
 msgstr ""
 
-#: src/app.c:486
+#: src/app.c:525
 msgid "_Sacar de la lista…"
 msgstr ""
 
-#: src/app.c:487
+#: src/app.c:526
 msgid "_Perfecto"
 msgstr ""
 
-#: src/app.c:487
+#: src/app.c:526
 msgid "Todas las aberraciones a cero (Z)"
 msgstr ""
 
-#: src/app.c:488
+#: src/app.c:527
 msgid "_Pantalla completa"
 msgstr ""
 
-#: src/app.c:488
+#: src/app.c:527
 msgid "P o F11; Esc para salir"
 msgstr ""
 
-#: src/app.c:489
+#: src/app.c:528
 msgid "_Preferencias…"
 msgstr ""
 
-#: src/app.c:489
+#: src/app.c:528
 msgid "Presentación, tema, idioma"
 msgstr ""
 
-#: src/app.c:490
+#: src/app.c:529
 msgid "_Teclas"
 msgstr ""
 
-#: src/app.c:491
+#: src/app.c:530
 msgid "_Acerca de Sculptor Telescopium"
 msgstr ""
 
-#: src/app.c:495
+#: src/app.c:534
 msgid "Visión _nocturna"
 msgstr ""
 
-#: src/app.c:495
+#: src/app.c:534
 msgid "Rojo sobre negro (V o F12)"
 msgstr ""
 
-#: src/app.c:499
+#: src/app.c:538
 msgid "En _foco"
 msgstr ""
 
-#: src/app.c:499
+#: src/app.c:538
 msgid "La estrella en foco y su perfil (1)"
 msgstr ""
 
-#: src/app.c:500
+#: src/app.c:539
 msgid "_Star test"
 msgstr ""
 
-#: src/app.c:500
+#: src/app.c:539
 msgid "Intrafocal, en foco y extrafocal, junto al telescopio perfecto (2)"
 msgstr ""
 
-#: src/app.c:501
+#: src/app.c:540
 msgid "Frente de _onda"
 msgstr ""
 
-#: src/app.c:501
+#: src/app.c:540
 msgid "El error del frente de onda, en colores o como interferograma (3)"
 msgstr ""
 
-#: src/app.c:502
+#: src/app.c:541
 msgid "_MTF"
 msgstr ""
 
-#: src/app.c:502
+#: src/app.c:541
 msgid "El contraste según el tamaño del detalle (4)"
 msgstr ""
 
-#: src/app.c:503
+#: src/app.c:542
 msgid "_Energía encerrada"
 msgstr ""
 
-#: src/app.c:503
+#: src/app.c:542
 msgid "Cuánta luz cae dentro de cada radio (5)"
 msgstr ""
 
-#: src/app.c:611
+#: src/app.c:657
 msgid "ondas RMS"
 msgstr ""
 
-#: src/app.c:612
+#: src/app.c:658
 msgid "ondas P-V"
 msgstr ""
 
-#: src/app.c:614
+#: src/app.c:660
 msgid ""
 "RMS: el coeficiente de Zernike normalizado. P-V: el pico a valle de cada "
 "término (λ/4 P-V de esférica son 0,075 RMS)."
 msgstr ""
 
-#: src/app.c:617
+#: src/app.c:663
 msgid "En:"
 msgstr ""
 
-#: src/app.c:619
+#: src/app.c:665
 msgid "Orientación, en grados"
 msgstr ""
 
-#: src/app.c:637
+#: src/app.c:683
 msgid "Borde caído desde"
 msgstr ""
 
-#: src/app.c:639
+#: src/app.c:685
 msgid "Dónde empieza a caer el borde, en fracción del radio"
 msgstr ""
 
-#: src/app.c:642
+#: src/app.c:688
 msgid "del radio"
 msgstr ""
 
-#: src/app.c:643
+#: src/app.c:689
 msgid "_Perfecto (todo a cero)"
 msgstr ""
 
-#: src/app.c:647
+#: src/app.c:693
 msgid "Aberraciones (Zernike)"
 msgstr ""
 
-#: src/app.c:653
+#: src/app.c:699
 msgid "Desenfoque ±"
 msgstr ""
 
-#: src/app.c:655
+#: src/app.c:701
 msgid "Ondas P-V de desenfoque de las figuras intra y extrafocal ([ y ])"
 msgstr ""
 
-#: src/app.c:659 src/draw.c:387
+#: src/app.c:705 src/draw.c:393
 msgid "ondas"
 msgstr ""
 
-#: src/app.c:663
+#: src/app.c:709 src/report.c:136
 msgid "Longitud de onda"
 msgstr ""
 
-#: src/app.c:665
+#: src/app.c:711
 msgid ""
 "Las aberraciones están en ondas de esta longitud; cambia las escalas (λ/D, "
 "milímetros del enfocador)"
 msgstr ""
 
-#: src/app.c:672
+#: src/app.c:718
 msgid "<small>Cromatismo y turbulencia: en la versión 0.2.</small>"
 msgstr ""
 
-#: src/app.c:674
+#: src/app.c:720
 msgid "Star test y luz"
 msgstr ""
 
-#: src/app.c:680
+#: src/app.c:726
 msgid "Brillo"
 msgstr ""
 
-#: src/app.c:682
+#: src/app.c:728
 msgid "lineal"
 msgstr ""
 
-#: src/app.c:683
+#: src/app.c:729
 msgid "gamma"
 msgstr ""
 
-#: src/app.c:684
+#: src/app.c:730
 msgid "logarítmico"
 msgstr ""
 
-#: src/app.c:685
+#: src/app.c:731
 msgid "Cómo se pasa la intensidad a brillo en pantalla (S)"
 msgstr ""
 
-#: src/app.c:694
+#: src/app.c:740
 msgid "En foco, ±"
 msgstr ""
 
-#: src/app.c:696
+#: src/app.c:742
 msgid "Medio campo de la imagen en foco (+ y −, o la rueda del ratón)"
 msgstr ""
 
-#: src/app.c:702
+#: src/app.c:748
 msgid "_Interferograma, con"
 msgstr ""
 
-#: src/app.c:703
+#: src/app.c:749
 msgid "El frente de onda como franjas (I)"
 msgstr ""
 
-#: src/app.c:711
+#: src/app.c:757
 msgid "franjas"
 msgstr ""
 
-#: src/app.c:713
+#: src/app.c:759
 msgid "MTF también en _x y en y"
 msgstr ""
 
-#: src/app.c:716
+#: src/app.c:762
 msgid "Dibujo"
 msgstr ""
 
-#: src/app.c:744
-msgid "Nuevo"
+#: src/app.c:790
+msgid "Nueva"
 msgstr ""
 
-#: src/app.c:744
+#: src/app.c:790
+msgid "PDF"
+msgstr ""
+
+#: src/app.c:790
 msgid "Foco"
 msgstr ""
 
-#: src/app.c:744
+#: src/app.c:790 src/report.c:159
 msgid "Star test"
 msgstr ""
 
-#: src/app.c:745
+#: src/app.c:791
 msgid "Onda"
 msgstr ""
 
-#: src/app.c:745
+#: src/app.c:791
 msgid "MTF"
 msgstr ""
 
-#: src/app.c:745
+#: src/app.c:791
 msgid "Energía"
 msgstr ""
 
-#: src/app.c:746
+#: src/app.c:792
 msgid "Perfecto"
 msgstr ""
 
-#: src/app.c:746
+#: src/app.c:792
 msgid "PNG"
 msgstr ""
 
-#: src/app.c:746
+#: src/app.c:792
 msgid "Noche"
 msgstr ""
 
-#: src/app.c:785
+#: src/app.c:813
+msgid "Estudios"
+msgstr ""
+
+#: src/app.c:835
 msgid "_Nuevo…"
 msgstr ""
 
-#: src/app.c:785
+#: src/app.c:835
 msgid "_Editar…"
 msgstr ""
 
-#: src/app.c:785
+#: src/app.c:835
 msgid "_Sacar…"
 msgstr ""
 
-#: src/app.c:793
+#: src/app.c:843
 msgid ""
 "<small>Los telescopios salen del perfil compartido de Sculptor Astro Soft; "
 "lo que se agrega acá también va al perfil.</small>"
 msgstr ""
 
-#: src/app.c:796
+#: src/app.c:846
 msgid "Instrumentos"
 msgstr ""
 
-#: src/app.c:848
+#: src/app.c:904
 msgid "Leyendo los instrumentos…"
 msgstr ""
 
-#: src/app.c:850
+#: src/app.c:906
 msgid "Armando la ventana…"
 msgstr ""
 
-#: src/app.c:866
+#: src/app.c:920
+msgid "Leyendo los estudios…"
+msgstr ""
+
+#: src/app.c:936
 msgid "Calculando la primera simulación…"
 msgstr ""
 
-#: src/app.c:873
+#: src/app.c:943
 #, c-format
 msgid "Telescopium %s — F1 muestra las teclas"
 msgstr ""
 
-#: src/cli.c:31
+#: src/cli.c:33
 #, c-format
 msgid ""
 "Uso:\n"
@@ -542,102 +634,103 @@ msgid ""
 "  --stretch S           linear, gamma o log (gamma)\n"
 "  --interferogram       el frente de onda como franjas\n"
 "  --night               en rojo, visión nocturna\n"
+"  --pdf ARCHIVO.pdf     el informe en PDF (con --title TÍTULO)\n"
 "  --mtf ARCHIVO.csv     la MTF\n"
 "  --ee ARCHIVO.csv      la energía encerrada\n"
 msgstr ""
 
-#: src/cli.c:77
+#: src/cli.c:80
 #, c-format
 msgid "  obstrucción %.0f %%"
 msgstr ""
 
-#: src/cli.c:78
+#: src/cli.c:81
 #, c-format
 msgid "  araña %d × %.1f mm"
 msgstr ""
 
-#: src/cli.c:79
+#: src/cli.c:82
 msgid "  (ejemplo)"
 msgstr ""
 
-#: src/cli.c:109
-msgid "(sin nombre)"
-msgstr ""
-
-#: src/cli.c:110
-#, c-format
-msgid "  %s, %.0f mm f/%.2f (focal %.0f mm)\n"
-msgstr ""
-
-#: src/cli.c:111
-#, c-format
-msgid "  obstrucción central %.0f %% del diámetro\n"
-msgstr ""
-
 #: src/cli.c:112
-#, c-format
-msgid "  araña de %d brazos de %.1f mm\n"
+msgid "(sin nombre)"
 msgstr ""
 
 #: src/cli.c:113
 #, c-format
-msgid "  longitud de onda %.0f nm, λ/D = %.3f″\n"
+msgid "  %s, %.0f mm f/%.2f (focal %.0f mm)\n"
+msgstr ""
+
+#: src/cli.c:114
+#, c-format
+msgid "  obstrucción central %.0f %% del diámetro\n"
+msgstr ""
+
+#: src/cli.c:115
+#, c-format
+msgid "  araña de %d brazos de %.1f mm\n"
 msgstr ""
 
 #: src/cli.c:116
 #, c-format
-msgid "  %-22s %.4f ondas RMS  (%.4f P-V)"
+msgid "  longitud de onda %.0f nm, λ/D = %.3f″\n"
 msgstr ""
 
-#: src/cli.c:118
+#: src/cli.c:119
 #, c-format
-msgid "  a %.0f°"
+msgid "  %-22s %.4f ondas RMS  (%.4f P-V)"
 msgstr ""
 
 #: src/cli.c:121
 #, c-format
+msgid "  a %.0f°"
+msgstr ""
+
+#: src/cli.c:124
+#, c-format
 msgid "Frente de onda: P-V %.4f ondas (λ/%.1f), RMS %.4f ondas (λ/%.1f)\n"
 msgstr ""
 
-#: src/cli.c:123
+#: src/cli.c:126
 #, c-format
 msgid "Strehl %.4f (Maréchal %.4f)\n"
 msgstr ""
 
-#: src/cli.c:124
+#: src/cli.c:127
 #, c-format
 msgid ""
 "Energía encerrada: 50 %% en %.2f λ/D (%.3f″), 80 %% en %.2f λ/D (%.3f″)\n"
 msgstr ""
 
-#: src/cli.c:126
+#: src/cli.c:129
 #, c-format
 msgid "Star test a ±%.1f ondas: ±%.3f mm en el enfocador\n"
 msgstr ""
 
-#: src/cli.c:128
+#: src/cli.c:131
 #, c-format
 msgid ""
 "Cámara %s, píxel de %.2f µm: %.3f″/px, %.2f px por λ/D (Nyquist pide 2: f/"
 "%.1f)\n"
 msgstr ""
 
-#: src/cli.c:162
+#: src/cli.c:165
 #, c-format
 msgid "telescopium: no hay un instrumento «%s» (telescopium --list)\n"
 msgstr ""
 
-#: src/cli.c:192
+#: src/cli.c:198
 #, c-format
 msgid "telescopium: no entiendo «%s» (telescopium --help)\n"
 msgstr ""
 
-#: src/cli.c:199
+#: src/cli.c:206
 #, c-format
 msgid "telescopium: falta la abertura o la focal\n"
 msgstr ""
 
-#: src/cli.c:200
+#: src/cli.c:207
 #, c-format
 msgid "telescopium: no hay memoria para la simulación\n"
 msgstr ""
@@ -662,7 +755,7 @@ msgstr ""
 msgid "sin cámara"
 msgstr ""
 
-#: src/dialogs.c:128
+#: src/dialogs.c:128 src/dialogs.c:206
 msgid "_Nombre:"
 msgstr ""
 
@@ -728,103 +821,132 @@ msgid ""
 "compartido de Sculptor Astro Soft; lo demás, solo en Telescopium.</small>"
 msgstr ""
 
-#: src/dialogs.c:200
+#: src/dialogs.c:199
+msgid "Estudio"
+msgstr ""
+
+#: src/dialogs.c:210
+#, c-format
+msgid "%s, creado el %s"
+msgstr ""
+
+#: src/dialogs.c:214
+msgid "No_tas:"
+msgstr ""
+
+#: src/dialogs.c:227
+msgid "<small>Las notas salen al final del informe en PDF.</small>"
+msgstr ""
+
+#: src/dialogs.c:250
 msgid "Preferencias"
 msgstr ""
 
-#: src/dialogs.c:207
+#: src/dialogs.c:257
 msgid "Mostrar la _presentación al iniciar"
 msgstr ""
 
-#: src/dialogs.c:209
+#: src/dialogs.c:259
 msgid "Tema «Clásico _Unix» (Motif / NeXT)"
 msgstr ""
 
-#: src/dialogs.c:211
+#: src/dialogs.c:261
 msgid "_Idioma:"
 msgstr ""
 
-#: src/dialogs.c:213
+#: src/dialogs.c:263
 msgid ""
 "<small>El idioma es el mismo para todas las apps de Sculptor Astro Soft.</"
 "small>"
 msgstr ""
 
-#: src/dialogs.c:232
+#: src/dialogs.c:282
 msgid "en foco, star test, frente de onda, MTF, energía encerrada"
 msgstr ""
 
-#: src/dialogs.c:233
+#: src/dialogs.c:283
 msgid "menos o más desenfoque en el star test"
 msgstr ""
 
-#: src/dialogs.c:234
+#: src/dialogs.c:284
 msgid "acercar o alejar la imagen en foco (también la rueda del ratón)"
 msgstr ""
 
-#: src/dialogs.c:235
+#: src/dialogs.c:285
 msgid "brillo: lineal, gamma o logarítmico"
 msgstr ""
 
-#: src/dialogs.c:236
+#: src/dialogs.c:286
 msgid "el frente de onda como interferograma"
 msgstr ""
 
-#: src/dialogs.c:237
+#: src/dialogs.c:287
 msgid "perfecto: todas las aberraciones a cero"
 msgstr ""
 
-#: src/dialogs.c:238
+#: src/dialogs.c:288
+msgid "simulación nueva"
+msgstr ""
+
+#: src/dialogs.c:289
+msgid "nombre y notas del estudio"
+msgstr ""
+
+#: src/dialogs.c:290
+msgid "exportar el informe en PDF"
+msgstr ""
+
+#: src/dialogs.c:291
 msgid "instrumento nuevo, editar el instrumento"
 msgstr ""
 
-#: src/dialogs.c:239
+#: src/dialogs.c:292
 msgid "V / F12"
 msgstr ""
 
-#: src/dialogs.c:239
+#: src/dialogs.c:292
 msgid "visión nocturna"
 msgstr ""
 
-#: src/dialogs.c:240
+#: src/dialogs.c:293
 msgid "P / F11"
 msgstr ""
 
-#: src/dialogs.c:240
+#: src/dialogs.c:293
 msgid "pantalla completa"
 msgstr ""
 
-#: src/dialogs.c:241
+#: src/dialogs.c:294
 msgid "Esc"
 msgstr ""
 
-#: src/dialogs.c:241
+#: src/dialogs.c:294
 msgid "salir de la pantalla completa o de un campo"
 msgstr ""
 
-#: src/dialogs.c:242
+#: src/dialogs.c:295
 msgid "guardar la vista en PNG"
 msgstr ""
 
-#: src/dialogs.c:243
+#: src/dialogs.c:296
 msgid "esta lista"
 msgstr ""
 
-#: src/dialogs.c:243
+#: src/dialogs.c:296
 msgid "salir"
 msgstr ""
 
-#: src/dialogs.c:248
+#: src/dialogs.c:301
 msgid ""
 "\n"
 "Las teclas de una letra no actúan mientras se escribe en un campo."
 msgstr ""
 
-#: src/dialogs.c:250
+#: src/dialogs.c:303
 msgid "Teclas"
 msgstr ""
 
-#: src/dialogs.c:260
+#: src/dialogs.c:313
 #, c-format
 msgid ""
 "Sculptor Telescopium %s\n"
@@ -841,134 +963,132 @@ msgid ""
 "Sculptor Astro Soft · software libre, GPL v3 o posterior."
 msgstr ""
 
-#: src/draw.c:170
+#: src/draw.c:174
 #, c-format
 msgid "%s · %.0f mm f/%.1f · %.0f nm"
 msgstr ""
 
-#: src/draw.c:170
+#: src/draw.c:174 src/report.c:130
 msgid "sin nombre"
 msgstr ""
 
-#: src/draw.c:183
+#: src/draw.c:187
 #, c-format
 msgid "<b>La estrella en foco</b>   Strehl %.3f   ·   %s"
 msgstr ""
 
-#: src/draw.c:198
+#: src/draw.c:202
 #, c-format
 msgid "λ/D  (1 λ/D = %.3f″)"
 msgstr ""
 
-#: src/draw.c:205
+#: src/draw.c:209
 msgid "Perfil por el centro"
 msgstr ""
 
-#: src/draw.c:256 src/draw.c:507
+#: src/draw.c:260 src/draw.c:514
 msgid "este telescopio"
 msgstr ""
 
-#: src/draw.c:260 src/draw.c:478 src/draw.c:508
+#: src/draw.c:266 src/draw.c:484 src/draw.c:515
 msgid "perfecto, con la misma pupila"
 msgstr ""
 
-#: src/draw.c:268
+#: src/draw.c:274
 #, c-format
 msgid "<b>Star test</b>   %s"
 msgstr ""
 
-#: src/draw.c:277
+#: src/draw.c:283
 msgid "Este telescopio"
 msgstr ""
 
-#: src/draw.c:277
+#: src/draw.c:283
 msgid "Perfecto, con la misma pupila"
 msgstr ""
 
-#: src/draw.c:289
+#: src/draw.c:295
 #, c-format
 msgid "intrafocal: −%.1f ondas  (−%.2f mm)"
 msgstr ""
 
-#: src/draw.c:290
+#: src/draw.c:296
 #, c-format
 msgid "en foco  (±%.0f λ/D)"
 msgstr ""
 
-#: src/draw.c:291
+#: src/draw.c:297
 #, c-format
 msgid "extrafocal: +%.1f ondas  (+%.2f mm)"
 msgstr ""
 
-#: src/draw.c:310
+#: src/draw.c:316
 #, c-format
 msgid ""
-"<b>Frente de onda</b>   P-V %.3f ondas (λ/%.1f)   RMS %.3f ondas (λ/%.1f)   "
-"Strehl %.3f   (Maréchal %.3f)"
+"<b>Frente de onda</b>   P-V %.3f λ (λ/%.1f)  ·  RMS %.3f λ (λ/%.1f)  ·  "
+"Strehl %.3f (Maréchal %.3f)"
 msgstr ""
 
-#: src/draw.c:314
+#: src/draw.c:320
 #, c-format
 msgid "<b>Frente de onda</b>   perfecto: sin aberraciones"
 msgstr ""
 
-#: src/draw.c:364
+#: src/draw.c:370
 #, c-format
 msgid "interferograma: %.0f franjas de inclinación, una franja = una onda"
 msgstr ""
 
-#: src/draw.c:449
+#: src/draw.c:455
 #, c-format
-msgid ""
-"<b>MTF</b>   la frecuencia de corte D/λ es %.2f ciclos por segundo de arco "
-"(%.0f líneas/mm en el foco)"
+msgid "<b>MTF</b>   corte D/λ: %.2f ciclos/″ (%.0f líneas/mm en el foco)"
 msgstr ""
 
-#: src/draw.c:454
+#: src/draw.c:459
 msgid "frecuencia espacial, en fracciones del corte D/λ"
 msgstr ""
 
-#: src/draw.c:454
+#: src/draw.c:459
 msgid "contraste"
 msgstr ""
 
-#: src/draw.c:472
+#: src/draw.c:478
 msgid "este telescopio (promedio)"
 msgstr ""
 
-#: src/draw.c:474
+#: src/draw.c:480
 msgid "en x (horizontal)"
 msgstr ""
 
-#: src/draw.c:475
+#: src/draw.c:481
 msgid "en y (vertical)"
 msgstr ""
 
-#: src/draw.c:479
+#: src/draw.c:485
 msgid "perfecto, sin obstrucción"
 msgstr ""
 
-#: src/draw.c:487
+#: src/draw.c:493
 #, c-format
 msgid ""
 "<b>Energía encerrada</b>   50 %% en un radio de %.2f λ/D (%.2f″), 80 %% en "
 "%.2f λ/D (%.2f″)"
 msgstr ""
 
-#: src/draw.c:492
+#: src/draw.c:498
 #, c-format
 msgid "radio, en λ/D  (1 λ/D = %.3f″)"
 msgstr ""
 
-#: src/draw.c:493
+#: src/draw.c:499
 msgid "fracción de la luz"
 msgstr ""
 
-#: src/draw.c:505
+#: src/draw.c:512
 msgid "disco de Airy"
 msgstr ""
 
-#: src/draw.c:518
+#: src/draw.c:526
 msgid "Calculando…"
 msgstr ""
 
@@ -1004,6 +1124,125 @@ msgstr ""
 msgid "Idioma:"
 msgstr ""
 
+#: src/report.c:54
+#, c-format
+msgid "Sculptor Telescopium %s · %s"
+msgstr ""
+
+#: src/report.c:56
+#, c-format
+msgid "página %d"
+msgstr ""
+
+#: src/report.c:122
+#, c-format
+msgid "Simulación de difracción · %s"
+msgstr ""
+
+#: src/report.c:131
+msgid "Tipo"
+msgstr ""
+
+#: src/report.c:132
+msgid "Abertura, focal"
+msgstr ""
+
+#: src/report.c:133
+msgid "Obstrucción central"
+msgstr ""
+
+#: src/report.c:134 src/report.c:135
+msgid "Araña"
+msgstr ""
+
+#: src/report.c:134
+#, c-format
+msgid "%d brazos de %.1f mm a %.0f°"
+msgstr ""
+
+#: src/report.c:137
+msgid "λ/D"
+msgstr ""
+
+#: src/report.c:140
+msgid "Cámara"
+msgstr ""
+
+#: src/report.c:141
+msgid "Escala de placa"
+msgstr ""
+
+#: src/report.c:141
+#, c-format
+msgid "%.3f″/px, %.2f px por λ/D"
+msgstr ""
+
+#: src/report.c:143
+msgid "El telescopio"
+msgstr ""
+
+#: src/report.c:147
+#, c-format
+msgid "%.3f RMS (%.3f P-V), %.0f°"
+msgstr ""
+
+#: src/report.c:147
+#, c-format
+msgid "%.3f RMS (%.3f P-V)"
+msgstr ""
+
+#: src/report.c:149
+msgid "Aberraciones (ondas)"
+msgstr ""
+
+#: src/report.c:153
+msgid "Strehl"
+msgstr ""
+
+#: src/report.c:154
+msgid "Maréchal"
+msgstr ""
+
+#: src/report.c:155
+msgid "Frente de onda P-V"
+msgstr ""
+
+#: src/report.c:155 src/report.c:156
+#, c-format
+msgid "%.3f ondas (λ/%.1f)"
+msgstr ""
+
+#: src/report.c:156
+msgid "Frente de onda RMS"
+msgstr ""
+
+#: src/report.c:157
+msgid "Energía 50 % / 80 %"
+msgstr ""
+
+#: src/report.c:157
+#, c-format
+msgid "%.2f / %.2f λ/D  (%.2f″ / %.2f″)"
+msgstr ""
+
+#: src/report.c:159
+#, c-format
+msgid "±%.1f ondas = ±%.2f mm en el enfocador"
+msgstr ""
+
+#: src/report.c:161
+msgid "Resultados"
+msgstr ""
+
+#: src/report.c:184
+msgid ""
+"La imagen de la estrella se calcula por difracción de Fraunhofer (FFT de la "
+"pupila) con las aberraciones como polinomios de Zernike normalizados de "
+"Noll; cada imagen se normaliza al pico de la imagen perfecta de la misma "
+"pupila, así que el máximo en foco es la razón de Strehl. El desenfoque del "
+"star test es W020 en ondas P-V: Δz = 8·N²·λ·W020."
+msgstr ""
+
 #: src/splash.c:166
 #, c-format
 msgid "versión %s · software libre, GPL v3"
@@ -1016,4 +1255,66 @@ msgstr ""
 
 #: src/splash.c:234
 msgid "Listo."
+msgstr ""
+
+#: src/studies_ui.c:37 src/studies_ui.c:174
+msgid "sin instrumento"
+msgstr ""
+
+#: src/studies_ui.c:39
+#, c-format
+msgid " · seeing %.2f″"
+msgstr ""
+
+#: src/studies_ui.c:40
+#, c-format
+msgid " · Strehl %.3f"
+msgstr ""
+
+#: src/studies_ui.c:168
+#, c-format
+msgid "«%s» llega en la próxima versión."
+msgstr ""
+
+#: src/studies_ui.c:187
+#, c-format
+msgid "Estudio nuevo: %s. Se guarda solo; F2 para cambiarle el nombre."
+msgstr ""
+
+#: src/studies_ui.c:216
+#, c-format
+msgid "%s (copia)"
+msgstr ""
+
+#: src/studies_ui.c:240
+#, c-format
+msgid "¿Borrar el estudio «%s»?"
+msgstr ""
+
+#: src/studies_ui.c:241
+msgid ""
+"Se borran sus datos y sus resultados guardados. Los archivos originales "
+"(imágenes, videos) no se tocan."
+msgstr ""
+
+#: src/studies_ui.c:265
+msgid "Exportar el informe en PDF"
+msgstr ""
+
+#: src/studies_ui.c:285
+#, c-format
+msgid "Informe guardado en %s"
+msgstr ""
+
+#: src/studies_ui.c:286
+#, c-format
+msgid "No se pudo escribir %s"
+msgstr ""
+
+#: src/studies_ui.c:375
+msgid "_Nuevo ▾"
+msgstr ""
+
+#: src/studies_ui.c:375
+msgid "_Renombrar…"
 msgstr ""
