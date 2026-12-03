@@ -83,8 +83,9 @@ Lo que viene:
 - **0.2** — cromatismo (focos por longitud de onda, mezcla en V o RGB, espectro secundario de un acromático, residuo
   de un apocromático) y turbulencia (pantallas de fase de Kolmogorov con r₀); planetas y dobles simulados.
 - **0.3** — ~~análisis del star test con imágenes reales~~ (adelantado: ya está).
-- **0.4** — ~~seeing con videos cortos de estrella~~ (adelantado: ya está). Falta el modo de dos exposiciones de la
-  app (V y τ₀ con cámaras lentas) y el GIF.
+- **0.4** — ~~seeing con videos cortos de estrella~~ (adelantado: ya está). V y τ₀ salen de un solo video cuando la
+  cámara da bastantes cuadros por segundo (≳ 8/D: 100 fps con 80 mm); el modo de dos exposiciones de la app queda
+  afuera, porque Telescopium no maneja la cámara.
 
 La hoja de ruta está en [`docs/DISENO.md`](docs/DISENO.md).
 
