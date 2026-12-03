@@ -25,7 +25,9 @@ static Pal palette(int night)
                              { 0.851, 0.690, 0.329 }, { 0.373, 0.827, 0.878 }, { 0.95, 0.55, 0.25 }, { 1.0, 0.97, 0.90 } };
     static const Pal NIGHT = { { 0.03, 0, 0 }, { 0.80, 0.06, 0.04 }, { 0.50, 0.02, 0.02 }, { 0.20, 0, 0 },
                                { 0.70, 0.05, 0.03 }, { 0.55, 0.03, 0.03 }, { 0.62, 0.04, 0.03 }, { 0.90, 0.05, 0.03 } };
-    return night ? NIGHT : DAY;
+    static const Pal PRINT = { { 1, 1, 1 }, { 0.10, 0.10, 0.13 }, { 0.38, 0.40, 0.45 }, { 0.84, 0.86, 0.89 },
+                               { 0.62, 0.46, 0.12 }, { 0.10, 0.50, 0.62 }, { 0.85, 0.40, 0.08 }, { 1.0, 0.97, 0.90 } };
+    return night == 2 ? PRINT : night ? NIGHT : DAY;
 }
 
 static void rgb(cairo_t *cr, const double c[3], double a) { cairo_set_source_rgba(cr, c[0], c[1], c[2], a); }
@@ -159,10 +161,12 @@ static void star_ticks(cairo_t *cr, double x, double y, double side, double half
 
 /* ---------- vistas ---------- */
 
+static double caption_w = 1000;     /* el ancho de la vista: si es angosta, el título va en letra más chica */
+
 static void caption(cairo_t *cr, const char *markup, double x, double y, const Pal *p)
 {
     rgb(cr, p->ink, 1);
-    dr_text(cr, FONT, markup, x, y, 0);
+    dr_text(cr, caption_w < 640 ? FONT_SMALL : FONT, markup, x, y, 0);
 }
 
 static void scope_line(const Sim *s, char *out, size_t n)
@@ -176,7 +180,7 @@ static void view_focus(cairo_t *cr, double W, double H, const Sim *s, const Draw
     char buf[512], sl[200];
     scope_line(s, sl, sizeof sl);
     double m = 16, top = 46;
-    double side = fmin(H - top - 40, W * 0.56 - 2 * m);
+    double side = fmin(H - top - 58, W * 0.56 - 2 * m);
     if (side < 40) return;
     double half = o->zoom > 0.5 ? o->zoom : 5, x = m + 30, y = top;
     char *esc = g_markup_escape_text(sl, -1);
@@ -234,7 +238,7 @@ static void view_focus(cairo_t *cr, double W, double H, const Sim *s, const Draw
     for (int pass = 0; pass < 2; pass++) {
         const float *img = pass ? s->focus : s->focus_perfect;
         int row = pass ? py : n / 2;
-        if (pass) { rgb(cr, p->star, 1); cairo_set_line_width(cr, 1.4); }
+        if (pass) { rgb(cr, o->print ? p->ink : p->star, 1); cairo_set_line_width(cr, 1.4); }
         else { rgb(cr, p->gold, 0.9); cairo_set_line_width(cr, 1); cairo_set_dash(cr, dash, 2, 0); }
         int first = 1;
         for (int i = 0; i <= 400; i++) {
@@ -250,14 +254,16 @@ static void view_focus(cairo_t *cr, double W, double H, const Sim *s, const Draw
         cairo_set_dash(cr, NULL, 0, 0);
     }
     double ly = gy + gh + 34;
-    rgb(cr, p->star, 1);
+    rgb(cr, o->print ? p->ink : p->star, 1);
     cairo_rectangle(cr, gx, ly - 5, 16, 2); cairo_fill(cr);
     rgb(cr, p->ink, 1);
     dr_text(cr, FONT_SMALL, _("este telescopio"), gx + 22, ly, 0);
+    double lx2 = gx + 130;
+    if (gw < 330) { lx2 = gx; ly += 14; }      /* angosto: la segunda línea debajo */
     rgb(cr, p->gold, 1);
-    cairo_rectangle(cr, gx + 130, ly - 5, 4, 2); cairo_rectangle(cr, gx + 138, ly - 5, 4, 2); cairo_fill(cr);
+    cairo_rectangle(cr, lx2, ly - 5, 4, 2); cairo_rectangle(cr, lx2 + 8, ly - 5, 4, 2); cairo_fill(cr);
     rgb(cr, p->ink, 1);
-    dr_text(cr, FONT_SMALL, _("perfecto, con la misma pupila"), gx + 152, ly, 0);
+    dr_text(cr, FONT_SMALL, _("perfecto, con la misma pupila"), lx2 + 22, ly, 0);
 }
 
 static void view_startest(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o, const Pal *p)
@@ -307,8 +313,8 @@ static void wave_color(double t, int night, double *r, double *g, double *b)
 static void view_wave(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o, const Pal *p)
 {
     char buf[512];
-    snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   P-V %.3f ondas (λ/%.1f)   RMS %.3f ondas (λ/%.1f)   "
-                                "Strehl %.3f   (Maréchal %.3f)"),
+    snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   P-V %.3f λ (λ/%.1f)  ·  RMS %.3f λ (λ/%.1f)  ·  "
+                                "Strehl %.3f (Maréchal %.3f)"),
              s->pup.pv, s->pup.pv > 1e-6 ? 1 / s->pup.pv : 0, s->pup.rms, s->pup.rms > 1e-6 ? 1 / s->pup.rms : 0,
              s->strehl, s->marechal);
     if (s->pup.pv <= 1e-6) snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   perfecto: sin aberraciones"));
@@ -446,8 +452,7 @@ static void view_mtf(cairo_t *cr, double W, double H, const Sim *s, const DrawOp
 {
     char buf[512];
     double cut = s->lambda_nm > 0 ? s->scope.aperture / (s->lambda_nm * 1e-6) / 206264.806 : 0;   /* ciclos por ″ */
-    snprintf(buf, sizeof buf, _("<b>MTF</b>   la frecuencia de corte D/λ es %.2f ciclos por segundo de arco (%.0f líneas/mm "
-                                "en el foco)"), cut, s->lambda_nm > 0 ? 1 / (sim_fratio(s) * s->lambda_nm * 1e-6) : 0);
+    snprintf(buf, sizeof buf, _("<b>MTF</b>   corte D/λ: %.2f ciclos/″ (%.0f líneas/mm en el foco)"), cut, s->lambda_nm > 0 ? 1 / (sim_fratio(s) * s->lambda_nm * 1e-6) : 0);
     caption(cr, buf, 16, 22, p);
     Graph g = { 60, 56, W - 60 - 30, H - 56 - 60, 0, 1, 0, 1 };
     if (g.gw < 80 || g.gh < 60) return;
@@ -466,10 +471,11 @@ static void view_mtf(cairo_t *cr, double W, double H, const Sim *s, const DrawOp
         rgb(cr, p->orange, 0.9);
         curve(cr, &g, s->mtf_y, SIM_NMTF, 1);
     }
-    rgb(cr, p->star, 1); cairo_set_line_width(cr, 2);
+    const double *main_col = o->print ? p->ink : p->star;
+    rgb(cr, main_col, 1); cairo_set_line_width(cr, 2);
     curve(cr, &g, s->mtf_avg, SIM_NMTF, 1);
     double lx = g.gx + g.gw - 250, ly = g.gy + 18;
-    legend(cr, lx, ly, p->star, 2, NULL, 0, _("este telescopio (promedio)"), p);
+    legend(cr, lx, ly, main_col, 2, NULL, 0, _("este telescopio (promedio)"), p);
     if (o->show_xy) {
         legend(cr, lx, ly + 16, p->cyan, 1, NULL, 0, _("en x (horizontal)"), p);
         legend(cr, lx, ly + 32, p->orange, 1, NULL, 0, _("en y (vertical)"), p);
@@ -495,7 +501,8 @@ static void view_ee(cairo_t *cr, double W, double H, const Sim *s, const DrawOpt
     rgb(cr, p->gold, 1); cairo_set_line_width(cr, 1); cairo_set_dash(cr, dash, 2, 0);
     curve(cr, &g, s->ee_perfect, SIM_NEE, SIM_EE_RMAX);
     cairo_set_dash(cr, NULL, 0, 0);
-    rgb(cr, p->star, 1); cairo_set_line_width(cr, 2);
+    const double *main_col = o->print ? p->ink : p->star;
+    rgb(cr, main_col, 1); cairo_set_line_width(cr, 2);
     curve(cr, &g, s->ee, SIM_NEE, SIM_EE_RMAX);
     /* 1,22 λ/D, el disco de Airy */
     rgb(cr, p->dim, 1); cairo_set_line_width(cr, 1); cairo_set_dash(cr, dot, 2, 0);
@@ -504,13 +511,14 @@ static void view_ee(cairo_t *cr, double W, double H, const Sim *s, const DrawOpt
     cairo_set_dash(cr, NULL, 0, 0);
     dr_text(cr, FONT_SMALL, _("disco de Airy"), GX(&g, 1.22) + 4, g.gy + g.gh - 6, 0);
     double lx = g.gx + g.gw - 250, ly = g.gy + g.gh - 40;
-    legend(cr, lx, ly, p->star, 2, NULL, 0, _("este telescopio"), p);
+    legend(cr, lx, ly, main_col, 2, NULL, 0, _("este telescopio"), p);
     legend(cr, lx, ly + 16, p->gold, 1, dash, 2, _("perfecto, con la misma pupila"), p);
 }
 
 void draw_view(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o)
 {
-    Pal p = palette(o->night);
+    Pal p = palette(o->print ? 2 : o->night);
+    caption_w = W;
     rgb(cr, p.bg, 1);
     cairo_paint(cr);
     if (!s || !s->ok) {
@@ -525,6 +533,17 @@ void draw_view(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o)
     case V_EE: view_ee(cr, W, H, s, o, &p); break;
     default: view_startest(cr, W, H, s, o, &p); break;
     }
+}
+
+void draw_sim_thumb(cairo_t *cr, double size, const Sim *s, int night)
+{
+    DrawOpts o;
+    draw_opts_default(&o);
+    o.night = night;
+    o.gamma = 0.7;
+    Pal p = palette(night);
+    if (!s->ok) return;
+    star(cr, 0, 0, size, s->extra, s->ns, sim_px_startest(s), 4 * s->defocus + 3, &o, &p);
 }
 
 void draw_pupil(cairo_t *cr, double cx, double cy, double r, const TsScope *sc, int night)

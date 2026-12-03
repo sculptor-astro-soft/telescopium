@@ -7,7 +7,9 @@
 #include "sim.h"
 #include "version.h"
 #include "i18n.h"
+#include "report.h"
 #include "../core/scopes.h"
+#include "../core/studies.h"
 
 #include <cairo.h>
 #include <math.h>
@@ -53,6 +55,7 @@ static void usage(void)
              "  --stretch S           linear, gamma o log (gamma)\n"
              "  --interferogram       el frente de onda como franjas\n"
              "  --night               en rojo, visión nocturna\n"
+             "  --pdf ARCHIVO.pdf     el informe en PDF (con --title TÍTULO)\n"
              "  --mtf ARCHIVO.csv     la MTF\n"
              "  --ee ARCHIVO.csv      la energía encerrada\n"));
 }
@@ -145,8 +148,8 @@ static int cmd_sim(int argc, char **argv)
     if (k < 0) for (int i = 0; i < l.n && k < 0; i++) if (!l.hidden[i]) k = i;
     if (k >= 0) s.scope = l.s[k];
     DrawOpts o = st.draw;
-    const char *png = NULL, *mtf = NULL, *ee = NULL;
-    int W = 1000, H = 640, pv = 0;
+    const char *png = NULL, *mtf = NULL, *ee = NULL, *pdf = NULL, *title = NULL;
+    int W = 1000, H = 640, pv = 0, named = 0, custom = 0;
     double coef[TS_AB_N];
     int set[TS_AB_N] = { 0 };
     for (int i = 1; i < argc; i++) {
@@ -161,9 +164,10 @@ static int cmd_sim(int argc, char **argv)
             int j = find_scope(&l, v);
             if (j < 0) { fprintf(stderr, _("telescopium: no hay un instrumento «%s» (telescopium --list)\n"), v); return 1; }
             s.scope = l.s[j];
+            named = 1;
         }
-        else if (OPT("--type")) ts_scope_type_defaults(&s.scope, ts_type_from_key(v));
-        else if (OPT("--aperture")) s.scope.aperture = num(v);
+        else if (OPT("--type")) { ts_scope_type_defaults(&s.scope, ts_type_from_key(v)); custom = 1; }
+        else if (OPT("--aperture")) { s.scope.aperture = num(v); custom = 1; }
         else if (OPT("--focal")) s.scope.focal = num(v);
         else if (OPT("--obstruction")) { double e = num(v); s.scope.obstruction = e > 1 ? e / 100 : e; }
         else if (OPT("--vanes")) s.scope.vanes = atoi(v);
@@ -173,6 +177,8 @@ static int cmd_sim(int argc, char **argv)
         else if (OPT("--star-defocus")) s.defocus = fabs(num(v));
         else if (OPT("--turned-edge-start")) s.ab.tde_start = num(v);
         else if (OPT("--png")) png = v;
+        else if (OPT("--pdf")) pdf = v;
+        else if (OPT("--title")) title = v;
         else if (OPT("--mtf")) mtf = v;
         else if (OPT("--ee")) ee = v;
         else if (OPT("--zoom")) o.zoom = num(v);
@@ -193,6 +199,7 @@ static int cmd_sim(int argc, char **argv)
         }
 #undef OPT
     }
+    if (!named && custom) s.scope.name[0] = 0;   /* un telescopio armado con opciones no es el último que se usó */
     for (int j = 0; j < TS_AB_N; j++)
         if (set[j]) s.ab.c[j] = pv ? coef[j] / ts_term_pv(j, s.ab.tde_start) : coef[j];
     ts_scopes_free(&l);
@@ -207,6 +214,15 @@ static int cmd_sim(int argc, char **argv)
         cairo_destroy(cr);
         if (cairo_surface_write_to_png(sf, png) != CAIRO_STATUS_SUCCESS) { fprintf(stderr, "telescopium: %s\n", png); err = 1; }
         cairo_surface_destroy(sf);
+    }
+    if (pdf) {
+        TsStudy st;
+        ts_study_new(&st, TS_STUDY_SIM, &s.scope);
+        snprintf(st.name, sizeof st.name, "%s", title ? title : _("Simulación de difracción"));
+        st.ab = s.ab;
+        st.lambda_nm = s.lambda_nm;
+        st.defocus = s.defocus;
+        if (!ts_report_simulation(pdf, &st, &s, &o)) { fprintf(stderr, "telescopium: %s\n", pdf); err = 1; }
     }
     if (mtf) {
         double x[SIM_NMTF], clear[SIM_NMTF];

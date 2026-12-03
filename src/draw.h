@@ -20,12 +20,16 @@ typedef struct {
     int    interferogram;   /* frente de onda: mapa de colores o franjas */
     double fringes;         /* franjas de inclinación del interferograma */
     int    show_xy;         /* MTF: también los cortes en x e y */
+    int    print;           /* para papel (el PDF): fondo blanco y tinta oscura; las estrellas, sobre negro */
 } DrawOpts;
 
 void draw_opts_default(DrawOpts *o);
 void draw_view(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o);
 /* La pupila del telescopio vista de frente (obstrucción y araña), para las fichas y el editor. */
 void draw_pupil(cairo_t *cr, double cx, double cy, double r, const TsScope *sc, int night);
+
+/* La miniatura de una simulación para la lista de estudios: la figura extrafocal. */
+void draw_sim_thumb(cairo_t *cr, double size, const Sim *s, int night);
 
 /* Texto con marcado de Pango; align 0 izquierda, 1 centro, 2 derecha; y es la línea de base. Devuelve el ancho. */
 double dr_text(cairo_t *cr, const char *font, const char *markup, double x, double y, int align);

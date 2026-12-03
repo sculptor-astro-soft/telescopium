@@ -148,6 +148,22 @@ static void icon_perfect(cairo_t *cr)
     cairo_stroke(cr);
 }
 
+/* Un informe: la hoja con el borde doblado y dos renglones. */
+static void icon_pdf(cairo_t *cr)
+{
+    cairo_set_source_rgb(cr, INK);
+    cairo_set_line_width(cr, 1.2);
+    cairo_move_to(cr, 5.5, 2.5); cairo_line_to(cr, 14.5, 2.5); cairo_line_to(cr, 19.5, 7.5);
+    cairo_line_to(cr, 19.5, 21.5); cairo_line_to(cr, 5.5, 21.5); cairo_close_path(cr);
+    cairo_stroke(cr);
+    cairo_move_to(cr, 14.5, 2.5); cairo_line_to(cr, 14.5, 7.5); cairo_line_to(cr, 19.5, 7.5);
+    cairo_stroke(cr);
+    cairo_set_source_rgb(cr, ORANGE);
+    cairo_set_line_width(cr, 1.0);
+    for (int k = 0; k < 3; k++) { cairo_move_to(cr, 8, 11.5 + 3 * k); cairo_line_to(cr, 17, 11.5 + 3 * k); }
+    cairo_stroke(cr);
+}
+
 static void icon_night(cairo_t *cr)
 {
     cairo_set_source_rgb(cr, 0.75, 0.05, 0.05);
@@ -162,7 +178,7 @@ void tp_icons_init(void)
 {
     static const SculptorIcon I[] = {
         { "tp-focus", icon_focus }, { "tp-startest", icon_startest }, { "tp-wave", icon_wave },
-        { "tp-mtf", icon_mtf }, { "tp-ee", icon_ee }, { "tp-scope", icon_scope }, { "tp-perfect", icon_perfect },
+        { "tp-mtf", icon_mtf }, { "tp-ee", icon_ee }, { "tp-scope", icon_scope }, { "tp-perfect", icon_perfect }, { "tp-pdf", icon_pdf },
         { "tp-night", icon_night },
     };
     sculptor_icons_add(I, (int)(sizeof I / sizeof *I));

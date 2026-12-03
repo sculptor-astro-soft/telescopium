@@ -20,6 +20,11 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
 
 ## Estado (0.1 en desarrollo): el simulador
 
+- **Estudios:** cada trabajo es un estudio que se guarda solo, agrupado por tipo en el panel izquierdo
+  (*Simulaciones ópticas*, *Star tests*, *Seeing*), con su miniatura, su nombre y sus notas (F2). **Archivo → Nuevo**
+  abre una *Simulación de difracción*; la *Prueba de star test* y la *Medición de seeing* llegan en los próximos
+  pasos. Cada estudio se **exporta en PDF** (Ctrl+P): un informe A4 con los datos, los números y las vistas.
+
 - **Instrumentos:** los telescopios del **perfil del observador compartido** de la familia
   (`~/.config/sculptor-astro-soft/profile.json`) aparecen solos, con el tipo adivinado por el nombre («SCT»,
   «Mak», «ETX», «Dobson», «ED»…). A cada uno se le da el tipo, la obstrucción central, la araña (de 0 a 4 brazos,
@@ -62,6 +67,7 @@ telescopium --sim --aperture 200 --focal 1200 --type newtonian --coma 0.05 --com
             --view startest --star-defocus 6 --png startest.png
 telescopium --sim --instrument C8 --astigmatism 0.06 --view wavefront --interferogram --png franjas.png
 telescopium --sim --instrument C8 --mtf mtf.csv --ee energia.csv
+telescopium --sim --instrument Refractor --spherical 0.07 --pdf informe.pdf --title "Mi refractor"
 ```
 
 `telescopium --help` muestra todas las opciones.
@@ -81,7 +87,9 @@ telescopium --sim --instrument C8 --mtf mtf.csv --ee energia.csv
 ```
 ~/.config/sculptor-astro-soft/profile.json   el perfil compartido: los telescopios (nombre, abertura y focal)
 ~/.config/telescopium/instruments.json       lo que solo usa Telescopium: tipo, obstrucción, araña, cámara
-~/.config/telescopium/desktop.ini            preferencias, la vista y las últimas aberraciones
+~/.config/telescopium/desktop.ini            preferencias, la vista y el último estudio abierto
+~/.local/share/telescopium/estudios/         los estudios: <id>.json, su miniatura <id>.png y, si hace falta,
+                                             una carpeta <id>/ con lo que produce
 ```
 
 ## Compilar

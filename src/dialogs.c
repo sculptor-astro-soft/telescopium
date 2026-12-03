@@ -192,6 +192,56 @@ int ts_scope_dialog(App *a, TsScope *s, const char *title)
     return ok;
 }
 
+/* ---------- el nombre y las notas de un estudio ---------- */
+
+int ts_study_dialog(App *a, TsStudy *s)
+{
+    GtkWidget *dlg = gtk_dialog_new_with_buttons(_("Estudio"), GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_STOCK_CANCEL,
+                                                 GTK_RESPONSE_CANCEL, GTK_STOCK_OK, GTK_RESPONSE_OK, NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG(dlg), GTK_RESPONSE_OK);
+    gtk_window_set_default_size(GTK_WINDOW(dlg), 480, 320);
+    GtkWidget *t = gtk_table_new(4, 2, FALSE);
+    gtk_container_set_border_width(GTK_CONTAINER(t), 8);
+    gtk_box_pack_start(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(dlg))), t, TRUE, TRUE, 0);
+    GtkWidget *name = row(t, 0, _("_Nombre:"), gtk_entry_new());
+    gtk_entry_set_text(GTK_ENTRY(name), s->name);
+    gtk_entry_set_activates_default(GTK_ENTRY(name), TRUE);
+    char info[300];
+    snprintf(info, sizeof info, _("%s, creado el %s"), _(TS_STUDY_NAMES[s->kind]), s->created);
+    GtkWidget *il = gtk_label_new(info);
+    gtk_misc_set_alignment(GTK_MISC(il), 0, 0.5);
+    gtk_table_attach(GTK_TABLE(t), il, 1, 2, 1, 2, GTK_FILL, GTK_FILL, 4, 2);
+    GtkWidget *nl = gtk_label_new_with_mnemonic(_("No_tas:"));
+    gtk_misc_set_alignment(GTK_MISC(nl), 0, 0);
+    gtk_table_attach(GTK_TABLE(t), nl, 0, 1, 2, 3, GTK_FILL, GTK_FILL, 4, 3);
+    GtkWidget *tv = gtk_text_view_new();
+    gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(tv), GTK_WRAP_WORD);
+    gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(tv)), s->notes, -1);
+    gtk_label_set_mnemonic_widget(GTK_LABEL(nl), tv);
+    GtkWidget *sc = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sc), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sc), GTK_SHADOW_IN);
+    gtk_container_add(GTK_CONTAINER(sc), tv);
+    gtk_table_attach(GTK_TABLE(t), sc, 1, 2, 2, 3, GTK_EXPAND | GTK_FILL, GTK_EXPAND | GTK_FILL, 4, 3);
+    GtkWidget *hint = gtk_label_new(NULL);
+    gtk_label_set_markup(GTK_LABEL(hint), _("<small>Las notas salen al final del informe en PDF.</small>"));
+    gtk_misc_set_alignment(GTK_MISC(hint), 0, 0.5);
+    gtk_table_attach(GTK_TABLE(t), hint, 1, 2, 3, 4, GTK_FILL, GTK_FILL, 4, 2);
+    gtk_widget_show_all(dlg);
+    int ok = gtk_dialog_run(GTK_DIALOG(dlg)) == GTK_RESPONSE_OK;
+    if (ok) {
+        snprintf(s->name, sizeof s->name, "%s", gtk_entry_get_text(GTK_ENTRY(name)));
+        GtkTextBuffer *b = gtk_text_view_get_buffer(GTK_TEXT_VIEW(tv));
+        GtkTextIter i0, i1;
+        gtk_text_buffer_get_bounds(b, &i0, &i1);
+        char *txt = gtk_text_buffer_get_text(b, &i0, &i1, FALSE);
+        snprintf(s->notes, sizeof s->notes, "%s", txt);
+        g_free(txt);
+    }
+    gtk_widget_destroy(dlg);
+    return ok;
+}
+
 /* ---------- preferencias, teclas, acerca de ---------- */
 
 void ts_prefs_dialog(App *a)
@@ -235,6 +285,9 @@ void ts_keys_dialog(App *a)
         { "S", N_("brillo: lineal, gamma o logarítmico") },
         { "I", N_("el frente de onda como interferograma") },
         { "Z", N_("perfecto: todas las aberraciones a cero") },
+        { "Ctrl+N", N_("simulación nueva") },
+        { "F2", N_("nombre y notas del estudio") },
+        { "Ctrl+P", N_("exportar el informe en PDF") },
         { "N  E", N_("instrumento nuevo, editar el instrumento") },
         { N_("V / F12"), N_("visión nocturna") },
         { N_("P / F11"), N_("pantalla completa") },

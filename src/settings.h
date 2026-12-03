@@ -14,6 +14,7 @@ typedef struct {
     double defocus;         /* del star test, ondas P-V */
     int    units_pv;        /* las aberraciones en ondas P-V del término (si no, RMS) */
     char   instrument[96];  /* el id del último instrumento (o su nombre, si no tiene id) */
+    char   study[40];       /* el id del último estudio abierto */
     TsAberr ab;             /* las últimas aberraciones */
 } Settings;
 

@@ -36,13 +36,25 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
   λ/D, figuras de hasta 12 ondas). Unos 30 MB y unas décimas de segundo; al mover un control se recalcula solo lo que
   cambió (la longitud de onda no recalcula nada: todo está en ondas y en λ/D).
 
+- **Estudios** (3-dic, pedido del usuario): cada trabajo es un *estudio* de un tipo —simulación de difracción,
+  prueba de star test, medición de seeing, y otros más adelante— guardado en
+  `~/.local/share/telescopium/estudios/<id>.json` (con su miniatura y una carpeta para lo que produzca). El panel
+  izquierdo los agrupa por tipo; «Nuevo» ofrece los tipos; cada uno se exporta a PDF con Cairo (A4). El estudio
+  guarda una copia del instrumento, así no cambia si después se edita el instrumento.
+- **Star test y seeing en C** (3-dic): los análisis de `startest-android` (`startest_fit.py`) y `seeing-android`
+  (`seeing_tau0.py`) se portan a C, sin Python: FFT, Levenberg–Marquardt con cotas, J0/J1/Jn de la libm. Se validan
+  contra los scripts de Python con los mismos datos.
+
 ## 1. Hoja de ruta
 
 - **0.1** — simulador: instrumentos, pupila, Zernike, PSF, figuras intra/extrafocal, Strehl, MTF y energía
   encerrada; presentación, i18n, ícono y barra de la familia; línea de comandos.
+- **Estudios**, **star test** y **seeing** portados de las apps Android (pedido del 3-dic; antes que lo demás).
 - **0.2** — cromatismo (focos por longitud de onda, mezcla en V o RGB, espectro secundario de un acromático según el
   par de vidrios, residuo de un apocromático) y turbulencia (pantallas de fase de Kolmogorov con r₀ dado, cuadros de
-  exposición corta y larga); planetas y dobles simulados con ese telescopio y ese seeing.
+  exposición corta y larga); planetas y dobles simulados con ese telescopio y ese seeing: cómo se ve un planeta con distintos diámetros y
+  poderes de resolución, con y sin seeing, con cromatismo, esférica, etc.; todo el paquete descriptivo de una
+  óptica (MTF y demás). **Presets** de telescopios con distintas características para comparar.
 - **0.3** — análisis del star test con imágenes reales: imágenes o videos intra/extrafocales, promedio de cuadros,
   perfil radial, comparación lado a lado con las figuras simuladas, ajuste de Zernike (al menos esférica, coma y
   astigmatismo), P-V, RMS y Strehl. FITS de Photometria.

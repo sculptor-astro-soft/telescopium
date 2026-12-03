@@ -66,6 +66,8 @@ void settings_load(Settings *s)
         s->units_pv = geti(k, "sim", "units_pv", s->units_pv);
         char *ins = g_key_file_get_string(k, "sim", "instrument", NULL);
         if (ins) { snprintf(s->instrument, sizeof s->instrument, "%s", ins); g_free(ins); }
+        char *stu = g_key_file_get_string(k, "app", "study", NULL);
+        if (stu) { snprintf(s->study, sizeof s->study, "%s", stu); g_free(stu); }
         for (int i = 0; i < TS_AB_N; i++) {
             s->ab.c[i] = getd(k, "aberrations", TS_AB_KEYS[i], 0);
             char key[64];
@@ -90,6 +92,7 @@ void settings_save(const Settings *s)
     g_key_file_set_integer(k, "app", "splash", s->splash);
     g_key_file_set_integer(k, "app", "theme", s->classic_theme);
     g_key_file_set_integer(k, "app", "night", s->draw.night);
+    g_key_file_set_string(k, "app", "study", s->study);
     g_key_file_set_integer(k, "view", "view", s->draw.view);
     g_key_file_set_integer(k, "view", "stretch", s->draw.stretch);
     g_key_file_set_double(k, "view", "gamma", s->draw.gamma);
