@@ -1,0 +1,81 @@
+# Portuguese translation of Telescopium.
+# The text in the sources is Spanish; this file translates it.
+msgid ""
+msgstr ""
+"Project-Id-Version: Telescopium\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/telescopium/issues\n"
+"POT-Creation-Date: 2026-12-03 12:36-0300\n"
+"PO-Revision-Date: 2026-12-02\n"
+"Last-Translator: Sculptor Astro Soft\n"
+"Language-Team: Português\n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/app.c:20
+msgid ""
+"Óptica del telescopio y seeing: el star test, la simulación de la óptica de "
+"cualquier telescopio y la medición del seeing."
+msgstr ""
+"Óptica do telescópio e seeing: o star test, a simulação da óptica de "
+"qualquer telescópio e a medição do seeing."
+
+#: src/app.c:23
+msgid "Armando la ventana…"
+msgstr "Montando a janela…"
+
+#: src/app.c:28
+msgid "Telescopium está en preparación: el simulador llega en la 0.1."
+msgstr "O Telescopium está em preparação: o simulador chega na 0.1."
+
+#: src/i18n.c:95
+msgid "Automático (el del sistema)"
+msgstr "Automático (o do sistema)"
+
+#: src/i18n.c:98
+msgid ""
+"El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
+"volver a abrirlas."
+msgstr ""
+"O idioma de todos os aplicativos da Sculptor Astro Soft. Vale a partir da "
+"próxima vez que forem abertos."
+
+#: src/i18n.c:105
+msgid ""
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
+" Soft."
+msgstr ""
+"O novo idioma aparecerá na próxima vez que os aplicativos da Sculptor Astro "
+"Soft forem abertos."
+
+#: src/i18n.c:123
+msgid "Idioma"
+msgstr "Idioma"
+
+#: src/i18n.c:124
+msgid "Cancelar"
+msgstr "Cancelar"
+
+#: src/i18n.c:124
+msgid "_Aceptar"
+msgstr "_OK"
+
+#: src/i18n.c:128
+msgid "Idioma:"
+msgstr "Idioma:"
+
+#: src/splash.c:138
+#, c-format
+msgid "versión %s · software libre, GPL v3"
+msgstr "versão %s · software livre, GPL v3"
+
+#: src/splash.c:178
+#, c-format
+msgid "Iniciando…"
+msgstr "Iniciando…"
+
+#: src/splash.c:195
+msgid "Listo."
+msgstr "Pronto."
