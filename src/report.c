@@ -1,15 +1,14 @@
 /* Telescopium — informes en PDF (Cairo), para imprimir o mandar.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior.
  *
- * A4 vertical, en el idioma de la aplicación. Cada página: una franja azul noche con el medallón, el nombre del
- * estudio y su tipo; el cuerpo; y el pie con la fecha, la versión y el número de página. La primera página empieza
+ * A4 vertical, en el idioma de la aplicación, claro para la impresora. Cada página: el nombre del estudio y su tipo
+ * sobre una raya dorada; el cuerpo; y el pie con la fecha, la versión y el número de página. La primera página empieza
  * con las cifras principales en tarjetas; las tablas tienen las columnas alineadas (los números a la derecha) y
  * renglones alternados. Las vistas son las mismas de la ventana (draw.c), con la paleta de papel. */
 #include "report.h"
 #include "i18n.h"
 #include "version.h"
 #include "sttext.h"
-#include "app_icon_img.h"
 
 #include <cairo-pdf.h>
 #include <glib.h>
@@ -22,7 +21,7 @@
 #define PW 595.0           /* A4 en puntos */
 #define PH 842.0
 #define M 36.0             /* margen */
-#define BAND 66.0          /* la franja de arriba */
+#define BAND 62.0          /* el membrete */
 #define TOP (BAND + 20.0)  /* donde empieza el cuerpo */
 #define BOTTOM (PH - 40.0) /* donde termina */
 #define CW (PW - 2 * M)    /* ancho útil */
@@ -39,7 +38,6 @@ typedef struct {
     int page;
     const char *title, *kind;
     char stamp[64];
-    cairo_surface_t *medal;
 } Doc;
 
 /* ---------- texto ---------- */
@@ -103,48 +101,27 @@ static double para(cairo_t *cr, double x, double y, double w, const char *font, 
 
 /* ---------- página ---------- */
 
-static cairo_status_t read_mem(void *closure, unsigned char *data, unsigned int len)
-{
-    const unsigned char **p = closure;
-    memcpy(data, *p, len);
-    *p += len;
-    return CAIRO_STATUS_SUCCESS;
-}
-
 static void header(Doc *d)
 {
+    /* claro, para la impresora: sin fondo; el nombre en tinta, la raya dorada debajo */
     cairo_t *cr = d->cr;
-    navy(cr);
-    cairo_rectangle(cr, 0, 0, PW, BAND);
-    cairo_fill(cr);
     gold(cr);
-    cairo_rectangle(cr, 0, BAND, PW, 1.6);
-    cairo_fill(cr);
-    double x = M;
-    if (d->medal) {
-        double s = 46, k = s / cairo_image_surface_get_width(d->medal);
-        cairo_save(cr);
-        cairo_translate(cr, M, (BAND - s) / 2);
-        cairo_scale(cr, k, k);
-        cairo_set_source_surface(cr, d->medal, 0, 0);
-        cairo_paint(cr);
-        cairo_restore(cr);
-        x += s + 12;
-    }
-    cairo_set_source_rgb(cr, 0.851, 0.690, 0.329);
-    dr_text(cr, "Sans Bold 7.5", "S C U L P T O R   T E L E S C O P I U M", x, 24, 0);
-    cairo_set_source_rgb(cr, 0.96, 0.95, 0.92);
+    dr_text(cr, "Sans Bold 7.5", "S C U L P T O R   T E L E S C O P I U M", M, 30, 0);
+    navy(cr);
     char *e = g_markup_escape_text(d->title, -1);
-    PangoLayout *ly = layout(cr, "Serif Bold 14", e);
+    PangoLayout *ly = layout(cr, "Serif Bold 15", e);
     g_free(e);
-    pango_layout_set_width(ly, (int)((PW - M - x - 110) * PANGO_SCALE));
+    pango_layout_set_width(ly, (int)((CW - 130) * PANGO_SCALE));
     pango_layout_set_ellipsize(ly, PANGO_ELLIPSIZE_END);
-    cairo_move_to(cr, x, 29);
+    cairo_move_to(cr, M, 35);
     pango_cairo_show_layout(cr, ly);
     g_object_unref(ly);
-    cairo_set_source_rgb(cr, 0.62, 0.65, 0.72);
-    put(cr, "Sans 8", d->kind, PW - M, 24, 2);
-    put(cr, "Sans 8", d->stamp, PW - M, 38, 2);
+    dim(cr);
+    put(cr, "Sans 8", d->kind, PW - M, 30, 2);
+    put(cr, "Sans 8", d->stamp, PW - M, 44, 2);
+    gold(cr);
+    cairo_rectangle(cr, M, BAND - 2, CW, 1.4);
+    cairo_fill(cr);
 }
 
 static void footer(Doc *d)
@@ -183,9 +160,6 @@ static int doc_begin(Doc *d, cairo_surface_t **sf, const char *path, const char 
     struct tm tm;
     localtime_r(&now, &tm);
     strftime(d->stamp, sizeof d->stamp, "%Y-%m-%d %H:%M", &tm);
-    const unsigned char *p = app_icon_png[G_N_ELEMENTS(app_icon_png) - 1].png;
-    d->medal = cairo_image_surface_create_from_png_stream(read_mem, &p);
-    if (cairo_surface_status(d->medal) != CAIRO_STATUS_SUCCESS) { cairo_surface_destroy(d->medal); d->medal = NULL; }
     cairo_pdf_surface_set_metadata(*sf, CAIRO_PDF_METADATA_TITLE, title);
     cairo_pdf_surface_set_metadata(*sf, CAIRO_PDF_METADATA_CREATOR, "Sculptor Telescopium " TS_VERSION);
     return 1;
@@ -196,7 +170,6 @@ static int doc_end(Doc *d, cairo_surface_t *sf)
     footer(d);
     cairo_show_page(d->cr);
     cairo_destroy(d->cr);
-    if (d->medal) cairo_surface_destroy(d->medal);
     cairo_surface_finish(sf);
     int ok = cairo_surface_status(sf) == CAIRO_STATUS_SUCCESS;
     cairo_surface_destroy(sf);
@@ -222,6 +195,18 @@ static double section(cairo_t *cr, double x, double y, double w, const char *tit
 
 /* Las cifras principales: n tarjetas en una fila, con un número grande, el nombre y una aclaración. */
 typedef struct { const char *label; char value[48]; char note[96]; } Card;
+
+/* Un error del frente de onda en la tarjeta: λ/n grande (como se lo nombra) y en ondas debajo. */
+static void lam_card(Card *c, double w, int pv)
+{
+    if (w > 1e-6) {
+        snprintf(c->value, sizeof c->value, pv ? "λ/%.1f" : "λ/%.0f", 1 / w);
+        snprintf(c->note, sizeof c->note, _("%.3f ondas"), w);
+    } else {
+        snprintf(c->value, sizeof c->value, "0");
+        snprintf(c->note, sizeof c->note, "%s", _("sin aberraciones"));
+    }
+}
 
 static double cards(cairo_t *cr, double y, const Card *c, int n)
 {
@@ -373,11 +358,9 @@ int ts_report_simulation(const char *path, const TsStudy *st, const Sim *s, cons
     snprintf(c[0].value, sizeof c[0].value, "%.3f", s->strehl);
     snprintf(c[0].note, sizeof c[0].note, _("Maréchal %.3f"), s->marechal);
     c[1].label = _("Frente de onda RMS");
-    snprintf(c[1].value, sizeof c[1].value, _("%.3f λ"), s->pup.rms);
-    snprintf(c[1].note, sizeof c[1].note, s->pup.rms > 1e-6 ? "λ/%.1f" : "—", s->pup.rms > 1e-6 ? 1 / s->pup.rms : 0);
+    lam_card(&c[1], s->pup.rms, 0);
     c[2].label = _("Frente de onda P-V");
-    snprintf(c[2].value, sizeof c[2].value, _("%.3f λ"), s->pup.pv);
-    snprintf(c[2].note, sizeof c[2].note, s->pup.pv > 1e-6 ? "λ/%.1f" : "—", s->pup.pv > 1e-6 ? 1 / s->pup.pv : 0);
+    lam_card(&c[2], s->pup.pv, 1);
     /* xgettext:no-c-format */
     c[3].label = _("80 % de la energía");
     snprintf(c[3].value, sizeof c[3].value, "%.2f″", s->ee80 * ld);
@@ -470,16 +453,13 @@ int ts_report_startest(const char *path, const TsStudy *st, const TsStResult *r,
     next_page(&d);
     const TsStStats *h = ts_startest_headline(st);
     Card c[4];
-    c[0].label = t->include_coma ? _("Strehl, con coma") : _("Strehl, sin coma");
+    c[0].label = _("Strehl, sin coma");
     snprintf(c[0].value, sizeof c[0].value, "%.3f", h->strehl);
-    snprintf(c[0].note, sizeof c[0].note, t->include_coma ? _("sin coma %.3f") : _("con coma %.3f"),
-             t->include_coma ? r->nocoma.strehl : r->all.strehl);
+    snprintf(c[0].note, sizeof c[0].note, _("con coma %.3f"), r->all.strehl);
     c[1].label = _("Frente de onda RMS");
-    snprintf(c[1].value, sizeof c[1].value, _("%.3f λ"), h->rms);
-    snprintf(c[1].note, sizeof c[1].note, "λ/%.0f", h->rms > 0 ? 1 / h->rms : 0);
+    lam_card(&c[1], h->rms, 0);
     c[2].label = _("Frente de onda P-V");
-    snprintf(c[2].value, sizeof c[2].value, _("%.2f λ"), h->pv);
-    snprintf(c[2].note, sizeof c[2].note, "λ/%.1f", h->pv > 0 ? 1 / h->pv : 0);
+    lam_card(&c[2], h->pv, 1);
     c[3].label = _("Residuo del ajuste");
     snprintf(c[3].value, sizeof c[3].value, "%.4f", r->residual);
     snprintf(c[3].note, sizeof c[3].note, r->nwarn ? ngettext("%d aviso", "%d avisos", r->nwarn) : _("sin avisos"), r->nwarn);
@@ -509,20 +489,20 @@ int ts_report_startest(const char *path, const TsStudy *st, const TsStResult *r,
     double y2 = section(cr, x2, y, colw, _("Resultado en el mejor foco"));
     Col col[4] = { { "", 4, 0, colw - 140 }, { _("Strehl"), colw - 96, 2, 0 }, { _("RMS"), colw - 50, 2, 0 }, { _("P-V"), colw - 4, 2, 0 } };
     y2 = grid_head(cr, x2, y2, colw, col, 4);
-    const TsStStats *ss[3] = { &r->all, &r->nocoma, &r->nocoma_astig };
-    const char *sn[3] = { _("con coma"), _("sin coma"), _("sin coma ni astig.") };
+    const TsStStats *ss[3] = { &r->nocoma, &r->nocoma_astig, &r->all };
+    const char *sn[3] = { _("sin coma"), _("sin coma ni astig."), _("con coma") };
     for (int k = 0; k < 3; k++) {
         char cells[4][64];
         snprintf(cells[0], 64, "%s", sn[k]);
         snprintf(cells[1], 64, "%.3f", ss[k]->strehl);
-        snprintf(cells[2], 64, "%.3f", ss[k]->rms);
-        snprintf(cells[3], 64, "%.2f", ss[k]->pv);
+        snprintf(cells[2], 64, "λ/%.0f", ss[k]->rms > 0 ? 1 / ss[k]->rms : 0);
+        snprintf(cells[3], 64, "λ/%.1f", ss[k]->pv > 0 ? 1 / ss[k]->pv : 0);
         grid_row(cr, x2, y2, colw, k, col, 4, cells);
         y2 += 13.5;
     }
     n = 0;
     /* xgettext:no-c-format */
-    ROW(_("68 % (con coma)"), _("RMS %.3f – %.3f"), r->rms_lo, r->rms_hi);
+    ROW(_("68 % (con coma)"), _("RMS λ/%.0f – λ/%.0f"), r->rms_hi > 0 ? 1 / r->rms_hi : 0, r->rms_lo > 0 ? 1 / r->rms_lo : 0);
     ROW(_("Mejor foco"), _("%+.3f ondas de W20"), fabs(r->w_best) < 5e-4 ? 0.0 : r->w_best);
     ROW(_("W20 ajustado"), _("%.2f / %.2f ondas"), r->p[0], r->p[1]);
     ROW(_("Seeing y cámara"), _("blur %.2f px, gamma %.2f"), r->p[6], r->p[8]);

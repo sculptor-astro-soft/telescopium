@@ -66,7 +66,7 @@ void ts_study_new(TsStudy *s, int kind, const TsScope *scope)
 
 const TsStStats *ts_startest_headline(const TsStudy *s)
 {
-    return s->st.include_coma ? &s->st.res.all : &s->st.res.nocoma;
+    return &s->st.res.nocoma;
 }
 
 double ts_startest_pixel(const TsStudy *s)
@@ -89,7 +89,7 @@ void ts_startest_opts(const TsStudy *s, TsStOpts *o)
     o->fit_z37 = s->st.fit_z37;
 }
 
-void ts_startest_to_aberr(const TsStResult *r, TsAberr *ab)
+void ts_startest_to_aberr(const TsStResult *r, int with_coma, TsAberr *ab)
 {
     ts_aberr_zero(ab);
     /* W = w·ρ² = w/(2√3)·Z4 + constante */
@@ -101,7 +101,7 @@ void ts_startest_to_aberr(const TsStResult *r, TsAberr *ab)
     double z5 = ts_st_z(r, 5), z6 = ts_st_z(r, 6), z7 = ts_st_z(r, 7), z8 = ts_st_z(r, 8), z9 = ts_st_z(r, 9), z10 = ts_st_z(r, 10);
     ab->c[TS_AB_ASTIG] = hypot(z5, z6);
     ab->angle[TS_AB_ASTIG] = atan2(z5, z6) / 2 * 180 / M_PI;
-    ab->c[TS_AB_COMA] = hypot(z7, z8);
+    ab->c[TS_AB_COMA] = with_coma ? hypot(z7, z8) : 0;
     ab->angle[TS_AB_COMA] = atan2(z7, z8) * 180 / M_PI;
     ab->c[TS_AB_TREFOIL] = hypot(z9, z10);
     ab->angle[TS_AB_TREFOIL] = atan2(z9, z10) / 3 * 180 / M_PI;
@@ -189,7 +189,6 @@ static void write_startest(JW *w, const TsStarTest *t)
     jw_bool(w, "symmetric_defocus", t->sym_defocus);
     jw_bool(w, "fit_gamma", t->fit_gamma);
     jw_bool(w, "fit_z37", t->fit_z37);
-    jw_bool(w, "include_coma", t->include_coma);
     jw_close_obj(w);
     jw_obj(w, "stacking");
     jw_str(w, "extra", t->stack_extra);
@@ -270,7 +269,6 @@ static void read_startest(const JVal *o, TsStarTest *t)
     t->sym_defocus = json_bool(json_get(op, "symmetric_defocus"), 0);
     t->fit_gamma = json_bool(json_get(op, "fit_gamma"), 1);
     t->fit_z37 = json_bool(json_get(op, "fit_z37"), 1);
-    t->include_coma = json_bool(json_get(op, "include_coma"), 0);
     JVal *sk = json_get(o, "stacking");
     snprintf(t->stack_extra, sizeof t->stack_extra, "%s", json_str(json_get(sk, "extra"), ""));
     snprintf(t->stack_intra, sizeof t->stack_intra, "%s", json_str(json_get(sk, "intra"), ""));

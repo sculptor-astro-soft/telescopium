@@ -32,7 +32,7 @@ typedef struct {
     /* el star test (startest_ui.c) */
     TsStResult fit;                  /* el resultado del estudio abierto, con sus imágenes */
     GtkWidget *st_file[2], *st_file_info[2], *st_channel, *st_pixel, *st_barlow, *st_dz[2], *st_lambda;
-    GtkWidget *st_sym, *st_gamma, *st_z37, *st_coma, *st_sampling, *st_run, *st_cancel, *st_progress, *st_result;
+    GtkWidget *st_sym, *st_gamma, *st_z37, *st_sampling, *st_run, *st_cancel, *st_progress, *st_result;
     GtkWidget *st_sim_btn;
     struct StJob *st_job;
     guint st_timer;

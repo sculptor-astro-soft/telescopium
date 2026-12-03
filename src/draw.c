@@ -317,9 +317,9 @@ static void wave_color(double t, int night, double *r, double *g, double *b)
 static void view_wave(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o, const Pal *p)
 {
     char buf[512];
-    snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   P-V %.3f λ (λ/%.1f)  ·  RMS %.3f λ (λ/%.1f)  ·  "
+    snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   P-V λ/%.1f (%.3f λ)  ·  RMS λ/%.0f (%.3f λ)  ·  "
                                 "Strehl %.3f (Maréchal %.3f)"),
-             s->pup.pv, s->pup.pv > 1e-6 ? 1 / s->pup.pv : 0, s->pup.rms, s->pup.rms > 1e-6 ? 1 / s->pup.rms : 0,
+             s->pup.pv > 1e-6 ? 1 / s->pup.pv : 0, s->pup.pv, s->pup.rms > 1e-6 ? 1 / s->pup.rms : 0, s->pup.rms,
              s->strehl, s->marechal);
     if (s->pup.pv <= 1e-6) snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   perfecto: sin aberraciones"));
     caption(cr, buf, 16, 22, p);

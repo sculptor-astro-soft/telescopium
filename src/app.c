@@ -126,9 +126,12 @@ static void update_info(App *a)
                  sc->camera[0] ? sc->camera : _("cámara"), sc->pixel_um, ps, ps > 0 ? sim_lambda_d(s) / ps : 0,
                  ts_nyquist_fratio(sc->pixel_um, s->lambda_nm));
     }
-    snprintf(buf, sizeof buf, _("<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %.3f λ   ·   RMS %.3f λ   ·   λ/D %.3f″   ·   "
+    char pv[32] = "0", rms[32] = "0";
+    if (s->pup.pv > 1e-6) snprintf(pv, sizeof pv, "λ/%.1f", 1 / s->pup.pv);
+    if (s->pup.rms > 1e-6) snprintf(rms, sizeof rms, "λ/%.0f", 1 / s->pup.rms);
+    snprintf(buf, sizeof buf, _("<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %s   ·   RMS %s   ·   λ/D %.3f″   ·   "
                                 "star test ±%.1f λ = ±%.2f mm%s"),
-             s->strehl, s->marechal, s->pup.pv, s->pup.rms, sim_lambda_d(s), s->defocus, sim_focus_shift(s), cam);
+             s->strehl, s->marechal, pv, rms, sim_lambda_d(s), s->defocus, sim_focus_shift(s), cam);
     gtk_label_set_markup(GTK_LABEL(a->info_label), buf);
 }
 
@@ -144,7 +147,7 @@ static gboolean run_sim(gpointer d)
         /* el telescopio con las aberraciones del ajuste, y el desenfoque de las imágenes */
         a->sim.scope = st->scope;
         a->sim.lambda_nm = st->lambda_nm;
-        if (st->st.done) ts_startest_to_aberr(&st->st.res, &a->sim.ab);
+        if (st->st.done) ts_startest_to_aberr(&st->st.res, 0, &a->sim.ab);   /* sin la coma, como las cifras */
         else ts_aberr_zero(&a->sim.ab);
         double w = st->st.done ? (st->st.res.p[0] + st->st.res.p[1]) / 2 : 5;
         a->sim.defocus = w < 0.5 ? 0.5 : w > SIM_DEFOCUS_MAX ? SIM_DEFOCUS_MAX : round(w * 2) / 2;

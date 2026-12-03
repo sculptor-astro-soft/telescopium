@@ -231,7 +231,7 @@ void studies_rename(App *a)
     TsStudy *s = app_study(a);
     if (!s) return;
     TsStudy c = *s;
-    char dn[200];
+    char dn[sizeof s->name];
     study_name(s, dn, sizeof dn);
     snprintf(c.name, sizeof c.name, "%s", dn);      /* se edita el nombre como se lo ve */
     if (!ts_study_dialog(a, &c)) return;

@@ -54,8 +54,14 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
   la app (en `tests/data`) da los mismos números que Python (W20 6,45/6,85, Z7 0,029, RMS 0,041, Strehl 0,937,
   residuo 0,0231) en 4 s contra 20. Los SER se apilan como `startest_stack.py`; el lector de SER (`core/ser.c`, con
   Bayer, marcas de tiempo y el `.roi.csv` de la app) es el que va a usar el seeing.
-- **Cifras principales sin coma**, como la app: la coma de un star test casi siempre es de colimación; una casilla
-  las pone con coma. Se muestran siempre las tres (con, sin coma, sin coma ni astigmatismo).
+- **Cifras principales sin coma**, siempre (pedido del 3-dic): la coma de un star test casi siempre es de colimación y
+  no un defecto de la óptica, y así se compara con WinRoddier. El frente de onda, la MTF y las figuras del telescopio
+  medido también van sin coma; la tabla del resultado muestra igual las tres (sin coma, sin coma ni astigmatismo, con
+  coma).
+- **λ/n primero**: el RMS y el P-V se dan como λ/36, λ/5,3 (como se los nombra), con las ondas debajo o entre
+  paréntesis.
+- **Informes claros para la impresora**: sin fondo oscuro ni logo en el membrete; el nombre del estudio sobre una raya
+  dorada, las cifras principales en tarjetas, tablas con columnas alineadas.
 - **El star test y la simulación comparten las vistas:** al ajuste le corresponde un `TsAberr` (astigmatismo, coma y
   trébol con su ángulo; esférica de 3.er orden agregada para Z37), y el frente de onda, el star test, la MTF y la
   energía encerrada se dibujan con el mismo motor. La vista nueva *Ajuste* es solo de los star tests.
