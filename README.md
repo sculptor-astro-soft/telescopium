@@ -1,6 +1,6 @@
 # Telescopium
 
-*Optics and seeing, tested and measured*
+*Telescope optics simulation, star test, diffraction and atmospheric seeing*
 
 **Telescopium** es la app de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft) sobre **el telescopio y
 la atmósfera**, para el escritorio Unix: simular la óptica de cualquier telescopio (como Aberrator), analizar el
@@ -16,7 +16,7 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
 
 ## Estado: la presentación
 
-Por ahora están la **presentación** (el medallón, el nombre, el lema y la descripción, que se traduce), el ícono y los
+Por ahora están la **presentación** (el medallón, el nombre y la descripción), el ícono y los
 módulos comunes de la familia, con una ventana vacía. El simulador (instrumentos, pupila con obstrucción y araña,
 aberraciones de Zernike, la estrella en foco y fuera de foco, MTF, energía encerrada y Strehl) llega en la **0.1**;
 después, en la 0.2 el cromatismo y la turbulencia, en la 0.3 el star test con imágenes reales y en la 0.4 el seeing.

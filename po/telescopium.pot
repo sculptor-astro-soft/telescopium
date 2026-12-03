@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Telescopium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/telescopium/"
 "issues\n"
-"POT-Creation-Date: 2026-12-03 12:36-0300\n"
+"POT-Creation-Date: 2026-12-03 12:45-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,17 +18,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/app.c:20
-msgid ""
-"Óptica del telescopio y seeing: el star test, la simulación de la óptica de "
-"cualquier telescopio y la medición del seeing."
-msgstr ""
-
-#: src/app.c:23
+#: src/app.c:22
 msgid "Armando la ventana…"
 msgstr ""
 
-#: src/app.c:28
+#: src/app.c:27
 msgid "Telescopium está en preparación: el simulador llega en la 0.1."
 msgstr ""
 
@@ -64,16 +58,16 @@ msgstr ""
 msgid "Idioma:"
 msgstr ""
 
-#: src/splash.c:138
+#: src/splash.c:166
 #, c-format
 msgid "versión %s · software libre, GPL v3"
 msgstr ""
 
-#: src/splash.c:178
+#: src/splash.c:217
 #, c-format
 msgid "Iniciando…"
 msgstr ""
 
-#: src/splash.c:195
+#: src/splash.c:234
 msgid "Listo."
 msgstr ""

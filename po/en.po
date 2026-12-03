@@ -3,8 +3,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Telescopium\n"
-"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/telescopium/issues\n"
-"POT-Creation-Date: 2026-12-03 12:36-0300\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/telescopium/"
+"issues\n"
+"POT-Creation-Date: 2026-12-03 12:45-0300\n"
 "PO-Revision-Date: 2026-12-02\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: English\n"
@@ -14,19 +15,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/app.c:20
-msgid ""
-"Óptica del telescopio y seeing: el star test, la simulación de la óptica de "
-"cualquier telescopio y la medición del seeing."
-msgstr ""
-"Telescope optics and seeing: the star test, the simulation of the optics of "
-"any telescope and the measurement of seeing."
-
-#: src/app.c:23
+#: src/app.c:22
 msgid "Armando la ventana…"
 msgstr "Building the window…"
 
-#: src/app.c:28
+#: src/app.c:27
 msgid "Telescopium está en preparación: el simulador llega en la 0.1."
 msgstr "Telescopium is being prepared: the simulator comes in 0.1."
 
@@ -44,8 +37,8 @@ msgstr ""
 
 #: src/i18n.c:105
 msgid ""
-"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
-" Soft."
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
+"Soft."
 msgstr ""
 "The new language will show when the Sculptor Astro Soft applications are "
 "opened again."
@@ -66,16 +59,16 @@ msgstr "_OK"
 msgid "Idioma:"
 msgstr "Language:"
 
-#: src/splash.c:138
+#: src/splash.c:166
 #, c-format
 msgid "versión %s · software libre, GPL v3"
 msgstr "version %s · free software, GPL v3"
 
-#: src/splash.c:178
+#: src/splash.c:217
 #, c-format
 msgid "Iniciando…"
 msgstr "Starting…"
 
-#: src/splash.c:195
+#: src/splash.c:234
 msgid "Listo."
 msgstr "Ready."

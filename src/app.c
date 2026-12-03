@@ -16,9 +16,8 @@ int main(int argc, char **argv)
         if (!strcmp(argv[i], "--version")) { printf("Sculptor Telescopium %s\n", TS_VERSION); return 0; }
     gtk_init(&argc, &argv);
     app_icon_init();                 /* antes de la primera ventana, la presentación incluida */
-    const SplashText st = { "Telescopium", "Optics and seeing, tested and measured",
-        N_("Óptica del telescopio y seeing: el star test, la simulación de la óptica de cualquier telescopio y la "
-           "medición del seeing."), TS_VERSION };
+    const SplashText st = { "Telescopium", "Telescope optics simulation, star test, diffraction and atmospheric seeing",
+                            TS_VERSION };
     splash_show(splash_png, sizeof splash_png, &st);
     splash_step(0.5, _("Armando la ventana…"));
     GtkWidget *win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
