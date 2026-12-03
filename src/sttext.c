@@ -94,3 +94,25 @@ void study_name(const TsStudy *s, char *out, size_t n)
     }
     snprintf(out, n, "%s", s->name);
 }
+
+void see_headline(const TsStudy *s, char *out, size_t n)
+{
+    const TsSeeResult *r = &s->see.res;
+    char z[80] = "", t[80] = "";
+    if (isfinite(r->eps_500z)) snprintf(z, sizeof z, _(" (%.2f″ al cenit)"), r->eps_500z);
+    if (isfinite(r->tau0_500)) snprintf(t, sizeof t, _("   ·   V %.1f m/s, τ0 %.1f ms"), r->V, 1000 * r->tau0_500);
+    snprintf(out, n, _("<b>Seeing %.2f″</b> a 500 nm%s   ·   r0 %.1f cm   ·   Antoniadi %s   ·   Pickering %d%s"), r->eps_500, z,
+             100 * r->r0_500, ts_antoniadi_roman(r->antoniadi), r->pickering, t);
+}
+
+void jd_text(double jd, char *out, size_t n)
+{
+    if (!(jd > 0)) { if (n) out[0] = 0; return; }
+    double z = floor(jd + 0.5), f = jd + 0.5 - z, a = z;
+    if (z >= 2299161) { double al = floor((z - 1867216.25) / 36524.25); a = z + 1 + al - floor(al / 4); }
+    double b = a + 1524, c = floor((b - 122.1) / 365.25), d = floor(365.25 * c), e = floor((b - d) / 30.6001);
+    int day = (int)(b - d - floor(30.6001 * e)), month = (int)(e < 14 ? e - 1 : e - 13), year = (int)(month > 2 ? c - 4716 : c - 4715);
+    int mins = (int)lround(f * 1440);
+    if (mins >= 1440) mins = 1439;
+    snprintf(out, n, "%04d-%02d-%02d %02d:%02d UTC", year, month, day, mins / 60, mins % 60);
+}

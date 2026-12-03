@@ -790,3 +790,395 @@ void draw_fit_thumb(cairo_t *cr, double size, const TsStResult *r)
     cairo_paint(cr);
     if (r && r->dex) crop_img(cr, 0, 0, size, r->dex, r->crop, 0, 0, &o, &p);
 }
+
+/* ---------- la medición de seeing ---------- */
+
+/* Ejes logarítmicos (décadas) en x y/o y. Los límites del Graph son los logaritmos en base 10. */
+static void log_axes(cairo_t *cr, const Graph *g, int xlog, int ylog, const char *xlabel, const char *ylabel, const Pal *p)
+{
+    char s[32];
+    cairo_set_line_width(cr, 1);
+    for (int pass = 0; pass < 2; pass++) {
+        int lg = pass ? ylog : xlog;
+        double a = pass ? g->y0 : g->x0, b = pass ? g->y1 : g->x1;
+        if (lg) {
+            for (int dd = (int)floor(a); dd <= (int)ceil(b); dd++)
+                for (int m = 1; m < 10; m++) {
+                    double v = dd + log10(m);
+                    if (v < a - 1e-9 || v > b + 1e-9) continue;
+                    rgb(cr, p->grid, m == 1 ? 1 : 0.45);
+                    if (pass) { cairo_move_to(cr, g->gx, floor(GY(g, v)) + 0.5); cairo_line_to(cr, g->gx + g->gw, floor(GY(g, v)) + 0.5); }
+                    else { cairo_move_to(cr, floor(GX(g, v)) + 0.5, g->gy); cairo_line_to(cr, floor(GX(g, v)) + 0.5, g->gy + g->gh); }
+                    cairo_stroke(cr);
+                    /* las décadas; si el rango es corto, también 2 y 5 */
+                    if (m != 1 && !((m == 2 || m == 5) && b - a < 1.6)) continue;
+                    rgb(cr, p->dim, 1);
+                    double val = m * pow(10, dd);
+                    if (dd >= 0 && dd <= 4) snprintf(s, sizeof s, "%.0f", val);
+                    else if (dd < 0 && dd >= -4) snprintf(s, sizeof s, "%.*f", -dd, val);
+                    else if (m == 1) snprintf(s, sizeof s, "10<sup>%d</sup>", dd);
+                    else snprintf(s, sizeof s, "%d·10<sup>%d</sup>", m, dd);
+                    if (pass) dr_text(cr, FONT_SMALL, s, g->gx - 5, GY(g, v) + 4, 2);
+                    else dr_text(cr, FONT_SMALL, s, GX(g, v), g->gy + g->gh + 14, 1);
+                }
+        } else {
+            double st = nice_step(b - a, pass ? (int)fmax(2, g->gh / 30) : (int)fmax(2, fmin(6, g->gw / 60)));
+            for (double t = ceil(a / st) * st; t <= b + 1e-9; t += st) {
+                rgb(cr, p->grid, 1);
+                if (pass) { cairo_move_to(cr, g->gx, floor(GY(g, t)) + 0.5); cairo_line_to(cr, g->gx + g->gw, floor(GY(g, t)) + 0.5); }
+                else { cairo_move_to(cr, floor(GX(g, t)) + 0.5, g->gy); cairo_line_to(cr, floor(GX(g, t)) + 0.5, g->gy + g->gh); }
+                cairo_stroke(cr);
+                rgb(cr, p->dim, 1);
+                fmt(t, st, s, sizeof s);
+                if (pass) dr_text(cr, FONT_SMALL, s, g->gx - 5, GY(g, t) + 4, 2);
+                else dr_text(cr, FONT_SMALL, s, GX(g, t), g->gy + g->gh + 14, 1);
+            }
+        }
+    }
+    rgb(cr, p->dim, 1);
+    if (xlabel) dr_text(cr, FONT_SMALL, xlabel, g->gx + g->gw / 2, g->gy + g->gh + 29, 1);
+    if (ylabel) dr_text(cr, FONT_SMALL, ylabel, g->gx, g->gy - 6, 0);
+}
+
+static void panel_title(cairo_t *cr, double x, double y, const char *t, const Pal *p)
+{
+    rgb(cr, p->gold, 1);
+    dr_text(cr, FONT_TITLE, t, x, y + 13, 0);
+}
+
+static void panel_note(cairo_t *cr, double x, double y, double w, double h, const char *t, const Pal *p)
+{
+    rgb(cr, p->dim, 1);
+    PangoLayout *ly = pango_cairo_create_layout(cr);
+    PangoFontDescription *fd = pango_font_description_from_string(FONT_SMALL);
+    pango_layout_set_font_description(ly, fd);
+    pango_font_description_free(fd);
+    pango_layout_set_text(ly, t, -1);
+    pango_layout_set_width(ly, (int)((w - 20) * PANGO_SCALE));
+    pango_layout_set_alignment(ly, PANGO_ALIGN_CENTER);
+    int pw, ph;
+    pango_layout_get_pixel_size(ly, &pw, &ph);
+    cairo_move_to(cr, x + 10, y + h / 2 - ph / 2.0);
+    pango_cairo_show_layout(cr, ly);
+    g_object_unref(ly);
+}
+
+/* el residuo del movimiento (sin la deriva), en ″ */
+static double resid(const TsSeePlot *p, int i, int axis, double sc)
+{
+    return axis ? (p->y[i] - p->yt[i]) * sc : (p->x[i] - p->xt[i]) * sc;
+}
+
+static void sp_series(cairo_t *cr, double x, double y, double w, double h, const TsSeeResult *r, const TsSeePlot *p,
+                      const DrawOpts *o, const Pal *pl, int drift)
+{
+    panel_title(cr, x, y, drift ? _("Posición medida y deriva ajustada") : _("El movimiento sin la deriva (la turbulencia)"), pl);
+    if (p->nv < 2) return;
+    double sc = r->scale_as, t0 = p->t[0], t1 = p->t[p->nv - 1];
+    double lo = 1e300, hi = -1e300, mx = 0, my = 0;
+    for (int i = 0; i < p->nv; i++) { mx += p->x[i]; my += p->y[i]; }
+    mx /= p->nv; my /= p->nv;
+    for (int i = 0; i < p->nv; i++)
+        for (int a = 0; a < 2; a++) {
+            double v = drift ? (a ? p->y[i] - my : p->x[i] - mx) * sc : resid(p, i, a, sc);
+            if (v < lo) lo = v;
+            if (v > hi) hi = v;
+        }
+    double pad = 0.08 * (hi - lo + 1e-9);
+    Graph g = { x + 46, y + 34, w - 46 - 12, h - 34 - 40, t0, t1 > t0 ? t1 : t0 + 1, lo - pad, hi + pad };
+    if (g.gw < 60 || g.gh < 30) return;
+    /* los tramos excluidos */
+    for (int k = 0; k < r->nexcl && r->fps > 0; k++) {
+        double a = fmax(r->excl[k][0], t0), b = fmin(r->excl[k][1], t1);
+        if (b <= a) continue;
+        rgb(cr, pl->grid, 0.6);
+        cairo_rectangle(cr, GX(&g, a), g.gy, GX(&g, b) - GX(&g, a), g.gh);
+        cairo_fill(cr);
+    }
+    graph_axes(cr, &g, r->fps > 0 ? _("tiempo (s)") : _("cuadro"), _("″"), pl);
+    const double *col[2] = { pl->cyan, pl->orange };
+    int stride = p->nv / 3000 + 1;
+    for (int a = 0; a < 2; a++) {
+        rgb(cr, col[a], drift ? 0.9 : 0.75);
+        cairo_set_line_width(cr, 0.8);
+        int first = 1;
+        for (int i = 0; i < p->nv; i += stride) {
+            double v = drift ? (a ? p->y[i] - my : p->x[i] - mx) * sc : resid(p, i, a, sc);
+            double X = GX(&g, p->t[i]), Y = GY(&g, v);
+            if (first || (i >= stride && p->t[i] - p->t[i - stride] > 0.5 * (t1 - t0) / 20)) cairo_move_to(cr, X, Y); else cairo_line_to(cr, X, Y);
+            first = 0;
+        }
+        cairo_stroke(cr);
+        if (drift) {
+            rgb(cr, o->print ? pl->ink : pl->star, 1);
+            cairo_set_line_width(cr, 1.6);
+            first = 1;
+            for (int i = 0; i < p->nv; i += stride) {
+                double v = (a ? p->yt[i] - my : p->xt[i] - mx) * sc;
+                double X = GX(&g, p->t[i]), Y = GY(&g, v);
+                if (first || (i >= stride && p->t[i] - p->t[i - stride] > 0.5 * (t1 - t0) / 20)) cairo_move_to(cr, X, Y); else cairo_line_to(cr, X, Y);
+                first = 0;
+            }
+            cairo_stroke(cr);
+        }
+    }
+    double lx = g.gx + g.gw - 200, ly = y + 13;
+    legend(cr, lx, ly, pl->cyan, 1.5, NULL, 0, "x", pl);
+    legend(cr, lx + 70, ly, pl->orange, 1.5, NULL, 0, "y", pl);
+    if (drift) legend(cr, lx + 140, ly, o->print ? pl->ink : pl->star, 1.6, NULL, 0, _("deriva"), pl);
+    else {
+        char b[80];
+        snprintf(b, sizeof b, "σ %.2f″", r->sigma_used);
+        rgb(cr, pl->dim, 1);
+        dr_text(cr, FONT_SMALL, b, lx + 140, ly, 0);
+    }
+}
+
+static void sp_scatter(cairo_t *cr, double x, double y, double w, double h, const TsSeeResult *r, const TsSeePlot *p,
+                       const DrawOpts *o, const Pal *pl)
+{
+    char b[160];
+    snprintf(b, sizeof b, _("Dispersión  σx %.2f″  σy %.2f″"), r->sigma_x, r->sigma_y);
+    panel_title(cr, x, y, b, pl);
+    if (p->nv < 2) return;
+    double sc = r->scale_as, lim = 3.2 * fmax(r->sigma_x, r->sigma_y);
+    if (!(lim > 0)) lim = 1;
+    double side = fmin(w - 50, h - 34 - 40);
+    if (side < 40) return;
+    Graph g = { x + 40 + (w - 50 - side) / 2, y + 34, side, side, -lim, lim, -lim, lim };
+    graph_axes(cr, &g, _("Δx (″)"), "", pl);
+    int stride = p->nv / 4000 + 1;
+    rgb(cr, o->print ? pl->ink : pl->star, o->print ? 0.35 : 0.45);
+    for (int i = 0; i < p->nv; i += stride) {
+        double X = resid(p, i, 0, sc), Y = resid(p, i, 1, sc);
+        if (fabs(X) > lim || fabs(Y) > lim) continue;
+        cairo_rectangle(cr, GX(&g, X) - 0.8, GY(&g, Y) - 0.8, 1.6, 1.6);
+    }
+    cairo_fill(cr);
+    /* la elipse de 1 y 2 sigma con la covarianza */
+    double sxx = 0, syy = 0, sxy = 0;
+    for (int i = 0; i < p->nv; i++) { double a = resid(p, i, 0, sc), c = resid(p, i, 1, sc); sxx += a * a; syy += c * c; sxy += a * c; }
+    sxx /= p->nv; syy /= p->nv; sxy /= p->nv;
+    double tr = sxx + syy, det = sxx * syy - sxy * sxy, disc = sqrt(fmax(tr * tr / 4 - det, 0));
+    double l1 = tr / 2 + disc, l2 = fmax(tr / 2 - disc, 0), th = 0.5 * atan2(2 * sxy, sxx - syy);
+    for (int k = 1; k <= 2; k++) {
+        rgb(cr, pl->gold, 1);
+        cairo_set_line_width(cr, 1.2);
+        for (int q = 0; q <= 72; q++) {
+            double a = 2 * M_PI * q / 72, ex = k * sqrt(l1) * cos(a), ey = k * sqrt(l2) * sin(a);
+            double X = ex * cos(th) - ey * sin(th), Y = ex * sin(th) + ey * cos(th);
+            if (q) cairo_line_to(cr, GX(&g, X), GY(&g, Y)); else cairo_move_to(cr, GX(&g, X), GY(&g, Y));
+        }
+        cairo_stroke(cr);
+    }
+}
+
+static void sp_sf(cairo_t *cr, double x, double y, double w, double h, const TsSeeResult *r, const TsSeePlot *p,
+                  const DrawOpts *o, const Pal *pl)
+{
+    panel_title(cr, x, y, _("Función de estructura temporal"), pl);
+    if (p->nsf < 3) {
+        char b[300];
+        if (r->fps > 0)
+            snprintf(b, sizeof b, _("Con %.0f fps los cuadros consecutivos son casi independientes: no hay función de estructura "
+                                    "(ni V ni τ0)."), r->fps);
+        else snprintf(b, sizeof b, "%s", _("Sin fps ni marcas de tiempo no hay análisis temporal."));
+        panel_note(cr, x, y + 20, w, h - 20, b, pl);
+        return;
+    }
+    double xa = 1e300, xb = -1e300, ya = 1e300, yb = -1e300;
+    for (int i = 0; i < p->nsf; i++) {
+        double t = log10(1000 * p->sf_tau[i]);
+        xa = fmin(xa, t); xb = fmax(xb, t);
+        double v1 = log10(fmax(p->sf_D[i], 1e-9)), v2 = log10(fmax(p->sf_model[i], 1e-9));
+        ya = fmin(ya, fmin(v1, v2)); yb = fmax(yb, fmax(v1, v2));
+    }
+    Graph g = { x + 46, y + 34, w - 46 - 12, h - 34 - 40, xa - 0.05, xb + 0.05, ya - 0.1, yb + 0.1 };
+    if (g.gw < 60 || g.gh < 30) return;
+    log_axes(cr, &g, 1, 1, _("desfase τ (ms)"), _("D(τ) por eje (″²)"), pl);
+    rgb(cr, pl->gold, 1);
+    cairo_set_line_width(cr, 1.5);
+    for (int i = 0; i < p->nsf; i++) {
+        double X = GX(&g, log10(1000 * p->sf_tau[i])), Y = GY(&g, log10(fmax(p->sf_model[i], 1e-9)));
+        if (i) cairo_line_to(cr, X, Y); else cairo_move_to(cr, X, Y);
+    }
+    cairo_stroke(cr);
+    rgb(cr, o->print ? pl->ink : pl->star, 1);
+    for (int i = 0; i < p->nsf; i++) {
+        cairo_new_sub_path(cr);
+        cairo_arc(cr, GX(&g, log10(1000 * p->sf_tau[i])), GY(&g, log10(fmax(p->sf_D[i], 1e-9))), 2.2, 0, 2 * M_PI);
+    }
+    cairo_fill(cr);
+    char b[120];
+    if (!isnan(r->V)) snprintf(b, sizeof b, _("modelo: r0 %.1f cm, V %.1f m/s"), 100 * r->r0_C, r->V);
+    else snprintf(b, sizeof b, "%s", _("modelo (V no determinado)"));
+    legend(cr, g.gx + 8, g.gy + 14, pl->gold, 1.5, NULL, 0, b, pl);      /* arriba a la izquierda: ahí no hay puntos */
+}
+
+static void sp_psd(cairo_t *cr, double x, double y, double w, double h, const TsSeeResult *r, const TsSeePlot *p,
+                   const DrawOpts *o, const Pal *pl)
+{
+    panel_title(cr, x, y, _("Espectro del movimiento"), pl);
+    if (p->npsd < 4) { panel_note(cr, x, y + 20, w, h - 20, _("Sin fps ni marcas de tiempo no hay espectro."), pl); return; }
+    double ya = 1e300, yb = -1e300;
+    for (int i = 1; i < p->npsd; i++) { double v = log10(fmax(p->psd_P[i], 1e-12)); ya = fmin(ya, v); yb = fmax(yb, v); }
+    Graph g = { x + 46, y + 34, w - 46 - 12, h - 34 - 40, log10(p->psd_f[1]), log10(p->psd_f[p->npsd - 1]), ya - 0.2, yb + 0.2 };
+    if (g.gw < 60 || g.gh < 30) return;
+    log_axes(cr, &g, 1, 1, _("frecuencia (Hz)"), _("″²/Hz"), pl);
+    for (int k = 0; k < r->nvib; k++) {
+        rgb(cr, pl->orange, 0.9);
+        double dash[] = { 3, 3 };
+        cairo_set_dash(cr, dash, 2, 0);
+        cairo_set_line_width(cr, 1);
+        double X = GX(&g, log10(r->vib[k]));
+        cairo_move_to(cr, X, g.gy); cairo_line_to(cr, X, g.gy + g.gh);
+        cairo_stroke(cr);
+        cairo_set_dash(cr, NULL, 0, 0);
+        char b[32];
+        snprintf(b, sizeof b, "%.1f Hz", r->vib[k]);
+        dr_text(cr, FONT_SMALL, b, X + 3, g.gy + 12 + 12 * k, 0);
+    }
+    rgb(cr, o->print ? pl->ink : pl->star, 1);
+    cairo_set_line_width(cr, 1.3);
+    for (int i = 1; i < p->npsd; i++) {
+        double X = GX(&g, log10(p->psd_f[i])), Y = GY(&g, log10(fmax(p->psd_P[i], 1e-12)));
+        if (i > 1) cairo_line_to(cr, X, Y); else cairo_move_to(cr, X, Y);
+    }
+    cairo_stroke(cr);
+}
+
+static void sp_stacks(cairo_t *cr, double x, double y, double w, double h, const TsSeeResult *r, const TsSeePlot *p,
+                      const DrawOpts *o, const Pal *pl)
+{
+    panel_title(cr, x, y, _("Apilados"), pl);
+    if (p->nstack < 8 || !p->saa || !p->le) return;
+    double gap = 14, side = fmin((w - 3 * gap) / 2, h - 34 - 34);
+    if (side < 30) return;
+    double x0 = x + (w - 2 * side - gap) / 2;
+    DrawOpts q = *o;
+    q.stretch = ST_GAMMA;
+    q.gamma = 0.5;
+    const float *im[2] = { p->saa, p->le };
+    char b[2][120];
+    snprintf(b[0], sizeof b[0], "%s", side > 160 ? _("exposición corta (cuadros centrados)") : _("exp. corta"));
+    snprintf(b[1], sizeof b[1], "%s", side > 160 ? _("exposición larga (sin la deriva)") : _("exp. larga"));
+    double r0s[2] = { r->r0_Dse, r->r0_Dle };
+    for (int k = 0; k < 2; k++) {
+        double xx = x0 + k * (side + gap), yy = y + 30;
+        /* se muestra el centro: ±6 λ/D o el apilado entero */
+        int S = p->nstack, c = (int)fmin(S, fmax(16, 2 * ceil(6 * r->lod_px) + 1));
+        float *sub = malloc(sizeof(float) * (size_t)c * c);
+        if (!sub) continue;
+        for (int j = 0; j < c; j++)
+            for (int i = 0; i < c; i++) sub[(size_t)j * c + i] = im[k][(size_t)(j + (S - c) / 2) * S + i + (S - c) / 2];
+        crop_img(cr, xx, yy, side, sub, c, 0, 0, &q, pl);
+        free(sub);
+        /* el primer anillo oscuro de Airy */
+        rgb(cr, pl->gold, 0.6);
+        double dash[] = { 3, 3 };
+        cairo_set_dash(cr, dash, 2, 0);
+        cairo_set_line_width(cr, 0.8);
+        cairo_new_path(cr);
+        cairo_arc(cr, xx + side / 2, yy + side / 2, 1.22 * r->lod_px / c * side, 0, 2 * M_PI);
+        cairo_stroke(cr);
+        cairo_set_dash(cr, NULL, 0, 0);
+        rgb(cr, pl->dim, 1);
+        dr_text(cr, FONT_SMALL, b[k], xx + side / 2, yy + side + 13, 1);
+        if (isfinite(r0s[k])) {
+            char t[80];
+            snprintf(t, sizeof t, _("MTF: r0 %.1f cm"), 100 * r0s[k]);
+            dr_text(cr, FONT_SMALL, t, xx + side / 2, yy + side + 26, 1);
+        }
+    }
+}
+
+static void sp_strehl(cairo_t *cr, double x, double y, double w, double h, const TsSeeResult *r, const TsSeePlot *p,
+                      const DrawOpts *o, const Pal *pl)
+{
+    char b[160];
+    snprintf(b, sizeof b, _("Strehl instantáneo  mediana %.2f, p90 %.2f"), r->strehl_med, r->strehl_p90);
+    panel_title(cr, x, y, b, pl);
+    if (p->nv < 2 || !p->strehl || !p->flux) return;
+    double t0 = p->t[0], t1 = p->t[p->nv - 1];
+    double fm = 0;
+    for (int i = 0; i < p->nv; i++) fm += p->flux[i];
+    fm /= p->nv;
+    double top = 1.4;
+    Graph g = { x + 46, y + 34, w - 46 - 12, h - 34 - 40, t0, t1 > t0 ? t1 : t0 + 1, 0, top };
+    if (g.gw < 60 || g.gh < 30) return;
+    graph_axes(cr, &g, r->fps > 0 ? _("tiempo (s)") : _("cuadro"), "", pl);
+    int stride = p->nv / 3000 + 1;
+    rgb(cr, pl->cyan, 0.8);
+    cairo_set_line_width(cr, 0.7);
+    int first = 1;
+    for (int i = 0; i < p->nv; i += stride) {
+        double v = fmin(p->flux[i] / fm, top);
+        if (first) cairo_move_to(cr, GX(&g, p->t[i]), GY(&g, v)); else cairo_line_to(cr, GX(&g, p->t[i]), GY(&g, v));
+        first = 0;
+    }
+    cairo_stroke(cr);
+    rgb(cr, o->print ? pl->ink : pl->star, 0.7);
+    for (int i = 0; i < p->nv; i += stride) {
+        double v = fmin(fmax(p->strehl[i], 0), top);
+        cairo_rectangle(cr, GX(&g, p->t[i]) - 0.7, GY(&g, v) - 0.7, 1.4, 1.4);
+    }
+    cairo_fill(cr);
+    double lx = g.gx + g.gw - 230, ly = g.gy + g.gh - 10;   /* abajo, donde no hay datos */
+    legend(cr, lx, ly, o->print ? pl->ink : pl->star, 2, NULL, 0, _("Strehl"), pl);
+    legend(cr, lx + 90, ly, pl->cyan, 1.2, NULL, 0, _("flujo / promedio"), pl);
+}
+
+void draw_seeing(cairo_t *cr, double W, double H, const TsSeeResult *r, const TsSeePlot *p, const char *headline,
+                 const DrawOpts *o, int panel)
+{
+    Pal pl = palette(o->print ? 2 : o->night);
+    caption_w = W;
+    if (!r || !r->ok || !p) {
+        draw_message(cr, W, H, _("Todavía no hay medición.\nElegí un video SER (o una carpeta de cuadros) de una estrella brillante, "
+                                 "grabado con exposiciones de pocos milisegundos, y apretá <b>Analizar</b>."), o);
+        return;
+    }
+    rgb(cr, pl.bg, 1);
+    cairo_paint(cr);
+    typedef void (*Fn)(cairo_t *, double, double, double, double, const TsSeeResult *, const TsSeePlot *, const DrawOpts *, const Pal *);
+    if (panel >= 0) {
+        switch (panel) {
+        case SP_SERIES: sp_series(cr, 0, 0, W, H, r, p, o, &pl, 0); break;
+        case SP_DRIFT: sp_series(cr, 0, 0, W, H, r, p, o, &pl, 1); break;
+        case SP_SCATTER: sp_scatter(cr, 0, 0, W, H, r, p, o, &pl); break;
+        case SP_SF: sp_sf(cr, 0, 0, W, H, r, p, o, &pl); break;
+        case SP_PSD: sp_psd(cr, 0, 0, W, H, r, p, o, &pl); break;
+        case SP_STACKS: sp_stacks(cr, 0, 0, W, H, r, p, o, &pl); break;
+        default: sp_strehl(cr, 0, 0, W, H, r, p, o, &pl); break;
+        }
+        return;
+    }
+    caption(cr, headline ? headline : "", 16, 22, &pl);
+    double top = 32, m = 8, avail = H - top - m;
+    double h1 = avail * 0.30, h2 = avail * 0.36, h3 = avail - h1 - h2;
+    sp_series(cr, m, top, W - 2 * m, h1, r, p, o, &pl, 0);
+    double cw = (W - 2 * m) / 3;
+    Fn row2[3] = { sp_scatter, sp_sf, sp_psd };
+    for (int k = 0; k < 3; k++) row2[k](cr, m + k * cw, top + h1, cw, h2, r, p, o, &pl);
+    sp_stacks(cr, m, top + h1 + h2, (W - 2 * m) * 0.45, h3, r, p, o, &pl);
+    sp_strehl(cr, m + (W - 2 * m) * 0.45, top + h1 + h2, (W - 2 * m) * 0.55, h3, r, p, o, &pl);
+}
+
+void draw_seeing_thumb(cairo_t *cr, double size, const TsSeePlot *p)
+{
+    DrawOpts o;
+    draw_opts_default(&o);
+    o.gamma = 0.6;
+    Pal pl = palette(0);
+    rgb(cr, pl.bg, 1);
+    cairo_paint(cr);
+    if (p && p->saa && p->nstack > 8) {
+        int S = p->nstack, c = S / 2 | 1;
+        float *sub = malloc(sizeof(float) * (size_t)c * c);
+        if (!sub) return;
+        for (int j = 0; j < c; j++)
+            for (int i = 0; i < c; i++) sub[(size_t)j * c + i] = p->saa[(size_t)(j + (S - c) / 2) * S + i + (S - c) / 2];
+        crop_img(cr, 0, 0, size, sub, c, 0, 0, &o, &pl);
+        free(sub);
+    }
+}

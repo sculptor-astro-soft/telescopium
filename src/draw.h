@@ -7,6 +7,7 @@
 #include <cairo.h>
 #include "sim.h"
 #include "../core/stfit.h"
+#include "../core/seeing.h"
 
 enum { V_FOCUS, V_STARTEST, V_WAVE, V_MTF, V_EE, V_FIT, V_N };
 /* "focus", "startest", "wavefront", "mtf", "ee", "fit" (V_FIT: solo en los star tests: imagen, modelo y diferencia) */
@@ -42,6 +43,14 @@ double draw_fit_height(double W);
 void draw_message(cairo_t *cr, double W, double H, const char *markup, const DrawOpts *o);
 /* La miniatura de un star test: la imagen extrafocal preparada. */
 void draw_fit_thumb(cairo_t *cr, double size, const TsStResult *r);
+
+/* La medición de seeing: SP_DASH, todos los gráficos en la vista; o uno solo (para el PDF). headline: el renglón de
+ * arriba (solo en el tablero). Sin resultado, una indicación de qué hacer. */
+enum { SP_DASH = -1, SP_SERIES, SP_DRIFT, SP_SCATTER, SP_SF, SP_PSD, SP_STACKS, SP_STREHL, SP_N };
+void draw_seeing(cairo_t *cr, double W, double H, const TsSeeResult *r, const TsSeePlot *p, const char *headline,
+                 const DrawOpts *o, int panel);
+/* La miniatura: el apilado de exposición corta. */
+void draw_seeing_thumb(cairo_t *cr, double size, const TsSeePlot *p);
 
 /* Texto con marcado de Pango; align 0 izquierda, 1 centro, 2 derecha; y es la línea de base. Devuelve el ancho. */
 double dr_text(cairo_t *cr, const char *font, const char *markup, double x, double y, int align);

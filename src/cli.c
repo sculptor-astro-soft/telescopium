@@ -10,6 +10,7 @@
 #include "report.h"
 #include "imgload.h"
 #include "sttext.h"
+#include "../core/profile.h"
 #include "../core/scopes.h"
 #include "../core/studies.h"
 
@@ -20,7 +21,7 @@
 #include <string.h>
 #include <strings.h>
 
-static const char *CMDS[] = { "--sim", "--startest", "--list", "--help", "-h", "--version", NULL };
+static const char *CMDS[] = { "--sim", "--startest", "--seeing", "--list", "--help", "-h", "--version", NULL };
 
 int ts_cli_wants(int argc, char **argv)
 {
@@ -38,6 +39,7 @@ static void usage(void)
              "  telescopium --sim [opciones]         simular sin ventana: informe, vistas en PNG, curvas en CSV\n"
              "  telescopium --startest EXTRA INTRA [opciones]\n"
              "                                       analizar un star test: dos imágenes (PNG, JPG, TIFF, FITS) o videos SER\n"
+             "  telescopium --seeing VIDEO [opciones] medir el seeing con un video SER (o una carpeta de cuadros) de una estrella\n"
              "\nEl telescopio (por defecto el último que se usó en la ventana):\n"
              "  --instrument NOMBRE   uno de la lista (o el principio de su nombre)\n"
              "  --type T              achromat, apochromat, newtonian, cassegrain, ritchey-chretien, sct, maksutov, other\n"
@@ -70,7 +72,22 @@ static void usage(void)
              "  --dz-extra MM  --dz-intra MM   el desenfoque medido en el enfocador, para comprobar\n"
              "  --symmetric           el mismo desenfoque en las dos\n"
              "  --no-gamma  --no-z37  sin ajustar la gamma o la esférica 3.ª\n"
-             "  --save                guardarlo también como estudio, para verlo en la ventana\n"));
+             "  --save                guardarlo también como estudio, para verlo en la ventana\n"
+             "\nEl seeing (además de --instrument, --aperture, --focal, --pixel, --barlow, --lambda, --channel, --png, --pdf,\n"
+             "--title y --save):\n"
+             "  --scale S             la escala en ″/px (en lugar de la cámara y la focal)\n"
+             "  --exp MS              la exposición de cada cuadro\n"
+             "  --fps F               si el video no trae marcas de tiempo\n"
+             "  --star NOMBRE         la estrella (Sirio, Achernar, alf Cen…): con el lugar y la hora da la altura\n"
+             "  --altitude G          la altura de la estrella, si no se calcula\n"
+             "  --lat G  --lon G      el lugar (por defecto, el del perfil compartido)\n"
+             "  --L0 M                escala externa (25; 0 = infinita)\n"
+             "  --rejection N         rechazo a N sigma (3; 0 = no)\n"
+             "  --high-pass S         quitar además lo más lento que S segundos\n"
+             "  --drift-degree N      grado del polinomio de la deriva (2)\n"
+             "  --axis A              auto, both, minor, x o y\n"
+             "  --drift-scale D       auto, yes o no: la escala con la deriva sidérea\n"
+             "  --from S  --to S      analizar solo ese tramo\n"));
 }
 
 static double num(const char *s)
@@ -396,6 +413,138 @@ static int cmd_startest(int argc, char **argv)
     return ret;
 }
 
+static int cmd_seeing(int argc, char **argv)
+{
+    Settings set;
+    settings_load(&set);
+    TsScopes l;
+    ts_scopes_load_all(&l);
+    int k = set.instrument[0] ? find_scope(&l, set.instrument) : -1;
+    if (k < 0) for (int i = 0; i < l.n && k < 0; i++) if (!l.hidden[i]) k = i;
+    TsStudy st;
+    ts_study_new(&st, TS_STUDY_SEEING, k >= 0 ? &l.s[k] : NULL);
+    st.lambda_nm = 550;
+    /* el lugar del perfil */
+    SasProfile pr;
+    memset(&pr, 0, sizeof pr);
+    if (sas_profile_load(&pr, sas_profile_path()) && pr.current >= 0 && pr.current < pr.nsites) {
+        snprintf(st.see.site, sizeof st.see.site, "%s", pr.sites[pr.current].name);
+        st.see.lat = pr.sites[pr.current].lat;
+        st.see.lon = pr.sites[pr.current].lon;
+    }
+    sas_profile_free(&pr);
+    const char *video = NULL, *png = NULL, *pdf = NULL, *title = NULL;
+    int save = 0, W = 1300, H = 860, named = 0, custom = 0;
+    double pixel = -1;
+    for (int i = 1; i < argc; i++) {
+        const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
+#define OPT(name) (!strcmp(a, name) && v && (++i, 1))
+        if (!strcmp(a, "--seeing")) continue;
+        else if (!strcmp(a, "--save")) save = 1;
+        else if (OPT("--instrument")) {
+            int j = find_scope(&l, v);
+            if (j < 0) { fprintf(stderr, _("telescopium: no hay un instrumento «%s» (telescopium --list)\n"), v); return 1; }
+            st.scope = l.s[j];
+            named = 1;
+        }
+        else if (OPT("--aperture")) { st.scope.aperture = num(v); custom = 1; }
+        else if (OPT("--focal")) { st.scope.focal = num(v); custom = 1; }
+        else if (OPT("--pixel")) pixel = num(v);
+        else if (OPT("--barlow")) st.see.barlow = num(v);
+        else if (OPT("--scale")) st.see.scale_as = num(v);
+        else if (OPT("--lambda")) st.lambda_nm = num(v);
+        else if (OPT("--channel")) st.see.channel = !strcmp(v, "red") ? TS_CH_R : !strcmp(v, "blue") ? TS_CH_B : !strcmp(v, "mean") ? TS_CH_MEAN : TS_CH_G;
+        else if (OPT("--exp")) st.see.exp_ms = num(v);
+        else if (OPT("--fps")) st.see.fps = num(v);
+        else if (OPT("--star")) snprintf(st.see.star, sizeof st.see.star, "%s", v);
+        else if (OPT("--altitude")) st.see.altitude = num(v);
+        else if (OPT("--lat")) { st.see.lat = num(v); st.see.site[0] = 0; }
+        else if (OPT("--lon")) { st.see.lon = num(v); st.see.site[0] = 0; }
+        else if (OPT("--L0")) st.see.L0 = num(v);
+        else if (OPT("--rejection")) st.see.rejection = num(v);
+        else if (OPT("--high-pass")) st.see.hp_sec = num(v);
+        else if (OPT("--drift-degree")) st.see.deg = atoi(v);
+        else if (OPT("--axis")) { static const char *AX[5] = { "auto", "both", "minor", "x", "y" }; for (int q = 0; q < 5; q++) if (!strcmp(v, AX[q])) st.see.axis = q; }
+        else if (OPT("--drift-scale")) st.see.drift_scale = !strcmp(v, "yes") ? SE_SCALE_YES : !strcmp(v, "no") ? SE_SCALE_NO : SE_SCALE_AUTO;
+        else if (OPT("--from")) st.see.from_s = num(v);
+        else if (OPT("--to")) st.see.to_s = num(v);
+        else if (OPT("--png")) png = v;
+        else if (OPT("--pdf")) pdf = v;
+        else if (OPT("--title")) title = v;
+        else if (OPT("--size")) { if (sscanf(v, "%dx%d", &W, &H) != 2 || W < 400 || H < 300) { W = 1300; H = 860; } }
+        else if (a[0] != '-' && !video) video = a;
+        else { fprintf(stderr, _("telescopium: no entiendo «%s» (telescopium --help)\n"), a); return 1; }
+#undef OPT
+    }
+    ts_scopes_free(&l);
+    if (!video) { fprintf(stderr, _("telescopium: falta el video: --seeing VIDEO.ser\n")); return 1; }
+    if (!named && custom) snprintf(st.scope.name, sizeof st.scope.name, "%s", _("sin nombre"));
+    if (pixel >= 0) st.see.pixel_um = pixel;
+    if (!(ts_seeing_scale(&st) > 0)) { fprintf(stderr, _("telescopium: falta la escala (--pixel con la focal, o --scale)\n")); return 1; }
+    char *rp = realpath(video, NULL);
+    snprintf(st.see.video, sizeof st.see.video, "%s", rp ? rp : video);
+    free(rp);
+    TsFrames fr;
+    char err[300];
+    if (ts_frames_open(&fr, st.see.video, err, sizeof err)) { fprintf(stderr, "telescopium: %s: %s\n", video, err); return 1; }
+    TsSeeOpts o;
+    ts_seeing_opts(&st, &o);
+    TsSeeResult r;
+    int last = -1;
+    int fail = ts_see_run(&fr, &o, &r, st_progress, &last, NULL);
+    fputc('\n', stderr);
+    ts_frames_close(&fr);
+    if (fail) { fprintf(stderr, "telescopium: %s\n", r.err); return 1; }
+    st.see.done = 1;
+    st.see.res = r;
+    memset(&st.see.res.plot, 0, sizeof st.see.res.plot);
+    snprintf(st.see.date, sizeof st.see.date, "%s", st.created);
+    st.seeing = r.eps_500;
+    snprintf(st.name, sizeof st.name, "%s", title ? title : _("Medición de seeing"));
+
+    char when[64];
+    jd_text(r.start_jd, when, sizeof when);
+    printf(_("%s · %d de %d cuadros%s · %.3f″/px · λ/D %.2f px\n"), when[0] ? when : video, r.nvalid, r.N,
+           r.fps > 0 ? "" : _(" (sin fps)"), r.scale_as, r.lod_px);
+    printf(_("σ usada %.3f″ (x %.3f″, y %.3f″) · ruido del centroide %.3f″ · %d rechazadas\n"), r.sigma_used, r.sigma_x, r.sigma_y,
+           r.noise_as, r.nrej);
+    printf(_("r0 a %.0f nm: A %.2f · B %.2f · C %.2f · D larga %.2f · D corta %.2f cm\n"), st.lambda_nm, 100 * r.r0_A, 100 * r.r0_B,
+           100 * r.r0_C, 100 * r.r0_Dle, 100 * r.r0_Dse);
+    printf(_("r0 a 500 nm: %.2f cm · seeing %.2f″ a 500 nm"), 100 * r.r0_500, r.eps_500);
+    if (isfinite(r.eps_500z)) printf(_(" (%.2f″ al cenit)"), r.eps_500z);
+    printf(_(" · Antoniadi %s (%s) · Pickering %d\n"), ts_antoniadi_roman(r.antoniadi), ts_antoniadi_name(r.antoniadi), r.pickering);
+    if (isfinite(r.V)) printf(_("Viento V %.1f m/s · τ0 a 500 nm %.2f ms\n"), r.V, 1000 * r.tau0_500);
+    printf(_("Strehl instantáneo: mediana %.2f, p90 %.2f\n"), r.strehl_med, r.strehl_p90);
+    for (int i = 0; i < r.nwarn; i++) printf(_("Aviso: %s\n"), r.warn[i]);
+    int ret = 0;
+    if (png) {
+        char head[600];
+        see_headline(&st, head, sizeof head);
+        cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, W, H);
+        cairo_t *cr = cairo_create(sf);
+        draw_seeing(cr, W, H, &r, &r.plot, head, &set.draw, SP_DASH);
+        cairo_destroy(cr);
+        if (cairo_surface_write_to_png(sf, png) != CAIRO_STATUS_SUCCESS) { fprintf(stderr, "telescopium: %s\n", png); ret = 1; }
+        cairo_surface_destroy(sf);
+    }
+    if (pdf && !ts_report_seeing(pdf, &st, &r.plot, &set.draw)) { fprintf(stderr, "telescopium: %s\n", pdf); ret = 1; }
+    if (save) {
+        if (ts_study_save(&st) && ts_seeing_save_plot(&st, &r.plot)) {
+            char t[1100];
+            ts_study_paths(&st, NULL, t, NULL, sizeof t);
+            cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, 48, 48);
+            cairo_t *cr = cairo_create(sf);
+            draw_seeing_thumb(cr, 48, &r.plot);
+            cairo_destroy(cr);
+            cairo_surface_write_to_png(sf, t);
+            cairo_surface_destroy(sf);
+            printf(_("Guardado como estudio: %s\n"), st.name);
+        } else { fprintf(stderr, _("telescopium: no se pudo guardar el estudio\n")); ret = 1; }
+    }
+    ts_see_result_free(&r);
+    return ret;
+}
+
 int ts_cli_run(int argc, char **argv)
 {
     for (int i = 1; i < argc; i++) {
@@ -403,6 +552,7 @@ int ts_cli_run(int argc, char **argv)
         if (!strcmp(argv[i], "--version")) { printf("Sculptor Telescopium %s\n", TS_VERSION); return 0; }
         if (!strcmp(argv[i], "--list")) return cmd_list();
         if (!strcmp(argv[i], "--startest")) return cmd_startest(argc, argv);
+        if (!strcmp(argv[i], "--seeing")) return cmd_seeing(argc, argv);
     }
     return cmd_sim(argc, argv);
 }

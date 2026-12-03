@@ -22,7 +22,7 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
 
 - **Estudios:** cada trabajo es un estudio que se guarda solo, agrupado por tipo en el panel izquierdo
   (*Simulaciones ópticas*, *Star tests*, *Seeing*), con su miniatura, su nombre y sus notas (F2). **Archivo → Nuevo**
-  abre una *Simulación de difracción* o una *Prueba de star test*; la *Medición de seeing* llega en el próximo paso.
+  abre una *Simulación de difracción*, una *Prueba de star test* o una *Medición de seeing*.
   Cada estudio se **exporta en PDF** (Ctrl+P): un informe A4 con los datos, los números y las vistas.
 
 - **Prueba de star test con imágenes reales:** una imagen extrafocal y una intrafocal (PNG de 8 o 16 bits, JPG, TIFF,
@@ -38,6 +38,22 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
   y con las imágenes de ejemplo de la app da lo mismo que el script de Python (Strehl 0,937 con coma, 0,969 sin coma)
   en 4 s en lugar de 20. **Estudio → Simular con las aberraciones medidas** abre una simulación con ellas, para
   mover cada una y ver qué cambia.
+
+- **Medición de seeing con un video corto de una estrella:** un SER (o una carpeta de cuadros) grabado con
+  exposiciones de pocos milisegundos. Es el análisis de seeing-android (seeing_tau0.py 2.5) pasado a C: la estrella
+  seguida cuadro a cuadro, afuera los cuadros sin estrella, los saltos del seguimiento y la oscilación del principio;
+  la deriva quitada por tramos; el eje de menor movimiento si la montura agrega movimiento en una dirección (o el
+  perpendicular a la deriva sin seguimiento); rechazo a 3 sigma. El **r₀** sale de comparar la varianza del movimiento
+  con un modelo de la turbulencia (G-tilt de von Kármán con escala externa L₀, la exposición, la deriva quitada y el
+  pasa-altos, con el mismo tratamiento que los datos), y también por la fórmula clásica, por la función de estructura
+  temporal (que da la **velocidad del viento V** y **τ₀**) y por la MTF de los apilados. Da el **seeing a 500 nm y al
+  cenit** (con la estrella, el lugar del perfil y la hora del video se calcula la altura; sin seguimiento, la escala se
+  calibra con la deriva sidérea), **Antoniadi y Pickering**, el Strehl instantáneo y los picos del espectro
+  (vibraciones). La vista es un tablero: el movimiento, la dispersión, la función de estructura, el espectro, los
+  apilados y el Strehl; el informe PDF tiene tres páginas. Con un video sintético de r₀ = 7 cm y V = 8 m/s da lo
+  mismo que el script de Python (r₀ 6,95 cm, V 7,7 m/s) en 4 s en lugar de 16.
+
+![Una medición de seeing: el movimiento sin la deriva, la dispersión, la función de estructura con el modelo, el espectro, los apilados y el Strehl instantáneo](docs/captura-seeing.png)
 
 - **Instrumentos:** los telescopios del **perfil del observador compartido** de la familia
   (`~/.config/sculptor-astro-soft/profile.json`) aparecen solos, con el tipo adivinado por el nombre («SCT»,
@@ -67,7 +83,8 @@ Lo que viene:
 - **0.2** — cromatismo (focos por longitud de onda, mezcla en V o RGB, espectro secundario de un acromático, residuo
   de un apocromático) y turbulencia (pantallas de fase de Kolmogorov con r₀); planetas y dobles simulados.
 - **0.3** — ~~análisis del star test con imágenes reales~~ (adelantado: ya está).
-- **0.4** — seeing con videos cortos de estrella: FWHM y movimiento por cuadro, r₀ y seeing en segundos de arco.
+- **0.4** — ~~seeing con videos cortos de estrella~~ (adelantado: ya está). Falta el modo de dos exposiciones de la
+  app (V y τ₀ con cámaras lentas) y el GIF.
 
 La hoja de ruta está en [`docs/DISENO.md`](docs/DISENO.md).
 
@@ -84,6 +101,8 @@ telescopium --sim --instrument C8 --mtf mtf.csv --ee energia.csv
 telescopium --sim --instrument Refractor --spherical 0.07 --pdf informe.pdf --title "Mi refractor"
 telescopium --startest extra.png intra.png --instrument Refractor --pixel 1.45 --pdf startest.pdf --save
                                                     # el star test: los números, el informe y el estudio
+telescopium --seeing achernar.ser --instrument Refractor --pixel 1.45 --exp 4 --star Achernar --pdf seeing.pdf --save
+                                                    # el seeing (la altura, con el lugar del perfil y la hora del SER)
 telescopium --startest extra.ser intra.ser --pixel 2.9 --barlow 2 --channel green --png ajuste.png
 ```
 

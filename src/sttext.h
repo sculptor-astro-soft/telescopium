@@ -16,4 +16,9 @@ void st_headline(const TsStudy *s, char *out, size_t n);
  * en español y se muestran en el idioma de la aplicación; los que puso el usuario, tal cual. */
 void study_name(const TsStudy *s, char *out, size_t n);
 
+/* «Seeing 1,59″ a 500 nm (1,46″ al cenit) · r0 6,3 cm · Antoniadi III · Pickering 7 · τ0 2,6 ms», con marcado. */
+void see_headline(const TsStudy *s, char *out, size_t n);
+/* Fecha y hora UTC de un día juliano: «2026-12-03 23:41 UTC»; vacío si jd ≤ 0. */
+void jd_text(double jd, char *out, size_t n);
+
 #endif

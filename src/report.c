@@ -586,3 +586,156 @@ int ts_report_startest(const char *path, const TsStudy *st, const TsStResult *r,
     mtf_ee(&d, TOP, (BOTTOM - TOP - 14) / 2, s, base);
     return doc_end(&d, sf);
 }
+
+/* ---------- la medición de seeing ---------- */
+
+static void see_view(Doc *d, double x, double y, double w, double h, const TsSeeResult *r, const TsSeePlot *p,
+                     const DrawOpts *base, int panel)
+{
+    DrawOpts o = *base;
+    o.print = 1;
+    o.night = 0;
+    cairo_t *cr = d->cr;
+    cairo_save(cr);
+    cairo_rectangle(cr, x, y, w, h);
+    cairo_clip(cr);
+    cairo_translate(cr, x + 6, y + 4);
+    draw_seeing(cr, w - 12, h - 8, r, p, NULL, &o, panel);
+    cairo_restore(cr);
+    rule(cr);
+    cairo_set_line_width(cr, 0.6);
+    cairo_rectangle(cr, x, y, w, h);
+    cairo_stroke(cr);
+}
+
+int ts_report_seeing(const char *path, const TsStudy *st, const TsSeePlot *p, const DrawOpts *base)
+{
+    char title[200];
+    study_name(st, title, sizeof title);
+    cairo_surface_t *sf;
+    Doc d;
+    if (!doc_begin(&d, &sf, path, title, _("Medición de seeing"))) return 0;
+    cairo_t *cr = d.cr;
+    const TsSeeResult *r = &st->see.res;
+    const TsSeeing *g = &st->see;
+    const TsScope *sc = &st->scope;
+
+    /* Página 1: las cifras, la medición, los métodos y los avisos */
+    next_page(&d);
+    Card c[4];
+    c[0].label = _("Seeing a 500 nm");
+    snprintf(c[0].value, sizeof c[0].value, "%.2f″", r->eps_500);
+    snprintf(c[0].note, sizeof c[0].note, _("Antoniadi %s · Pick. %d"), ts_antoniadi_roman(r->antoniadi), r->pickering);
+    c[1].label = _("Al cenit");
+    if (isfinite(r->eps_500z)) {
+        snprintf(c[1].value, sizeof c[1].value, "%.2f″", r->eps_500z);
+        snprintf(c[1].note, sizeof c[1].note, _("estrella a %.0f° de altura"), r->altitude);
+    } else {
+        snprintf(c[1].value, sizeof c[1].value, "—");
+        snprintf(c[1].note, sizeof c[1].note, "%s", _("sin la altura"));
+    }
+    c[2].label = _("r0 a 500 nm");
+    snprintf(c[2].value, sizeof c[2].value, "%.1f cm", 100 * r->r0_500);
+    snprintf(c[2].note, sizeof c[2].note, "D/r0 = %.1f", r->D_r0);
+    c[3].label = _("τ0 a 500 nm");
+    if (isfinite(r->tau0_500)) {
+        snprintf(c[3].value, sizeof c[3].value, "%.1f ms", 1000 * r->tau0_500);
+        snprintf(c[3].note, sizeof c[3].note, _("viento V %.1f m/s"), r->V);
+    } else {
+        snprintf(c[3].value, sizeof c[3].value, "—");
+        snprintf(c[3].note, sizeof c[3].note, "%s", _("V sin determinar"));
+    }
+    double y = cards(cr, TOP, c, 4) + 22;
+
+    char v[16][96];
+    const char *rows[32];
+    int n = 0;
+    double colw = (CW - 18) / 2;
+    char *vb = g_path_get_basename(g->video);
+    ROW(_("Video"), "%s", vb);
+    g_free(vb);
+    char when[64];
+    jd_text(r->start_jd, when, sizeof when);
+    if (when[0]) ROW(_("Fecha"), "%s", when);
+    if (r->fps > 0) ROW(_("Cuadros"), _("%d de %d, %.0f fps, %.0f s"), r->nvalid, r->N, r->fps, r->duration);
+    else ROW(_("Cuadros"), _("%d de %d, sin fps"), r->nvalid, r->N);
+    ROW(_("Exposición"), g->exp_ms > 0 ? "%.1f ms" : "—", g->exp_ms);
+    ROW(_("Instrumento"), "%s", sc->name[0] ? sc->name : _("sin nombre"));
+    ROW(_("Abertura"), "%.0f mm", sc->aperture);
+    ROW(_("Escala"), r->scale_from_drift ? _("%.3f″/px (por la deriva)") : _("%.3f″/px"), r->scale_as);
+    ROW(_("Luz"), "%.0f nm", st->lambda_nm);
+    if (r->star[0]) ROW(_("Estrella"), r->altitude > 0 ? _("%s a %.0f°") : "%s", r->star, r->altitude);
+    else if (r->altitude > 0) ROW(_("Altura"), "%.0f°", r->altitude);
+    double y1 = table(cr, M, y, colw, _("La medición"), rows, n);
+
+    n = 0;
+    ROW(_("Movimiento usado"), _("σ %.3f″ (%s)"), r->sigma_used,
+        r->axis_used == SE_AXIS_BOTH ? _("x e y") : r->drift_axis ? _("perpendicular a la deriva") : _("eje de menor movimiento"));
+    ROW(_("σx / σy"), "%.3f″ / %.3f″", r->sigma_x, r->sigma_y);
+    if (isfinite(r->vdx)) ROW(_("Deriva"), "%.2f″/s", hypot(r->vdx, r->vdy));
+    ROW(_("Rechazadas"), _("%d posiciones"), r->nrej);
+    ROW(_("Strehl instantáneo"), _("mediana %.2f, p90 %.2f"), r->strehl_med, r->strehl_p90);
+    ROW(_("Seeing a la λ"), "%.2f″", r->eps_lam);
+    if (isfinite(r->r0_B_lo))
+        ROW(_("Si V = 4 a 25 m/s"), _("seeing %.2f″ a %.2f″"), 0.98 * 500e-9 / (r->r0_B_hi * pow(500e-9 / (st->lambda_nm * 1e-9), 1.2)) * 206264.806,
+            0.98 * 500e-9 / (r->r0_B_lo * pow(500e-9 / (st->lambda_nm * 1e-9), 1.2)) * 206264.806);
+    double y2 = table(cr, M + colw + 18, y, colw, _("El movimiento"), rows, n);
+    y = fmax(y1, y2) + 14;
+
+    /* r0 y seeing por método */
+    y = section(cr, M, y, CW, _("r0 y seeing (500 nm, a la altura observada) por método"));
+    Col mc[3] = { { "", 4, 0, 330 }, { _("r0 a la λ"), CW - 110, 2, 0 }, { _("seeing a 500 nm"), CW - 4, 2, 0 } };
+    y = grid_head(cr, M, y, CW, mc, 3);
+    double lam = st->lambda_nm * 1e-9;
+    struct { const char *name; double r0; } MT[5] = {
+        { _("A · varianza, fórmula clásica (Kolmogorov)"), r->r0_A },
+        { _("B · varianza con el modelo completo (principal)"), r->r0_B },
+        { _("C · función de estructura temporal"), r->r0_C },
+        { _("D · MTF del apilado de exposición larga"), r->r0_Dle },
+        { _("D · MTF del apilado de exposición corta"), r->r0_Dse } };
+    for (int k = 0; k < 5; k++) {
+        char cells[3][64];
+        snprintf(cells[0], 64, "%s", MT[k].name);
+        if (isfinite(MT[k].r0)) {
+            snprintf(cells[1], 64, "%.2f cm", 100 * MT[k].r0);
+            snprintf(cells[2], 64, "%.2f″", 0.98 * 500e-9 / (MT[k].r0 * pow(500e-9 / lam, 1.2)) * 206264.806);
+        } else { snprintf(cells[1], 64, "—"); snprintf(cells[2], 64, "—"); }
+        grid_row(cr, M, y, CW, k, mc, 3, cells);
+        y += 13.5;
+    }
+    y += 10;
+
+    GString *gs = g_string_new("");
+    if (r->nwarn) {
+        g_string_append_printf(gs, "<b>%s</b>", _("Avisos"));
+        for (int k = 0; k < r->nwarn; k++) {
+            char *e = g_markup_escape_text(r->warn[k], -1);
+            g_string_append_printf(gs, "\n• %s", e);
+            g_free(e);
+        }
+        cairo_set_source_rgb(cr, 0.62, 0.32, 0.05);
+        y = para(cr, M, y, CW, "Sans 7.5", gs->str) + 8;
+    }
+    g_string_free(gs, TRUE);
+    y = notes(cr, y, _("El seeing se mide con el movimiento de la imagen (tip-tilt) cuadro a cuadro, sin la deriva, comparado con un "
+                       "modelo de la turbulencia (G-tilt, von Kármán con escala externa L0, flujo congelado) que tiene en cuenta la "
+                       "exposición, la deriva quitada y el pasa-altos, con el mismo tratamiento que los datos (método B). Seeing = "
+                       "0,98 λ/r0; r0 escala como λ^1,2 y, al cenit, como cos(z)^0,6. τ0 = 0,314 r0/V. Antoniadi y Pickering son "
+                       "equivalencias aproximadas. Es el análisis de seeing-android (seeing_tau0.py 2.5)."), st->notes) + 10;
+    if (BOTTOM - y > 150) see_view(&d, M, y, CW, BOTTOM - y, r, p, base, SP_SERIES);
+
+    /* Página 2: la deriva y el Strehl */
+    next_page(&d);
+    double h2 = (BOTTOM - TOP - 12) / 2;
+    see_view(&d, M, TOP, CW, h2, r, p, base, SP_DRIFT);
+    see_view(&d, M, TOP + h2 + 12, CW, h2, r, p, base, SP_STREHL);
+
+    /* Página 3: dispersión, función de estructura, espectro y apilados */
+    next_page(&d);
+    double hw = (CW - 12) / 2, hh = (BOTTOM - TOP - 12) / 2;
+    see_view(&d, M, TOP, hw, hh, r, p, base, SP_SCATTER);
+    see_view(&d, M + hw + 12, TOP, hw, hh, r, p, base, SP_SF);
+    see_view(&d, M, TOP + hh + 12, hw, hh, r, p, base, SP_PSD);
+    see_view(&d, M + hw + 12, TOP + hh + 12, hw, hh, r, p, base, SP_STACKS);
+    return doc_end(&d, sf);
+}
