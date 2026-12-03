@@ -75,8 +75,22 @@ void st_warning_text(const TsStWarn *w, double lambda_nm, char *out, size_t n)
 void st_headline(const TsStudy *s, char *out, size_t n)
 {
     const TsStResult *r = &s->st.res;
-    const TsStStats *h = ts_startest_headline(s), *o = s->st.include_coma ? &r->nocoma : &r->all;
-    snprintf(out, n, _("<b>Strehl %.3f</b> %s (%.3f %s)   ·   RMS %.3f λ (λ/%.0f)   ·   P-V %.2f λ   ·   residuo %.4f"),
-             h->strehl, s->st.include_coma ? _("con coma") : _("sin coma"), o->strehl,
-             s->st.include_coma ? _("sin coma") : _("con coma"), h->rms, h->rms > 0 ? 1 / h->rms : 0, h->pv, r->residual);
+    const TsStStats *h = ts_startest_headline(s);
+    snprintf(out, n, _("<b>Strehl %.3f</b> sin coma (%.3f con coma)   ·   RMS λ/%.0f   ·   P-V λ/%.1f   ·   residuo %.4f"),
+             h->strehl, r->all.strehl, h->rms > 0 ? 1 / h->rms : 0, h->pv > 0 ? 1 / h->pv : 0, r->residual);
+}
+
+void study_name(const TsStudy *s, char *out, size_t n)
+{
+    const char *k = TS_STUDY_NAMES[s->kind];
+    size_t kl = strlen(k);
+    static const char *const SEP = " — ", *const NONE = "sin instrumento";
+    if (!s->name[0]) { snprintf(out, n, "%s", _(k)); return; }
+    if (!strncmp(s->name, k, kl) && (!s->name[kl] || !strncmp(s->name + kl, SEP, strlen(SEP)))) {
+        const char *rest = s->name + kl;
+        if (*rest && !strcmp(rest + strlen(SEP), NONE)) snprintf(out, n, "%s%s%s", _(k), SEP, _(NONE));
+        else snprintf(out, n, "%s%s", _(k), rest);
+        return;
+    }
+    snprintf(out, n, "%s", s->name);
 }

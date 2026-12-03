@@ -30,8 +30,8 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
   correlación, afuera los cuadros malos). El ajuste es el de startest-android pasado a C: recuperación de fase con
   diversidad de foco, las dos imágenes juntas con las mismas aberraciones (Z5 a Z11, Z22 y Z37 de Noll), el
   desenfoque y el centrado de cada una, el desenfoque del seeing y la gamma de la cámara. Da el **Strehl**, el
-  **RMS** y el **P-V** en el mejor foco, con y sin coma (la coma suele ser de colimación: las cifras principales van
-  sin ella salvo que se pida), los coeficientes con su incertidumbre formal, y los avisos de la app (saturación,
+  **RMS** y el **P-V** en el mejor foco (como λ/n), **sin la coma**, que suele ser de colimación y no de la óptica
+  (como en WinRoddier; el valor con coma se muestra al lado), los coeficientes con su incertidumbre formal, y los avisos de la app (saturación,
   muestreo, desenfoque desparejo, parámetros en el límite…). La vista **Ajuste** (6) muestra cada imagen, el modelo y
   la diferencia, con los perfiles radiales; el frente de onda, el star test, la MTF y la energía encerrada salen del
   telescopio con las aberraciones medidas. El análisis corre aparte (se puede seguir usando la ventana o cancelarlo)

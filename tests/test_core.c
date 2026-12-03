@@ -345,7 +345,7 @@ static void test_startest(int quick)
     if (!quick) {
         /* las mismas aberraciones como las de una simulación: el mismo RMS en el mejor foco */
         TsAberr ab;
-        ts_startest_to_aberr(&r, &ab);
+        ts_startest_to_aberr(&r, 1, &ab);
         TsScope sc;
         ts_scope_init(&sc);
         TsPupil pu;

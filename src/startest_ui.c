@@ -103,8 +103,8 @@ static void show_result(App *a)
     const TsStResult *r = &s->st.res;
     const TsStStats *h = ts_startest_headline(s);
     GString *g = g_string_new("");
-    g_string_append_printf(g, _("<b>Strehl %.3f</b>   RMS %.3f λ (λ/%.0f)   P-V %.2f λ\n"), h->strehl, h->rms,
-                           h->rms > 0 ? 1 / h->rms : 0, h->pv);
+    g_string_append_printf(g, _("<b>Strehl %.3f   RMS λ/%.0f   P-V λ/%.1f</b>\n<small>sin coma; RMS %.3f λ, P-V %.2f λ</small>\n"),
+                           h->strehl, h->rms > 0 ? 1 / h->rms : 0, h->pv > 0 ? 1 / h->pv : 0, h->rms, h->pv);
     g_string_append_printf(g, _("<small>Strehl con coma %.3f (68 %%: %.3f – %.3f) · sin coma %.3f · sin coma ni astigmatismo "
                                 "%.3f</small>\n"), r->all.strehl, r->st_lo, r->st_hi, r->nocoma.strehl, r->nocoma_astig.strehl);
     g_string_append(g, "<small><tt>");
@@ -193,7 +193,6 @@ void startest_open(App *a)
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->st_sym), s->st.sym_defocus);
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->st_gamma), s->st.fit_gamma);
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->st_z37), s->st.fit_z37);
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->st_coma), s->st.include_coma);
     a->filling--;
     file_info(a);
     sampling_label(a);
@@ -237,20 +236,6 @@ static void on_param(GtkWidget *w, App *a)
     sampling_label(a);
     buttons(a);
     studies_save_soon(a);
-}
-
-/* Con coma o sin coma: solo cambia qué cifras van primero. */
-static void on_coma(GtkWidget *w, App *a)
-{
-    (void)w;
-    if (a->filling) return;
-    TsStudy *s = app_study(a);
-    if (!s || s->kind != TS_STUDY_STARTEST) return;
-    s->st.include_coma = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(a->st_coma));
-    if (s->st.done) s->strehl = ts_startest_headline(s)->strehl, s->rms = ts_startest_headline(s)->rms;
-    show_result(a);
-    studies_save_soon(a);
-    app_sim_to_ui(a);
 }
 
 static gboolean poll_job(gpointer d)
@@ -342,12 +327,14 @@ void startest_new_sim(App *a)
     TsStudy *s = app_study(a);
     if (!s || s->kind != TS_STUDY_STARTEST || !s->st.done) return;
     TsAberr ab;
-    ts_startest_to_aberr(&s->st.res, &ab);
+    ts_startest_to_aberr(&s->st.res, 0, &ab);   /* la óptica: sin la coma de colimación */
     ab.c[TS_AB_DEFOCUS] = 0;                 /* la simulación, en el mejor foco */
     a->st.ab = ab;
     a->st.lambda_nm = s->lambda_nm;
     char name[128];
-    snprintf(name, sizeof name, _("Simulación de «%s»"), s->name);
+    char dn[200];
+    study_name(s, dn, sizeof dn);
+    snprintf(name, sizeof name, _("Simulación de «%s»"), dn);
     a->sim.scope = s->scope;
     studies_new(a, TS_STUDY_SIM);
     TsStudy *n = app_study(a);
@@ -516,11 +503,6 @@ GtkWidget *startest_panel_new(App *a)
     gtk_label_set_selectable(GTK_LABEL(a->st_result), TRUE);
     gtk_widget_set_can_focus(a->st_result, FALSE);
     gtk_box_pack_start(GTK_BOX(v), a->st_result, FALSE, FALSE, 0);
-    a->st_coma = gtk_check_button_new_with_mnemonic(_("Cifras principales _con la coma"));
-    gtk_widget_set_tooltip_text(a->st_coma, _("La coma suele ser de colimación, no de la óptica: por eso, si no se marca, el "
-                                              "Strehl y el RMS principales van sin ella."));
-    CONNECT(a->st_coma, "toggled", on_coma);
-    gtk_box_pack_start(GTK_BOX(v), a->st_coma, FALSE, FALSE, 0);
     a->st_sim_btn = gtk_button_new_with_mnemonic(_("_Simular con estas aberraciones"));
     gtk_widget_set_tooltip_text(a->st_sim_btn, _("Una simulación de difracción nueva con el telescopio y las aberraciones "
                                                  "medidas, para mover cada una y ver qué cambia"));

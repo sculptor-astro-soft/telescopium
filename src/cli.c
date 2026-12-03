@@ -70,7 +70,6 @@ static void usage(void)
              "  --dz-extra MM  --dz-intra MM   el desenfoque medido en el enfocador, para comprobar\n"
              "  --symmetric           el mismo desenfoque en las dos\n"
              "  --no-gamma  --no-z37  sin ajustar la gamma o la esférica 3.ª\n"
-             "  --with-coma           las cifras principales con la coma\n"
              "  --save                guardarlo también como estudio, para verlo en la ventana\n"));
 }
 
@@ -281,7 +280,6 @@ static int cmd_startest(int argc, char **argv)
         else if (!strcmp(a, "--symmetric")) st.st.sym_defocus = 1;
         else if (!strcmp(a, "--no-gamma")) st.st.fit_gamma = 0;
         else if (!strcmp(a, "--no-z37")) st.st.fit_z37 = 0;
-        else if (!strcmp(a, "--with-coma")) st.st.include_coma = 1;
         else if (!strcmp(a, "--save")) save = 1;
         else if (OPT("--instrument")) {
             int j = find_scope(&l, v);
@@ -375,7 +373,7 @@ static int cmd_startest(int argc, char **argv)
         sim_init(&s);
         s.scope = st.scope;
         s.lambda_nm = st.lambda_nm;
-        ts_startest_to_aberr(&r, &s.ab);
+        ts_startest_to_aberr(&r, 0, &s.ab);
         double w = (r.p[0] + r.p[1]) / 2;
         s.defocus = w < 0.5 ? 0.5 : w > SIM_DEFOCUS_MAX ? SIM_DEFOCUS_MAX : round(w * 2) / 2;
         if (sim_run(&s) || !ts_report_startest(pdf, &st, &r, &s, &set.draw)) { fprintf(stderr, "telescopium: %s\n", pdf); ret = 1; }

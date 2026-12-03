@@ -12,4 +12,8 @@ void st_warning_text(const TsStWarn *w, double lambda_nm, char *out, size_t n);
 /* «Strehl 0,969 sin coma (0,937 con coma) · RMS λ/36 · …», con marcado de Pango. */
 void st_headline(const TsStudy *s, char *out, size_t n);
 
+/* El nombre de un estudio para mostrar: los nombres automáticos («Simulación de difracción — Refractor») se guardan
+ * en español y se muestran en el idioma de la aplicación; los que puso el usuario, tal cual. */
+void study_name(const TsStudy *s, char *out, size_t n);
+
 #endif

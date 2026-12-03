@@ -317,9 +317,9 @@ static void wave_color(double t, int night, double *r, double *g, double *b)
 static void view_wave(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o, const Pal *p)
 {
     char buf[512];
-    snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   P-V %.3f λ (λ/%.1f)  ·  RMS %.3f λ (λ/%.1f)  ·  "
+    snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   P-V λ/%.1f (%.3f λ)  ·  RMS λ/%.0f (%.3f λ)  ·  "
                                 "Strehl %.3f (Maréchal %.3f)"),
-             s->pup.pv, s->pup.pv > 1e-6 ? 1 / s->pup.pv : 0, s->pup.rms, s->pup.rms > 1e-6 ? 1 / s->pup.rms : 0,
+             s->pup.pv > 1e-6 ? 1 / s->pup.pv : 0, s->pup.pv, s->pup.rms > 1e-6 ? 1 / s->pup.rms : 0, s->pup.rms,
              s->strehl, s->marechal);
     if (s->pup.pv <= 1e-6) snprintf(buf, sizeof buf, _("<b>Frente de onda</b>   perfecto: sin aberraciones"));
     caption(cr, buf, 16, 22, p);
@@ -479,7 +479,7 @@ static void view_mtf(cairo_t *cr, double W, double H, const Sim *s, const DrawOp
     const double *main_col = o->print ? p->ink : p->star;
     rgb(cr, main_col, 1); cairo_set_line_width(cr, 2);
     curve(cr, &g, s->mtf_avg, SIM_NMTF, 1);
-    double lx = g.gx + g.gw - 250, ly = g.gy + 18;
+    double lx = g.gx + g.gw - (g.gw < 450 ? 195 : 250), ly = g.gy + 18;
     legend(cr, lx, ly, main_col, 2, NULL, 0, _("este telescopio (promedio)"), p);
     if (o->show_xy) {
         legend(cr, lx, ly + 16, p->cyan, 1, NULL, 0, _("en x (horizontal)"), p);
@@ -495,8 +495,11 @@ static void view_ee(cairo_t *cr, double W, double H, const Sim *s, const DrawOpt
     (void)o;
     char buf[512];
     double ld = sim_lambda_d(s);
-    snprintf(buf, sizeof buf, _("<b>Energía encerrada</b>   50 %% en un radio de %.2f λ/D (%.2f″), 80 %% en %.2f λ/D (%.2f″)"),
-             s->ee50, s->ee50 * ld, s->ee80, s->ee80 * ld);
+    if (W < 560)
+        snprintf(buf, sizeof buf, _("<b>Energía encerrada</b>   50 %% en %.2f″, 80 %% en %.2f″"), s->ee50 * ld, s->ee80 * ld);
+    else
+        snprintf(buf, sizeof buf, _("<b>Energía encerrada</b>   50 %% en un radio de %.2f λ/D (%.2f″), 80 %% en %.2f λ/D (%.2f″)"),
+                 s->ee50, s->ee50 * ld, s->ee80, s->ee80 * ld);
     caption(cr, buf, 16, 22, p);
     Graph g = { 60, 56, W - 60 - 30, H - 56 - 60, 0, SIM_EE_RMAX, 0, 1 };
     if (g.gw < 80 || g.gh < 60) return;
@@ -515,7 +518,7 @@ static void view_ee(cairo_t *cr, double W, double H, const Sim *s, const DrawOpt
     cairo_stroke(cr);
     cairo_set_dash(cr, NULL, 0, 0);
     dr_text(cr, FONT_SMALL, _("disco de Airy"), GX(&g, 1.22) + 4, g.gy + g.gh - 6, 0);
-    double lx = g.gx + g.gw - 250, ly = g.gy + g.gh - 40;
+    double lx = g.gx + g.gw - (g.gw < 450 ? 195 : 250), ly = g.gy + g.gh - 40;
     legend(cr, lx, ly, main_col, 2, NULL, 0, _("este telescopio"), p);
     legend(cr, lx, ly + 16, p->gold, 1, dash, 2, _("perfecto, con la misma pupila"), p);
 }
@@ -668,6 +671,13 @@ void draw_message(cairo_t *cr, double W, double H, const char *markup, const Dra
     cairo_move_to(cr, (W - w) / 2, (H - h) / 2);
     pango_cairo_show_layout(cr, ly);
     g_object_unref(ly);
+}
+
+double draw_fit_height(double W)
+{
+    double m = 16, gap = 14, gw = fmax(W * 0.26, 180);
+    double side = (W - 2 * m - 3 * gap - gw) / 3;
+    return 58 + 2 * side + 44 + 44;
 }
 
 void draw_fit(cairo_t *cr, double W, double H, const TsStResult *r, const char *headline, const DrawOpts *o)

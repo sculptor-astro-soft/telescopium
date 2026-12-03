@@ -24,7 +24,6 @@ typedef struct {
     double barlow;                   /* amplificación delante de la cámara; 1 en foco primario */
     double dz_extra_mm, dz_intra_mm; /* el desenfoque medido en el enfocador, si se midió (0 = del disco) */
     int    sym_defocus, fit_gamma, fit_z37;
-    int    include_coma;             /* las cifras principales con la coma (si no, sin: la coma es colimación) */
     char   stack_extra[160], stack_intra[160];   /* cómo salió el apilado, si eran videos */
     int    done;                     /* hay resultado */
     char   date[24];                 /* cuándo se analizó */
@@ -63,13 +62,13 @@ void ts_study_delete(const TsStudy *s);               /* borra el JSON, la minia
 
 /* El píxel equivalente en el foco primario (el de la cámara dividido por la Barlow). */
 double ts_startest_pixel(const TsStudy *s);
-/* Las cifras principales: con o sin la coma, según include_coma. */
+/* Las cifras principales: sin la coma, que casi siempre es de colimación y no de la óptica (como WinRoddier). */
 const TsStStats *ts_startest_headline(const TsStudy *s);
 /* Las opciones del ajuste para un estudio de star test. */
 void ts_startest_opts(const TsStudy *s, TsStOpts *o);
 /* Las aberraciones del ajuste como las de una simulación (astigmatismo, coma y trébol con su ángulo; el desenfoque
  * del mejor foco), para ver el frente de onda, la MTF y las figuras con el mismo motor. */
-void ts_startest_to_aberr(const TsStResult *r, TsAberr *ab);
+void ts_startest_to_aberr(const TsStResult *r, int with_coma, TsAberr *ab);
 /* Las imágenes del ajuste (preparadas y modelo) en <id>/ajuste.bin; 1 si se pudo. Al leer, r->crop tiene que
  * coincidir con el del archivo. */
 int  ts_startest_save_images(const TsStudy *s, const TsStResult *r);
