@@ -6,8 +6,10 @@
 #include "report.h"
 #include "i18n.h"
 #include "version.h"
+#include "sttext.h"
 
 #include <cairo-pdf.h>
+#include <glib.h>
 #include <pango/pangocairo.h>
 #include <math.h>
 #include <stdio.h>
@@ -192,6 +194,175 @@ int ts_report_simulation(const char *path, const TsStudy *st, const Sim *s, cons
     cairo_move_to(cr, M, yn);
     pango_cairo_show_layout(cr, ly);
     g_object_unref(ly);
+
+    footer(&d);
+    cairo_show_page(cr);
+    cairo_destroy(cr);
+    cairo_surface_finish(sf);
+    int ok = cairo_surface_status(sf) == CAIRO_STATUS_SUCCESS;
+    cairo_surface_destroy(sf);
+    return ok;
+}
+
+/* Un párrafo de texto corrido; devuelve la y de abajo. */
+static double para(cairo_t *cr, double x, double y, double w, const char *font, const char *markup)
+{
+    PangoLayout *ly = pango_cairo_create_layout(cr);
+    PangoFontDescription *fd = pango_font_description_from_string(font);
+    pango_layout_set_font_description(ly, fd);
+    pango_font_description_free(fd);
+    pango_layout_set_width(ly, (int)(w * PANGO_SCALE));
+    pango_layout_set_wrap(ly, PANGO_WRAP_WORD);
+    pango_layout_set_markup(ly, markup, -1);
+    int pw, ph;
+    pango_layout_get_pixel_size(ly, &pw, &ph);
+    cairo_move_to(cr, x, y);
+    pango_cairo_show_layout(cr, ly);
+    g_object_unref(ly);
+    return y + ph;
+}
+
+static void fit_view(Doc *d, double x, double y, double w, double h, const TsStResult *r, const char *head, const DrawOpts *base)
+{
+    DrawOpts o = *base;
+    o.print = 1;
+    o.night = 0;
+    cairo_t *cr = d->cr;
+    cairo_save(cr);
+    cairo_rectangle(cr, x, y, w, h);
+    cairo_clip(cr);
+    cairo_translate(cr, x, y);
+    draw_fit(cr, w, h, r, head, &o);
+    cairo_restore(cr);
+    cairo_set_source_rgb(cr, 0.84, 0.86, 0.89);
+    cairo_set_line_width(cr, 0.6);
+    cairo_rectangle(cr, x, y, w, h);
+    cairo_stroke(cr);
+}
+
+int ts_report_startest(const char *path, const TsStudy *st, const TsStResult *r, const Sim *s, const DrawOpts *base)
+{
+    cairo_surface_t *sf = cairo_pdf_surface_create(path, PW, PH);
+    if (cairo_surface_status(sf) != CAIRO_STATUS_SUCCESS) { cairo_surface_destroy(sf); return 0; }
+    Doc d = { .cr = cairo_create(sf), .title = st->name[0] ? st->name : _("Prueba de star test") };
+    time_t now = time(NULL);
+    struct tm tm;
+    localtime_r(&now, &tm);
+    strftime(d.stamp, sizeof d.stamp, "%Y-%m-%d %H:%M", &tm);
+    cairo_t *cr = d.cr;
+    const TsScope *sc = &st->scope;
+    const TsStarTest *t = &st->st;
+    char sub[200];
+    snprintf(sub, sizeof sub, _("Prueba de star test · %s"), t->date[0] ? t->date : st->created);
+
+    /* Página 1: los datos, el resultado, los Zernike y el ajuste */
+    next_page(&d, sub);
+    char v[24][160];
+    const char *rows[48];
+    int n = 0;
+#define ROW(name, ...) do { snprintf(v[n], sizeof v[n], __VA_ARGS__); rows[2 * n] = (name); rows[2 * n + 1] = v[n]; n++; } while (0)
+    ROW(_("Instrumento"), "%s", sc->name[0] ? sc->name : _("sin nombre"));
+    ROW(_("Abertura, focal"), "%.0f / %.0f mm, f/%.1f", sc->aperture, sc->focal, r->N);
+    ROW(_("Obstrucción"), sc->obstruction > 0 ? "%.0f %%" : "—", 100 * sc->obstruction);
+    ROW(_("Luz"), "%.0f nm", st->lambda_nm);
+    if (t->barlow != 1) ROW(_("Píxel"), _("%.2f µm, Barlow %.2g×"), t->pixel_um, t->barlow);
+    else ROW(_("Píxel"), _("%.2f µm"), t->pixel_um);
+    ROW(_("Muestreo"), _("λN/píxel %.2f, binning %d"), r->q, r->bin);
+    char *be = g_path_get_basename(t->extra), *bi = g_path_get_basename(t->intra);
+    ROW(_("Extrafocal"), "%.34s", be);
+    ROW(_("Intrafocal"), "%.34s", bi);
+    g_free(be);
+    g_free(bi);
+    ROW(_("Desenfoque"), _("%.2f / %.2f mm"), r->dz_extra, r->dz_intra);
+    double ybot = table(cr, M, M + 58, 92, _("La prueba"), rows, n);
+
+    n = 0;
+    const TsStStats *h = ts_startest_headline(st);
+    ROW(_("Strehl"), _("%.3f (Maréchal %.3f)"), h->strehl, h->marechal);
+    ROW(_("RMS"), _("%.3f ondas (λ/%.0f)"), h->rms, h->rms > 0 ? 1 / h->rms : 0);
+    ROW(_("P-V"), _("%.2f ondas (λ/%.1f)"), h->pv, h->pv > 0 ? 1 / h->pv : 0);
+    ROW(_("Con coma"), _("Strehl %.3f, RMS %.3f"), r->all.strehl, r->all.rms);
+    ROW(_("Sin coma"), _("Strehl %.3f, RMS %.3f"), r->nocoma.strehl, r->nocoma.rms);
+    ROW(_("Ni astig."), _("Strehl %.3f, RMS %.3f"), r->nocoma_astig.strehl, r->nocoma_astig.rms);
+    ROW(_("Rango 68 %"), _("RMS %.3f – %.3f con coma"), r->rms_lo, r->rms_hi);
+    ROW(_("Residuo"), "%.4f", r->residual);
+    ROW(_("Seeing y cámara"), _("blur %.2f px, gamma %.2f"), r->p[6], r->p[8]);
+    double y2 = table(cr, M + 262, M + 58, 96, st->st.include_coma ? _("Resultado (con coma)") : _("Resultado (sin coma)"), rows, n);
+    if (y2 > ybot) ybot = y2;
+
+    /* los Zernike, en una tabla de cuatro columnas */
+    double y = ybot + 14;
+    gold(cr);
+    dr_text(cr, "Sans 9", _("<b>Zernike (Noll, ondas RMS a la longitud de onda de la prueba)</b>"), M, y, 0);
+    y += 15;
+    const char *hd[5] = { "", _("término"), _("ondas"), "nm", _("± 1σ formal") };
+    double cx[5] = { M, M + 30, M + 170, M + 230, M + 280 };
+    dim(cr);
+    for (int k = 1; k < 5; k++) dr_text(cr, "Sans 8", hd[k], cx[k], y, 0);
+    y += 12;
+    for (int k = 0; k < ST_NZ; k++) {
+        char b[80];
+        double z = r->p[9 + k];
+        snprintf(b, sizeof b, "Z%d", ST_ZKEYS[k]);
+        dim(cr);
+        dr_text(cr, "Sans 8", b, cx[0], y, 0);
+        ink(cr);
+        dr_text(cr, "Sans 8", st_zname(ST_ZKEYS[k]), cx[1], y, 0);
+        snprintf(b, sizeof b, "%+.4f", z);
+        dr_text(cr, "Sans 8", b, cx[2], y, 0);
+        snprintf(b, sizeof b, "%+.1f", z * st->lambda_nm);
+        dr_text(cr, "Sans 8", b, cx[3], y, 0);
+        snprintf(b, sizeof b, "%.4f", r->sig[9 + k]);
+        dr_text(cr, "Sans 8", b, cx[4], y, 0);
+        y += 11.5;
+    }
+    y += 8;
+    char head[400];
+    st_headline(st, head, sizeof head);
+    fit_view(&d, M, y, PW - 2 * M, PH - M - 20 - y, r, head, base);
+
+    /* Página 2: el telescopio con esas aberraciones: star test y frente de onda */
+    next_page(&d, sub);
+    double hh = (PH - 2 * M - 70) / 2;
+    view(&d, M, M + 44, PW - 2 * M, hh, s, base, V_STARTEST);
+    view(&d, M, M + 54 + hh, PW - 2 * M, hh, s, base, V_WAVE);
+
+    /* Página 3: MTF, energía encerrada, avisos y notas */
+    next_page(&d, sub);
+    hh = (PH - 2 * M - 200) / 2;
+    view(&d, M, M + 44, PW - 2 * M, hh, s, base, V_MTF);
+    view(&d, M, M + 54 + hh, PW - 2 * M, hh, s, base, V_EE);
+    y = M + 64 + 2 * hh + 8;
+    GString *g = g_string_new("");
+    if (r->nwarn) {
+        g_string_append_printf(g, "<b>%s</b>\n", _("Avisos"));
+        for (int k = 0; k < r->nwarn; k++) {
+            char w[600];
+            st_warning_text(&r->warn[k], st->lambda_nm, w, sizeof w);
+            char *e = g_markup_escape_text(w, -1);
+            g_string_append_printf(g, "• %s\n", e);
+            g_free(e);
+        }
+        g_string_append(g, "\n");
+    }
+    char *e = g_markup_escape_text(_("Recuperación de fase con diversidad de foco: las dos imágenes se ajustan juntas con un modelo "
+                                     "de difracción (PSF = |FFT{P·exp(i2πW)}|², Zernike de Noll) con las mismas aberraciones, "
+                                     "el desenfoque y el centrado de cada una, un desenfoque gaussiano común (seeing y cámara) "
+                                     "y una gamma. El Strehl es el pico de la imagen en el mejor foco sobre el de la pupila "
+                                     "perfecta. Las incertidumbres son formales e indicativas, y el P-V depende de pocos puntos "
+                                     "del borde: usá el RMS y el Strehl como indicadores principales. La coma suele ser de "
+                                     "colimación, por eso las cifras principales van sin ella salvo que se pida."), -1);
+    g_string_append(g, e);
+    g_free(e);
+    if (st->notes[0]) {
+        e = g_markup_escape_text(st->notes, -1);
+        g_string_append_printf(g, "\n\n%s", e);
+        g_free(e);
+    }
+    dim(cr);
+    para(cr, M, y, PW - 2 * M, "Sans 7.5", g->str);
+    g_string_free(g, TRUE);
+#undef ROW
 
     footer(&d);
     cairo_show_page(cr);

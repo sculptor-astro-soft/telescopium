@@ -44,6 +44,21 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
 - **Star test y seeing en C** (3-dic): los análisis de `startest-android` (`startest_fit.py`) y `seeing-android`
   (`seeing_tau0.py`) se portan a C, sin Python: FFT, Levenberg–Marquardt con cotas, J0/J1/Jn de la libm. Se validan
   contra los scripts de Python con los mismos datos.
+- **El star test portado** (`core/stfit.c`): el método clásico de `startest_fit.py` tal cual —preparación (fondo de
+  la mediana del borde, centroide, recorte, diámetro del disco), modelo |FFT{P·e^{2πiW}}|² con la malla en potencia
+  de 2, desenfoque gaussiano como `scipy.ndimage` (borde reflejado, truncado a 4σ), brillo y fondo lineales,
+  regularización 0,02·a, cotas y escalas de `least_squares`, inicios de Z11 en ±0,05, Strehl en el mejor foco por
+  sección áurea en ±0,6 ondas, incertidumbres con s²·(JᵀJ)⁺·4π(σ²+1) y Monte Carlo para el 68 %, los mismos avisos—.
+  Lo único distinto es cómo se calcula: solo las filas con pupila y las columnas del recorte en la FFT, los mapas de
+  Zernike guardados para la escala fija y las columnas del jacobiano en hasta 4 hilos. Con las imágenes de ejemplo de
+  la app (en `tests/data`) da los mismos números que Python (W20 6,45/6,85, Z7 0,029, RMS 0,041, Strehl 0,937,
+  residuo 0,0231) en 4 s contra 20. Los SER se apilan como `startest_stack.py`; el lector de SER (`core/ser.c`, con
+  Bayer, marcas de tiempo y el `.roi.csv` de la app) es el que va a usar el seeing.
+- **Cifras principales sin coma**, como la app: la coma de un star test casi siempre es de colimación; una casilla
+  las pone con coma. Se muestran siempre las tres (con, sin coma, sin coma ni astigmatismo).
+- **El star test y la simulación comparten las vistas:** al ajuste le corresponde un `TsAberr` (astigmatismo, coma y
+  trébol con su ángulo; esférica de 3.er orden agregada para Z37), y el frente de onda, el star test, la MTF y la
+  energía encerrada se dibujan con el mismo motor. La vista nueva *Ajuste* es solo de los star tests.
 
 ## 1. Hoja de ruta
 
@@ -55,9 +70,8 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
   exposición corta y larga); planetas y dobles simulados con ese telescopio y ese seeing: cómo se ve un planeta con distintos diámetros y
   poderes de resolución, con y sin seeing, con cromatismo, esférica, etc.; todo el paquete descriptivo de una
   óptica (MTF y demás). **Presets** de telescopios con distintas características para comparar.
-- **0.3** — análisis del star test con imágenes reales: imágenes o videos intra/extrafocales, promedio de cuadros,
-  perfil radial, comparación lado a lado con las figuras simuladas, ajuste de Zernike (al menos esférica, coma y
-  astigmatismo), P-V, RMS y Strehl. FITS de Photometria.
+- **0.3** — análisis del star test con imágenes reales: **hecho** (adelantado con los estudios). Pendiente: el método
+  «donut» de la app (cada imagen por separado) y comparar con un frente de onda de referencia.
 - **0.4** — seeing con videos cortos de estrella en foco: FWHM por cuadro y movimiento del centroide, r₀ y seeing en
   segundos de arco corregido por la PSF propia del telescopio; registro con fecha, sitio, altura de la estrella e
   instrumento, comparable entre noches e instrumentos. Lector de SER/AVI de Planetographia.
@@ -68,12 +82,18 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
 core/   sin GTK, probado con make test
   optics.*    pupila, términos de Zernike y borde caído, PSF por FFT, MTF, energía encerrada, escalas
   scopes.*    los instrumentos: perfil compartido + instruments.json
+  studies.*   los estudios (JSON), con el star test y sus imágenes ajustadas (<id>/ajuste.bin)
+  image.*     imagen de un canal; PNG de 8/16 bits (libpng) y FITS
+  ser.*       videos SER;  ststack.*  apilado del star test
+  stfit.*     el ajuste del star test (de startest_fit.py)
   fft.*       FFT 2D de Photometria;  json.* de Uranographia;  profile.* de Ephemerides
 src/
   sim.*       una simulación completa, con lo calculado la vez anterior para no repetirlo
-  draw.*      las cinco vistas con Cairo y Pango (las usan la ventana y --png)
+  draw.*      las seis vistas con Cairo y Pango (las usan la ventana, --png y los PDF)
+  report.*    los informes en PDF;  studies_ui.c  la lista de estudios
+  startest_ui.c  el panel del star test y el análisis en otro hilo;  imgload.*  abrir imágenes y SER;  sttext.*  avisos
   app.c       la ventana;  dialogs.c  el instrumento, preferencias, teclas, acerca de
-  cli.*       --sim, --list
+  cli.*       --sim, --startest, --list
   tp_icons.*  los íconos de la barra
   splash.*, i18n.*, app_icon.*, sculptor_icons.*   módulos comunes de la familia
 ```
@@ -85,4 +105,7 @@ telescopio perfecto da Strehl 1, el primer anillo oscuro a 1,22 λ/D, 83,8 % de 
 y la MTF de la abertura circular; λ/4 P-V de esférica o de desenfoque da Strehl 0,80; para aberraciones chicas el
 Strehl coincide con Maréchal; la figura desenfocada tiene radio 4·W₀₂₀ λ/D; sin aberraciones intra y extra son
 iguales y con esférica no; el área de una pupila con obstrucción y araña; las escalas (λ/D, enfocador, escala de
-placa, Nyquist); el perfil compartido y los instrumentos (tipo por el nombre, guardar, volver a leer, sacar).
+placa, Nyquist); el perfil compartido y los instrumentos (tipo por el nombre, guardar, volver a leer, sacar); los
+estudios (guardar, leer, borrar). El star test con las imágenes de ejemplo contra los números de Python, sus
+aberraciones como `TsAberr` (el mismo RMS en la pupila), guardar y leer el resultado y las imágenes; un SER
+sintético (cabecera, marcas de tiempo, un cuadro sin estrella) apilado y centrado. `make asan` corre el ajuste corto.

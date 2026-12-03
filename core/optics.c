@@ -17,11 +17,11 @@ const char *const TS_TYPE_KEYS[TS_NTYPES] = { "achromat", "apochromat", "newtoni
 const char *const TS_TYPE_NAMES[TS_NTYPES] = { N_("Refractor acromático"), N_("Refractor apocromático"),
                                                N_("Newtoniano"), N_("Cassegrain clásico"), N_("Ritchey-Chrétien"),
                                                N_("Schmidt-Cassegrain"), N_("Maksutov-Cassegrain"), N_("Otro") };
-const char *const TS_AB_KEYS[TS_AB_N] = { "defocus", "spherical", "spherical2", "astigmatism", "coma", "trefoil",
+const char *const TS_AB_KEYS[TS_AB_N] = { "defocus", "spherical", "spherical2", "spherical3", "astigmatism", "coma", "trefoil",
                                           "turned-edge" };
-const char *const TS_AB_NAMES[TS_AB_N] = { N_("Desenfoque"), N_("Esférica"), N_("Zonas (esférica 2.ª)"),
+const char *const TS_AB_NAMES[TS_AB_N] = { N_("Desenfoque"), N_("Esférica"), N_("Zonas (esférica 2.ª)"), N_("Esférica 3.ª"),
                                            N_("Astigmatismo"), N_("Coma"), N_("Trébol"), N_("Borde caído") };
-const int TS_AB_HAS_ANGLE[TS_AB_N] = { 0, 0, 0, 1, 1, 1, 0 };
+const int TS_AB_HAS_ANGLE[TS_AB_N] = { 0, 0, 0, 0, 1, 1, 1, 0 };
 
 void ts_scope_init(TsScope *s)
 {
@@ -88,6 +88,7 @@ double ts_term(int k, double rho, double theta, double angle_deg, double tde_sta
     case TS_AB_DEFOCUS:    return sqrt(3.0) * (2 * r2 - 1);
     case TS_AB_SPHERICAL:  return sqrt(5.0) * (6 * r2 * r2 - 6 * r2 + 1);
     case TS_AB_SPHERICAL2: return sqrt(7.0) * (20 * r2 * r2 * r2 - 30 * r2 * r2 + 12 * r2 - 1);
+    case TS_AB_SPHERICAL3: { double r4 = r2 * r2; return 3.0 * (70 * r4 * r4 - 140 * r4 * r2 + 90 * r4 - 20 * r2 + 1); }
     case TS_AB_ASTIG:      return sqrt(6.0) * r2 * cos(2 * t);
     case TS_AB_COMA:       return sqrt(8.0) * (3 * r2 * rho - 2 * rho) * cos(t);
     case TS_AB_TREFOIL:    return sqrt(8.0) * r2 * rho * cos(3 * t);

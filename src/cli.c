@@ -8,6 +8,8 @@
 #include "version.h"
 #include "i18n.h"
 #include "report.h"
+#include "imgload.h"
+#include "sttext.h"
 #include "../core/scopes.h"
 #include "../core/studies.h"
 
@@ -18,7 +20,7 @@
 #include <string.h>
 #include <strings.h>
 
-static const char *CMDS[] = { "--sim", "--list", "--help", "-h", "--version", NULL };
+static const char *CMDS[] = { "--sim", "--startest", "--list", "--help", "-h", "--version", NULL };
 
 int ts_cli_wants(int argc, char **argv)
 {
@@ -34,6 +36,8 @@ static void usage(void)
              "  telescopium                          la ventana\n"
              "  telescopium --list                   los instrumentos (los del perfil compartido y los propios)\n"
              "  telescopium --sim [opciones]         simular sin ventana: informe, vistas en PNG, curvas en CSV\n"
+             "  telescopium --startest EXTRA INTRA [opciones]\n"
+             "                                       analizar un star test: dos imágenes (PNG, JPG, TIFF, FITS) o videos SER\n"
              "\nEl telescopio (por defecto el último que se usó en la ventana):\n"
              "  --instrument NOMBRE   uno de la lista (o el principio de su nombre)\n"
              "  --type T              achromat, apochromat, newtonian, cassegrain, ritchey-chretien, sct, maksutov, other\n"
@@ -41,7 +45,7 @@ static void usage(void)
              "  --obstruction F       obstrucción central, fracción del diámetro (0,33) o en %% (33%%)\n"
              "  --vanes N  --vane-mm MM  --vane-angle GRADOS     la araña\n"
              "\nLas aberraciones (ondas RMS, o P-V con --pv):\n"
-             "  --defocus C  --spherical C  --spherical2 C  --astigmatism C  --coma C  --trefoil C  --turned-edge C\n"
+             "  --defocus C  --spherical C  --spherical2 C  --spherical3 C  --astigmatism C  --coma C  --trefoil C  --turned-edge C\n"
              "  --astigmatism-angle G  --coma-angle G  --trefoil-angle G  --turned-edge-start R (0,85)\n"
              "  --pv                  los coeficientes son el pico a valle de cada término\n"
              "  --perfect             sin aberraciones\n"
@@ -57,7 +61,17 @@ static void usage(void)
              "  --night               en rojo, visión nocturna\n"
              "  --pdf ARCHIVO.pdf     el informe en PDF (con --title TÍTULO)\n"
              "  --mtf ARCHIVO.csv     la MTF\n"
-             "  --ee ARCHIVO.csv      la energía encerrada\n"));
+             "  --ee ARCHIVO.csv      la energía encerrada\n"
+             "\nEl star test (además de --instrument, --aperture, --focal, --obstruction, --png, --pdf y --title):\n"
+             "  --pixel UM            el píxel de la cámara (el del instrumento si lo tiene)\n"
+             "  --barlow X            la amplificación delante de la cámara (1)\n"
+             "  --lambda NM           (540)\n"
+             "  --channel C           red, green, blue o mean (green)\n"
+             "  --dz-extra MM  --dz-intra MM   el desenfoque medido en el enfocador, para comprobar\n"
+             "  --symmetric           el mismo desenfoque en las dos\n"
+             "  --no-gamma  --no-z37  sin ajustar la gamma o la esférica 3.ª\n"
+             "  --with-coma           las cifras principales con la coma\n"
+             "  --save                guardarlo también como estudio, para verlo en la ventana\n"));
 }
 
 static double num(const char *s)
@@ -240,12 +254,157 @@ static int cmd_sim(int argc, char **argv)
     return err;
 }
 
+static void st_progress(double f, void *ud)
+{
+    int *last = ud, p = (int)(f * 20);
+    if (p != *last) { fputc('.', stderr); fflush(stderr); *last = p; }
+}
+
+static int cmd_startest(int argc, char **argv)
+{
+    Settings set;
+    settings_load(&set);
+    TsScopes l;
+    ts_scopes_load_all(&l);
+    int k = set.instrument[0] ? find_scope(&l, set.instrument) : -1;
+    if (k < 0) for (int i = 0; i < l.n && k < 0; i++) if (!l.hidden[i]) k = i;
+    TsStudy st;
+    ts_study_new(&st, TS_STUDY_STARTEST, k >= 0 ? &l.s[k] : NULL);
+    st.lambda_nm = 540;
+    const char *files[2] = { NULL, NULL }, *png = NULL, *pdf = NULL, *title = NULL;
+    int nf = 0, save = 0, W = 1100, H = 700, named = 0, custom = 0;
+    double pixel = -1;
+    for (int i = 1; i < argc; i++) {
+        const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
+#define OPT(name) (!strcmp(a, name) && v && (++i, 1))
+        if (!strcmp(a, "--startest")) continue;
+        else if (!strcmp(a, "--symmetric")) st.st.sym_defocus = 1;
+        else if (!strcmp(a, "--no-gamma")) st.st.fit_gamma = 0;
+        else if (!strcmp(a, "--no-z37")) st.st.fit_z37 = 0;
+        else if (!strcmp(a, "--with-coma")) st.st.include_coma = 1;
+        else if (!strcmp(a, "--save")) save = 1;
+        else if (OPT("--instrument")) {
+            int j = find_scope(&l, v);
+            if (j < 0) { fprintf(stderr, _("telescopium: no hay un instrumento «%s» (telescopium --list)\n"), v); return 1; }
+            st.scope = l.s[j];
+            named = 1;
+        }
+        else if (OPT("--aperture")) { st.scope.aperture = num(v); custom = 1; }
+        else if (OPT("--focal")) { st.scope.focal = num(v); custom = 1; }
+        else if (OPT("--obstruction")) { double e = num(v); st.scope.obstruction = e > 1 ? e / 100 : e; }
+        else if (OPT("--pixel")) pixel = num(v);
+        else if (OPT("--barlow")) st.st.barlow = num(v);
+        else if (OPT("--lambda")) st.lambda_nm = num(v);
+        else if (OPT("--channel")) st.st.channel = !strcmp(v, "red") ? TS_CH_R : !strcmp(v, "blue") ? TS_CH_B : !strcmp(v, "mean") ? TS_CH_MEAN : TS_CH_G;
+        else if (OPT("--dz-extra")) st.st.dz_extra_mm = num(v);
+        else if (OPT("--dz-intra")) st.st.dz_intra_mm = num(v);
+        else if (OPT("--png")) png = v;
+        else if (OPT("--pdf")) pdf = v;
+        else if (OPT("--title")) title = v;
+        else if (OPT("--size")) { if (sscanf(v, "%dx%d", &W, &H) != 2 || W < 300 || H < 200) { W = 1100; H = 700; } }
+        else if (a[0] != '-' && nf < 2) files[nf++] = a;
+        else { fprintf(stderr, _("telescopium: no entiendo «%s» (telescopium --help)\n"), a); return 1; }
+#undef OPT
+    }
+    ts_scopes_free(&l);
+    if (nf < 2) { fprintf(stderr, _("telescopium: faltan las dos imágenes: --startest EXTRAFOCAL INTRAFOCAL\n")); return 1; }
+    if (!named && custom) snprintf(st.scope.name, sizeof st.scope.name, "%s", _("sin nombre"));
+    st.st.pixel_um = pixel >= 0 ? pixel : st.scope.pixel_um;
+    if (!(ts_startest_pixel(&st) > 0)) { fprintf(stderr, _("telescopium: falta el píxel de la cámara (--pixel)\n")); return 1; }
+    snprintf(st.st.extra, sizeof st.st.extra, "%s", files[0]);
+    snprintf(st.st.intra, sizeof st.st.intra, "%s", files[1]);
+    TsImage im[2];
+    char err[300];
+    int last = -1;
+    for (int i = 0; i < 2; i++) {
+        char *info = i ? st.st.stack_intra : st.st.stack_extra;
+        if (ts_input_load(files[i], st.st.channel, &im[i], info, sizeof st.st.stack_extra, st_progress, &last, NULL, err, sizeof err)) {
+            fprintf(stderr, "telescopium: %s: %s\n", files[i], err);
+            return 1;
+        }
+        if (info[0]) fprintf(stderr, " %s\n", info);
+    }
+    TsStOpts o;
+    ts_startest_opts(&st, &o);
+    TsStResult r;
+    int fail = ts_st_fit(&im[0], &im[1], &o, &r, st_progress, &last, NULL);
+    fputc('\n', stderr);
+    ts_image_free(&im[0]);
+    ts_image_free(&im[1]);
+    if (fail) { fprintf(stderr, "telescopium: %s\n", r.err); return 1; }
+    st.st.done = 1;
+    st.st.res = r;
+    st.st.res.dex = st.st.res.din = st.st.res.mex = st.st.res.min = NULL;
+    snprintf(st.st.date, sizeof st.st.date, "%s", st.created);
+    const TsStStats *h = ts_startest_headline(&st);
+    st.strehl = h->strehl;
+    st.rms = h->rms;
+    snprintf(st.name, sizeof st.name, "%s", title ? title : _("Prueba de star test"));
+
+    printf(_("%s, %.0f mm f/%.1f · %.0f nm · píxel %.3f µm (binning %d, λN/píxel %.2f)\n"),
+           st.scope.name[0] ? st.scope.name : _("(sin nombre)"), st.scope.aperture, r.N, st.lambda_nm, ts_startest_pixel(&st), r.bin, r.q);
+    printf(_("Discos de %.0f y %.0f px: desenfoque %.2f y %.2f mm; W20 ajustado %.3f y %.3f ondas\n"), r.disk_extra, r.disk_intra,
+           r.dz_extra, r.dz_intra, r.p[0], r.p[1]);
+    for (int i = 0; i < ST_NZ; i++)
+        printf("  Z%-3d %+.4f ± %.4f  (%+.1f nm)  %s\n", ST_ZKEYS[i], r.p[9 + i], r.sig[9 + i], r.p[9 + i] * st.lambda_nm,
+               st_zname(ST_ZKEYS[i]));
+    printf(_("Desenfoque gaussiano %.2f px, gamma %.3f, residuo %.4f (%d evaluaciones)\n"), r.p[6], r.p[8], r.residual, r.nfev);
+    printf(_("Con coma:            Strehl %.3f  RMS %.4f (λ/%.0f)  P-V %.3f\n"), r.all.strehl, r.all.rms, 1 / r.all.rms, r.all.pv);
+    printf(_("Sin coma:            Strehl %.3f  RMS %.4f (λ/%.0f)  P-V %.3f\n"), r.nocoma.strehl, r.nocoma.rms, 1 / r.nocoma.rms, r.nocoma.pv);
+    printf(_("Sin coma ni astig.:  Strehl %.3f  RMS %.4f (λ/%.0f)  P-V %.3f\n"), r.nocoma_astig.strehl, r.nocoma_astig.rms,
+           1 / r.nocoma_astig.rms, r.nocoma_astig.pv);
+    printf(_("Intervalo del 68 %%: RMS %.4f – %.4f, Strehl (Maréchal) %.3f – %.3f\n"), r.rms_lo, r.rms_hi, r.st_lo, r.st_hi);
+    for (int i = 0; i < r.nwarn; i++) {
+        char w[600];
+        st_warning_text(&r.warn[i], st.lambda_nm, w, sizeof w);
+        printf(_("Aviso: %s\n"), w);
+    }
+    int ret = 0;
+    char head[600];
+    st_headline(&st, head, sizeof head);
+    if (png) {
+        cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, W, H);
+        cairo_t *cr = cairo_create(sf);
+        draw_fit(cr, W, H, &r, head, &set.draw);
+        cairo_destroy(cr);
+        if (cairo_surface_write_to_png(sf, png) != CAIRO_STATUS_SUCCESS) { fprintf(stderr, "telescopium: %s\n", png); ret = 1; }
+        cairo_surface_destroy(sf);
+    }
+    if (pdf) {
+        Sim s;
+        sim_init(&s);
+        s.scope = st.scope;
+        s.lambda_nm = st.lambda_nm;
+        ts_startest_to_aberr(&r, &s.ab);
+        double w = (r.p[0] + r.p[1]) / 2;
+        s.defocus = w < 0.5 ? 0.5 : w > SIM_DEFOCUS_MAX ? SIM_DEFOCUS_MAX : round(w * 2) / 2;
+        if (sim_run(&s) || !ts_report_startest(pdf, &st, &r, &s, &set.draw)) { fprintf(stderr, "telescopium: %s\n", pdf); ret = 1; }
+        sim_free(&s);
+    }
+    if (save) {
+        if (ts_study_save(&st) && ts_startest_save_images(&st, &r)) {
+            char t[1100];
+            ts_study_paths(&st, NULL, t, NULL, sizeof t);
+            cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, 48, 48);
+            cairo_t *cr = cairo_create(sf);
+            draw_fit_thumb(cr, 48, &r);
+            cairo_destroy(cr);
+            cairo_surface_write_to_png(sf, t);
+            cairo_surface_destroy(sf);
+            printf(_("Guardado como estudio: %s\n"), st.name);
+        } else { fprintf(stderr, _("telescopium: no se pudo guardar el estudio\n")); ret = 1; }
+    }
+    ts_st_result_free(&r);
+    return ret;
+}
+
 int ts_cli_run(int argc, char **argv)
 {
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); return 0; }
         if (!strcmp(argv[i], "--version")) { printf("Sculptor Telescopium %s\n", TS_VERSION); return 0; }
         if (!strcmp(argv[i], "--list")) return cmd_list();
+        if (!strcmp(argv[i], "--startest")) return cmd_startest(argc, argv);
     }
     return cmd_sim(argc, argv);
 }
