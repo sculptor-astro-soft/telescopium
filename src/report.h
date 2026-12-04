@@ -17,4 +17,12 @@ int ts_report_startest(const char *path, const TsStudy *st, const TsStResult *r,
 /* El informe de una medición de seeing. */
 int ts_report_seeing(const char *path, const TsStudy *st, const TsSeePlot *p, const DrawOpts *base);
 
+/* La ficha de un instrumento: una página A4 (595 × 842 pt). Se dibuja igual en la ventana y en el PDF.
+ * perfect: la simulación del instrumento sin aberraciones (para la figura de difracción y la energía encerrada). */
+#include "../core/sheet.h"
+void ts_sheet_page(cairo_t *cr, const TsScope *sc, const TsSheetIn *in, const TsSheet *sh, const Sim *perfect,
+                   const DrawOpts *base);
+int  ts_report_sheet(const char *path, const TsScope *sc, const TsSheetIn *in, const TsSheet *sh, const Sim *perfect,
+                     const DrawOpts *base);
+
 #endif

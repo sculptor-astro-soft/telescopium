@@ -58,7 +58,8 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
   no un defecto de la óptica, y así se compara con WinRoddier. El frente de onda, la MTF y las figuras del telescopio
   medido también van sin coma; la tabla del resultado muestra igual las tres (sin coma, sin coma ni astigmatismo, con
   coma).
-- **El seeing portado** (`core/seeing.c`): seeing_tau0.py 2.5 sin el modo de dos exposiciones ni el GIF. El modelo
+- **El seeing portado** (`core/seeing.c`): seeing_tau0.py 2.5 sin el modo de dos exposiciones (afuera a propósito) ni
+  el GIF. El modelo
   G-tilt se integra igual (60 000 frecuencias, 501 separaciones, J0 y J2 = 2J1/z − J0 de la libm, en hasta 4 hilos).
   Sin pasa-altos, la varianza esperada después de quitar la deriva se calcula exacta (n·c(0) − Σ qᵀCq con la base
   polinómica de cada tramo) en lugar del Monte Carlo de Python; con pasa-altos, Monte Carlo de 300 series. Los
@@ -73,12 +74,35 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
 - **El star test y la simulación comparten las vistas:** al ajuste le corresponde un `TsAberr` (astigmatismo, coma y
   trébol con su ángulo; esférica de 3.er orden agregada para Z37), y el frente de onda, el star test, la MTF y la
   energía encerrada se dibujan con el mismo motor. La vista nueva *Ajuste* es solo de los star tests.
+- **La ficha del instrumento** (`core/sheet.c`, pedido del 3-dic): todo lo que se puede calcular de un telescopio, en
+  una ventana que muestra la misma página A4 del PDF (una sola, pedido del usuario: los supuestos van a la Ayuda de
+  la ventana). Cada instrumento guarda sus **espejos** con la reflectividad y sus **superficies de vidrio** con la
+  transmisión; el tratamiento se elige de una lista (vidrio: sin tratar 95,5 %, tratada 97,5 %, totalmente tratada
+  98,5 %, multicapa 99 %, totalmente multicapa 99,5 %, alta transmisión 99,8 % como el del Kasai Jscope 80L;
+  espejos: aluminio 89 %, mejorado 94 %, plata 97 %, dieléctrico 99 %) o se pone a mano, y el nombre se busca por el
+  valor (no se guarda aparte). El tipo propone 0 espejos y 4 superficies en un doblete, 2 espejos en un newtoniano,
+  2 + 2 en un SCT o un Maksutov. El diagonal (dieléctrico 99 %, aluminio mejorado 94 %, aluminio 89 %, prisma
+  96 %) y el tipo de cámara (réflex 35 %/3 e⁻, CMOS color 50 %/2 e⁻, monocromo 75 %/1,5 e⁻) son del observador.
+  **Color de los acromáticos**: el índice CA = (f/#)/D(pulgadas) se califica de 0 a 4 por el criterio más exigente
+  que cumple (PSF policromática 2,72, Sidgwick 3,0, Rutten y van Venrooij 3,15, Conrady 4,65; un 80 mm f/15 cumple
+  Conrady). **Aumentos**: máximo habitual 2 por mm, para dobles cerradas 3 por mm y extremo 4 por mm (pedido del
+  usuario: los observadores de dobles los exigen más que la regla de 0,5 mm). La tarjeta de la cámara es a 30 s. Fórmulas: Rayleigh 1,22 λ/D, Dawes 116/D, Sparrow 0,947 λ/D; la figura de Airy y la MTF con
+  obstrucción, analíticas; la luz con el área libre (obstrucción y araña) por la transmisión; magnitud límite visual
+  = m₀ + 5 log(D/pupila) + 2,5 log(área libre · T) (+1 el ojo entrenado), sin aumento óptimo ni color del cielo;
+  la cámara, con 1000 fotones/s/cm²/Å de una estrella de V = 0 en 1500 Å, la estrella medida en 0,68 FWHM del perfil
+  con seeing y el cielo y el ruido de lectura en esa área; detalle mínimo = Dawes por la distancia (la Luna, también
+  con el seeing). El índice CA (N sobre la abertura en pulgadas) y el campo sin coma (N³/90 mm) son reglas prácticas
+  y se muestran solo en los acromáticos y los newtonianos. Lo que el observador cambia (cielo, pupila, cámara,
+  exposiciones) queda en `[sheet]` de desktop.ini.
 
 ## 1. Hoja de ruta
 
 - **0.1** — simulador: instrumentos, pupila, Zernike, PSF, figuras intra/extrafocal, Strehl, MTF y energía
   encerrada; presentación, i18n, ícono y barra de la familia; línea de comandos.
 - **Estudios**, **star test** y **seeing** portados de las apps Android (pedido del 3-dic; antes que lo demás).
+- **Características del instrumento**: **hecho** (la ficha). Siguen: un **catálogo de marcas y modelos** (abertura,
+  focal, sistema óptico, obstrucción, espejos y vidrios) para crear el instrumento desde ahí, y el **detalle
+  planetario esperado**: Júpiter y Saturno sintéticos vistos con la figura de difracción del instrumento y con seeing.
 - **0.2** — cromatismo (focos por longitud de onda, mezcla en V o RGB, espectro secundario de un acromático según el
   par de vidrios, residuo de un apocromático) y turbulencia (pantallas de fase de Kolmogorov con r₀ dado, cuadros de
   exposición corta y larga); planetas y dobles simulados con ese telescopio y ese seeing: cómo se ve un planeta con distintos diámetros y
@@ -87,8 +111,9 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
 - **0.3** — análisis del star test con imágenes reales: **hecho** (adelantado con los estudios). Pendiente: el método
   «donut» de la app (cada imagen por separado) y comparar con un frente de onda de referencia.
 - **0.4** — seeing con videos cortos de estrella: **hecho** (adelantado con los estudios, port de seeing_tau0.py 2.5).
-  Pendiente: el modo de dos exposiciones (método E, V y τ₀ con cámaras lentas), el GIF, AVI, y un registro de noches
-  comparable entre instrumentos.
+  **El modo de dos exposiciones (método E) queda afuera** (3-dic, con el usuario): Telescopium no maneja la cámara, y
+  con una cámara rápida (≳ 8/D fps) V y τ₀ ya salen del método C con un solo video. Pendiente: el GIF, AVI y un
+  registro de noches comparable entre instrumentos.
 
 ## 2. Código
 
@@ -100,16 +125,18 @@ core/   sin GTK, probado con make test
   image.*     imagen de un canal; PNG de 8/16 bits (libpng) y FITS
   ser.*       videos SER;  ststack.*  apilado del star test
   stfit.*     el ajuste del star test (de startest_fit.py)
+  sheet.*     las características del instrumento (resolución, luz, magnitudes límite, aumentos, muestreo)
   seeing.*    la medición del seeing (de seeing_tau0.py): seguimiento, deriva, modelo G-tilt, métodos A–D
   fft.*       FFT 2D de Photometria;  json.* de Uranographia;  profile.* de Ephemerides
 src/
   sim.*       una simulación completa, con lo calculado la vez anterior para no repetirlo
   draw.*      las seis vistas con Cairo y Pango (las usan la ventana, --png y los PDF)
-  report.*    los informes en PDF;  studies_ui.c  la lista de estudios
+  report.*    los informes en PDF y la ficha del instrumento;  studies_ui.c  la lista de estudios
+  sheet_ui.c  la ventana de las características del instrumento
   startest_ui.c, seeing_ui.c  los paneles del star test y del seeing, con el análisis en otro hilo
   imgload.*   abrir imágenes, SER y carpetas de cuadros;  sttext.*  textos compartidos (avisos, renglones, fechas)
   app.c       la ventana;  dialogs.c  el instrumento, preferencias, teclas, acerca de
-  cli.*       --sim, --startest, --seeing, --list
+  cli.*       --sim, --startest, --seeing, --sheet, --list
   tp_icons.*  los íconos de la barra
   splash.*, i18n.*, app_icon.*, sculptor_icons.*   módulos comunes de la familia
 ```

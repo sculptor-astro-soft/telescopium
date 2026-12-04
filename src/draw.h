@@ -52,6 +52,9 @@ void draw_seeing(cairo_t *cr, double W, double H, const TsSeeResult *r, const Ts
 /* La miniatura: el apilado de exposición corta. */
 void draw_seeing_thumb(cairo_t *cr, double size, const TsSeePlot *p);
 
+/* La MTF ideal con la obstrucción ε comparada con la de la misma abertura libre (la ficha del instrumento). */
+void draw_mtf_compare(cairo_t *cr, double W, double H, double eps, const DrawOpts *o);
+
 /* Texto con marcado de Pango; align 0 izquierda, 1 centro, 2 derecha; y es la línea de base. Devuelve el ancho. */
 double dr_text(cairo_t *cr, const char *font, const char *markup, double x, double y, int align);
 

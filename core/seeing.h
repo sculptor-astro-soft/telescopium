@@ -14,7 +14,8 @@
  *     y D) una comprobación con la MTF de los apilados de exposición corta y larga;
  *   - seeing a la longitud de onda, a 500 nm y al cenit; Antoniadi y Pickering; τ0 = 0,314 r0/V; Strehl instantáneo;
  *     espectro del movimiento con los picos (vibraciones).
- * Lo que no está todavía: el modo de dos exposiciones (método E) y el GIF.
+ * Afuera: el modo de dos exposiciones (método E: Telescopium no maneja la cámara; con ≳ 8/D fps, V y τ0 salen del
+ * método C con un solo video). Falta el GIF.
  */
 #ifndef TS_SEEING_H
 #define TS_SEEING_H

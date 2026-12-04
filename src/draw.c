@@ -2,6 +2,7 @@
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "draw.h"
 #include "i18n.h"
+#include "../core/sheet.h"
 
 #include <math.h>
 #include <pango/pangocairo.h>
@@ -1181,4 +1182,39 @@ void draw_seeing_thumb(cairo_t *cr, double size, const TsSeePlot *p)
         crop_img(cr, 0, 0, size, sub, c, 0, 0, &o, &pl);
         free(sub);
     }
+}
+
+/* ---------- la ficha: la MTF ideal con y sin obstrucción ---------- */
+
+void draw_mtf_compare(cairo_t *cr, double W, double H, double eps, const DrawOpts *o)
+{
+    Pal p = palette(o->print ? 2 : o->night);
+    caption_w = W;
+    rgb(cr, p.bg, 1);
+    cairo_paint(cr);
+    char b[200];
+    if (eps > 0.005) snprintf(b, sizeof b, _("<b>MTF ideal</b>   con la obstrucción del %.0f %% y sin obstrucción"), 100 * eps);
+    else snprintf(b, sizeof b, "%s", _("<b>MTF ideal</b>   abertura libre"));
+    caption(cr, b, 16, 22, &p);
+    Graph g = { 56, 44, W - 56 - 18, H - 44 - 46, 0, 1, 0, 1 };
+    if (g.gw < 60 || g.gh < 40) return;
+    graph_axes(cr, &g, _("frecuencia (fracción del corte D/λ)"), _("contraste"), &p);
+    double dash[] = { 5, 4 };
+    int p0 = eps > 0.005 ? 0 : 1;
+    for (int pass = p0; pass < 2; pass++) {
+        double e = pass ? eps : 0;
+        if (pass) { rgb(cr, o->print ? p.ink : p.star, 1); cairo_set_line_width(cr, 2); }
+        else { rgb(cr, p.gold, 1); cairo_set_line_width(cr, 1.3); cairo_set_dash(cr, dash, 2, 0); }
+        for (int k = 0; k <= 200; k++) {
+            double nu = k / 200.0, m = ts_mtf_annular(nu, e);
+            if (k) cairo_line_to(cr, GX(&g, nu), GY(&g, m)); else cairo_move_to(cr, GX(&g, nu), GY(&g, m));
+        }
+        cairo_stroke(cr);
+        cairo_set_dash(cr, NULL, 0, 0);
+    }
+    if (p0) return;
+    double lx = g.gx + g.gw - (g.gw < 450 ? 195 : 250), ly = g.gy + 18;
+    snprintf(b, sizeof b, _("con obstrucción (%.0f %%)"), 100 * eps);
+    legend(cr, lx, ly, o->print ? p.ink : p.star, 2, NULL, 0, b, &p);
+    legend(cr, lx, ly + 16, p.gold, 1.3, dash, 2, _("abertura libre"), &p);
 }

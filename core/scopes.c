@@ -104,6 +104,16 @@ int ts_scopes_load(TsScopes *l, const char *path)
         s.vane_angle = json_num(json_get(o, "vane_angle"), 0);
         copy(s.camera, sizeof s.camera, json_str(json_get(o, "camera"), ""));
         s.pixel_um = json_num(json_get(o, "pixel_um"), 0);
+        {
+            /* la luz: si el archivo es de antes, los valores típicos del tipo */
+            TsScope d;
+            ts_scope_init(&d);
+            ts_scope_type_defaults(&d, s.type);
+            s.mirrors = (int)json_num(json_get(o, "mirrors"), d.mirrors);
+            s.reflect = json_num(json_get(o, "reflectivity"), d.reflect);
+            s.glass = (int)json_num(json_get(o, "glass_surfaces"), d.glass);
+            s.transmit = json_num(json_get(o, "transmission"), d.transmit);
+        }
         if (s.aperture <= 0) continue;
         int k = ts_scopes_set(l, &s);
         if (k >= 0) l->hidden[k] = json_bool(json_get(o, "hidden"), 0);
@@ -156,7 +166,8 @@ int ts_scopes_save(const TsScopes *l, const char *path)
                 TS_TYPE_KEYS[s->type >= 0 && s->type < TS_NTYPES ? s->type : TS_OTHER], s->aperture, s->focal,
                 s->obstruction, s->vanes, s->vane_mm, s->vane_angle);
         put_str(f, s->camera);
-        fprintf(f, ", \"pixel_um\": %.4g, \"hidden\": %s }", s->pixel_um, l->hidden[i] ? "true" : "false");
+        fprintf(f, ", \"pixel_um\": %.4g,\n      \"mirrors\": %d, \"reflectivity\": %.4g, \"glass_surfaces\": %d, \"transmission\": %.4g, "
+                   "\"hidden\": %s }", s->pixel_um, s->mirrors, s->reflect, s->glass, s->transmit, l->hidden[i] ? "true" : "false");
     }
     fprintf(f, "\n  ]\n}\n");
     if (fclose(f) != 0) { unlink(tmp); return 0; }
