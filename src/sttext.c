@@ -65,7 +65,7 @@ void st_warning_text(const TsStWarn *w, double lambda_nm, char *out, size_t n)
         snprintf(out, n, _("Muestreo justo (λN/píxel = %.2f): suele andar, pero con ruido real conviene más amplificación."), w->a);
         break;
     case STW_DEFOCUS_RANGE:
-        snprintf(out, n, _("Desenfoque de %.1f ondas (%s) fuera del rango útil (1 a 12 ondas): con menos el patrón no se separa "
+        snprintf(out, n, _("Desenfoque de %.1f ondas (%s) fuera del rango útil (1 a 40 ondas): con menos el patrón no se separa "
                            "bien y con más el disco es enorme y débil."), w->a, which(w->what));
         break;
     case STW_COMA: {
