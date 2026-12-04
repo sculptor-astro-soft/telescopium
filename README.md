@@ -75,6 +75,8 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
   - **la energía encerrada**, con los radios del 50 y del 80 %;
   - **Ronchi y Foucault**: la red de Ronchi a los dos lados del foco (líneas por mm y cuántas sobre la pupila) y la
     cuchilla de Foucault en el foco, con rayos geométricos, junto a la óptica perfecta.
+
+    ![Ronchi y Foucault de un newtoniano 200/1200 con esférica y una zona](docs/captura-ronchi.png)
 - **Como en Aberrator**, además de los términos de Zernike:
   - **errores de la superficie**: una **zona** (un anillo levantado o hundido, con su radio y su ancho), **rugosidad**
     al azar (RMS y tamaño de las ondulaciones) y **corrientes en el tubo** (aire tibio contra una pared);
