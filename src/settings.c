@@ -67,6 +67,7 @@ void settings_load(Settings *s)
         h->nelm = getd(k, "sheet", "nelm", h->nelm);
         h->eye_pupil = getd(k, "sheet", "eye_pupil", h->eye_pupil);
         h->diagonal = geti(k, "sheet", "diagonal", h->diagonal);
+        if (h->diagonal < 0 || h->diagonal >= TS_NDIAG) h->diagonal = 1;
         h->sqm = getd(k, "sheet", "sqm", h->sqm);
         h->seeing = getd(k, "sheet", "seeing", h->seeing);
         h->qe = getd(k, "sheet", "qe", h->qe);

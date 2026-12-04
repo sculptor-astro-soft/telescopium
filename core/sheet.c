@@ -16,6 +16,51 @@ const TsPlanetRef TS_PLANETS[SH_NPLAN] = {
     { N_("Júpiter"), 139820, 45 }, { N_("Saturno"), 116460, 19 }, { N_("Urano"), 50724, 3.7 }, { N_("Neptuno"), 49244, 2.3 },
 };
 
+const TsCoat TS_LENS_COATS[TS_NLENSCOAT] = {
+    { N_("sin tratamiento"), 0.955 }, { N_("tratada (algunas superficies)"), 0.975 }, { N_("totalmente tratada"), 0.985 },
+    { N_("multicapa (algunas superficies)"), 0.990 }, { N_("totalmente multicapa"), 0.995 },
+    { N_("multicapa de alta transmisión"), 0.998 },
+};
+const char *const TS_LENS_COAT_KEYS[TS_NLENSCOAT] = { "uncoated", "coated", "fully-coated", "multi-coated", "fully-multi-coated", "premium" };
+const TsCoat TS_MIRROR_COATS[TS_NMIRRCOAT] = {
+    { N_("aluminio"), 0.89 }, { N_("aluminio mejorado"), 0.94 }, { N_("plata protegida"), 0.97 }, { N_("dieléctrico"), 0.99 },
+};
+const char *const TS_MIRROR_COAT_KEYS[TS_NMIRRCOAT] = { "aluminum", "enhanced", "silver", "dielectric" };
+const TsCoat TS_DIAGONALS[TS_NDIAG] = {
+    { N_("sin diagonal"), 1.0 }, { N_("diagonal dieléctrico"), 0.99 }, { N_("diagonal de aluminio mejorado"), 0.94 },
+    { N_("diagonal de aluminio"), 0.89 }, { N_("prisma"), 0.96 },
+};
+const char *const TS_DIAG_KEYS[TS_NDIAG] = { "none", "dielectric", "enhanced", "aluminum", "prism" };
+
+int ts_coat_find(const TsCoat *t, int n, double value)
+{
+    for (int i = 0; i < n; i++) if (fabs(t[i].value - value) < 0.0005) return i;
+    return -1;
+}
+
+/* Eficiencias cuánticas típicas en luz blanca: en las de color cuenta la matriz de Bayer. */
+const TsCamKind TS_CAM_KINDS[TS_NCAMKIND] = {
+    { N_("réflex digital (DSLR)"), 0.35, 3.0 }, { N_("CMOS color (planetaria o de cielo profundo)"), 0.50, 2.0 },
+    { N_("CMOS monocromo"), 0.75, 1.5 },
+};
+
+int ts_cam_kind_find(double qe, double rn)
+{
+    for (int i = 0; i < TS_NCAMKIND; i++)
+        if (fabs(TS_CAM_KINDS[i].qe - qe) < 0.005 && fabs(TS_CAM_KINDS[i].read_noise - rn) < 0.05) return i;
+    return -1;
+}
+
+const char *const TS_CA_CRITERIA[5] = { N_("no cumple ninguno"), N_("PSF policromática"), N_("Sidgwick"),
+                                        N_("Rutten y van Venrooij"), N_("Conrady") };
+const char *const TS_CA_TEXT[5] = { N_("color notable"), N_("color visible"), N_("color leve"), N_("color mínimo"),
+                                    N_("sin color apreciable") };
+
+int ts_ca_grade(double c)
+{
+    return c >= 4.65 ? 4 : c >= 3.15 ? 3 : c >= 3.0 ? 2 : c >= 2.72 ? 1 : 0;
+}
+
 void ts_sheet_in_default(TsSheetIn *in)
 {
     memset(in, 0, sizeof *in);
@@ -23,11 +68,10 @@ void ts_sheet_in_default(TsSheetIn *in)
     in->nelm = 6.0;
     in->eye_pupil = 7;
     in->diagonal = 1;
-    in->diag_reflect = 0.96;
     in->sqm = 20.5;
     in->seeing = 2.5;
-    in->qe = 0.6;
-    in->read_noise = 2.5;
+    in->qe = TS_CAM_KINDS[1].qe;
+    in->read_noise = TS_CAM_KINDS[1].read_noise;
     in->dark = 0.02;
     in->pixel_um = 3.75;
     in->exp_s[0] = 1;
@@ -80,11 +124,12 @@ void ts_sheet_compute(const TsScope *s, const TsSheetIn *in, TsSheet *o)
     o->spider_area = s->vanes > 0 && D > 0 ? s->vanes * s->vane_mm * (R - eps * R) / (M_PI * R * R) : 0;
     o->clear = 1 - o->obs_area - o->spider_area;
     if (o->clear < 0.01) o->clear = 0.01;
-    double refl = s->reflect > 0 ? s->reflect : 0.89, tr = s->transmit > 0 ? s->transmit : 0.99;
+    double refl = s->reflect > 0 ? s->reflect : 0.89, tr = s->transmit > 0 ? s->transmit : 0.995;
     o->T = pow(refl, s->mirrors) * pow(tr, s->glass);
     /* el diagonal: en los refractores y los catadióptricos (en un newtoniano el ocular va al costado) */
-    int uses_diag = in->diagonal && s->type != TS_NEWTON;
-    o->T_vis = o->T * (uses_diag ? (in->diag_reflect > 0 ? in->diag_reflect : 0.96) : 1);
+    int di = in->diagonal >= 0 && in->diagonal < TS_NDIAG ? in->diagonal : 0;
+    o->diag_reflect = s->type != TS_NEWTON ? TS_DIAGONALS[di].value : 1;
+    o->T_vis = o->T * o->diag_reflect;
     o->D_eq = D * sqrt(o->clear * o->T);
     double pupil = in->eye_pupil > 0 ? in->eye_pupil : 7;
     /* el ojo junta luz por una pupila de 7 mm; si la abertura es más chica que la pupila, igual */
@@ -125,7 +170,9 @@ void ts_sheet_compute(const TsScope *s, const TsSheetIn *in, TsSheet *o)
     o->mag_min = D / pupil;
     o->mag_res_lo = D * 1.0;
     o->mag_res_hi = D * 1.4;
-    o->mag_max = 2 * D;
+    o->mag_max = 2 * D;        /* la regla de siempre: pupila de salida de 0,5 mm */
+    o->mag_doubles = 3 * D;    /* lo que usan los observadores de dobles cerradas: 0,33 mm */
+    o->mag_extreme = 4 * D;    /* con seeing excelente y una óptica muy buena: 0,25 mm */
     static const double EYE[SH_NEYE] = { 32, 25, 15, 10, 6, 4 };
     for (int k = 0; k < SH_NEYE; k++) {
         o->eye_f[k] = EYE[k];
@@ -169,5 +216,6 @@ void ts_sheet_compute(const TsScope *s, const TsSheetIn *in, TsSheet *o)
         o->plan_km[k] = TS_PLANETS[k].diam_as > 0 ? o->dawes / TS_PLANETS[k].diam_as * TS_PLANETS[k].diam_km : 0;
     }
     o->ca_index = (s->type == TS_ACHRO && D > 0) ? o->N / (D / 25.4) : 0;
+    o->ca_grade = ts_ca_grade(o->ca_index);
     o->coma_field_mm = s->type == TS_NEWTON ? pow(o->N, 3) / 90 : 0;
 }

@@ -36,7 +36,7 @@ typedef struct {
     int    mirrors;         /* espejos en el camino (sin el diagonal) */
     double reflect;         /* reflectividad de cada espejo (0,89 aluminio común; 0,94–0,97 mejorado; 0,99 dieléctrico) */
     int    glass;           /* superficies vidrio-aire (lentes, placa correctora, menisco) */
-    double transmit;        /* transmisión de cada una (0,96 sin tratamiento; 0,985 simple; 0,995 multicapa) */
+    double transmit;        /* transmisión de cada una (0,955 sin tratamiento; 0,985 simple; 0,995 multicapa) */
 } TsScope;
 
 /* Un telescopio de 80 mm f/15 sin nombre, refractor acromático. */

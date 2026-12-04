@@ -75,10 +75,18 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
   trébol con su ángulo; esférica de 3.er orden agregada para Z37), y el frente de onda, el star test, la MTF y la
   energía encerrada se dibujan con el mismo motor. La vista nueva *Ajuste* es solo de los star tests.
 - **La ficha del instrumento** (`core/sheet.c`, pedido del 3-dic): todo lo que se puede calcular de un telescopio, en
-  una ventana que muestra las mismas dos páginas A4 del PDF. Cada instrumento guarda sus **espejos** con la
-  reflectividad y sus **superficies de vidrio** con la transmisión (el tipo los propone: 0 espejos y 4 superficies en
-  un doblete, 2 espejos al 89 % en un newtoniano, 94 % en un Ritchey-Chrétien con recubrimiento mejorado, 2 + 2 en
-  un SCT o un Maksutov). Fórmulas: Rayleigh 1,22 λ/D, Dawes 116/D, Sparrow 0,947 λ/D; la figura de Airy y la MTF con
+  una ventana que muestra la misma página A4 del PDF (una sola, pedido del usuario: los supuestos van a la Ayuda de
+  la ventana). Cada instrumento guarda sus **espejos** con la reflectividad y sus **superficies de vidrio** con la
+  transmisión; el tratamiento se elige de una lista (vidrio: sin tratar 95,5 %, tratada 97,5 %, totalmente tratada
+  98,5 %, multicapa 99 %, totalmente multicapa 99,5 %, alta transmisión 99,8 % como el del Kasai Jscope 80L;
+  espejos: aluminio 89 %, mejorado 94 %, plata 97 %, dieléctrico 99 %) o se pone a mano, y el nombre se busca por el
+  valor (no se guarda aparte). El tipo propone 0 espejos y 4 superficies en un doblete, 2 espejos en un newtoniano,
+  2 + 2 en un SCT o un Maksutov. El diagonal (dieléctrico 99 %, aluminio mejorado 94 %, aluminio 89 %, prisma
+  96 %) y el tipo de cámara (réflex 35 %/3 e⁻, CMOS color 50 %/2 e⁻, monocromo 75 %/1,5 e⁻) son del observador.
+  **Color de los acromáticos**: el índice CA = (f/#)/D(pulgadas) se califica de 0 a 4 por el criterio más exigente
+  que cumple (PSF policromática 2,72, Sidgwick 3,0, Rutten y van Venrooij 3,15, Conrady 4,65; un 80 mm f/15 cumple
+  Conrady). **Aumentos**: máximo habitual 2 por mm, para dobles cerradas 3 por mm y extremo 4 por mm (pedido del
+  usuario: los observadores de dobles los exigen más que la regla de 0,5 mm). La tarjeta de la cámara es a 30 s. Fórmulas: Rayleigh 1,22 λ/D, Dawes 116/D, Sparrow 0,947 λ/D; la figura de Airy y la MTF con
   obstrucción, analíticas; la luz con el área libre (obstrucción y araña) por la transmisión; magnitud límite visual
   = m₀ + 5 log(D/pupila) + 2,5 log(área libre · T) (+1 el ojo entrenado), sin aumento óptimo ni color del cielo;
   la cámara, con 1000 fotones/s/cm²/Å de una estrella de V = 0 en 1500 Å, la estrella medida en 0,68 FWHM del perfil

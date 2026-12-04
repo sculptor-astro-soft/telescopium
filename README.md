@@ -73,16 +73,18 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
   - **el frente de onda**, en colores o como **interferograma** con franjas de inclinación;
   - **la MTF** (promedio y cortes en x e y), contra la pupila perfecta y la abertura sin obstrucción;
   - **la energía encerrada**, con los radios del 50 y del 80 %.
-- **Características del instrumento** (Instrumentos → *Características…*, o la tecla C): la ficha de todo lo que se
-  puede calcular de un telescopio, en la ventana y en un PDF de dos páginas. **Resolución** (Rayleigh, Dawes,
-  Sparrow), disco de Airy en segundos y en micrones, primer cero, energía en el disco central y brillo del primer
-  anillo según la obstrucción; **la luz que junta** respecto del ojo, contando la obstrucción, la araña y las
-  pérdidas de cada espejo y de cada superficie de vidrio (y de la diagonal, en visual); **magnitud límite visual** y
-  **con la cámara** en tres exposiciones (1, 30 y 300 s, con el cielo, el seeing y el ruido de la cámara);
-  aumentos mínimo, resolutivo y máximo útil, con una tabla de oculares; muestreo de la cámara y el f/ de Nyquist;
-  el **detalle mínimo en la Luna y en los planetas**; el índice CA de los acromáticos y el campo sin coma de los
-  newtonianos; y en la segunda página **la figura de difracción ideal**, **la MTF ideal** con y sin obstrucción y
-  la energía encerrada.
+- **Características del instrumento** (Instrumentos → *Características…*, o la tecla C): la ficha de una página con
+  todo lo que se puede calcular de un telescopio, en la ventana y en PDF. **Resolución** (Rayleigh, Dawes, Sparrow),
+  disco de Airy, primer cero, energía en el disco y primer anillo según la obstrucción; **la luz que junta** respecto
+  del ojo, con la obstrucción, la araña y lo que deja cada espejo y cada superficie de vidrio según su tratamiento
+  (sin tratar, tratada, multicapa, totalmente multicapa, alta transmisión como el UHTC; aluminio, aluminio
+  mejorado, plata, dieléctrico) y el diagonal en visual; **magnitud límite visual** y **con la cámara** a 1, 30 y
+  300 s (réflex, CMOS color o monocromo); aumentos mínimo, resolutivo, máximo habitual (2 por mm), para **dobles**
+  (3 por mm) y extremo (4 por mm), con una tabla de oculares; muestreo de la cámara y el f/ de Nyquist; el **detalle
+  mínimo en la Luna y en los planetas**; en los acromáticos, el **índice CA** con el criterio que cumple (Conrady,
+  Rutten y van Venrooij, Sidgwick, PSF policromática); el campo sin coma de los newtonianos; **la figura de
+  difracción ideal**, **la MTF ideal** con y sin obstrucción y la energía encerrada. Cómo se calcula cada cosa, en
+  el botón Ayuda de la ventana.
 
 ![La ficha de un refractor de 80 mm f/15](docs/captura-ficha.png)
 
@@ -139,7 +141,7 @@ telescopium --startest extra.ser intra.ser --pixel 2.9 --barlow 2 --channel gree
 ```
 ~/.config/sculptor-astro-soft/profile.json   el perfil compartido: los telescopios (nombre, abertura y focal)
 ~/.config/telescopium/instruments.json       lo que solo usa Telescopium: tipo, obstrucción, araña, cámara,
-                                             espejos y superficies de vidrio con sus pérdidas
+                                             espejos y superficies de vidrio con su tratamiento
 ~/.config/telescopium/desktop.ini            preferencias, la vista y el último estudio abierto
 ~/.local/share/telescopium/estudios/         los estudios: <id>.json, su miniatura <id>.png y, si hace falta,
                                              una carpeta <id>/ con lo que produce

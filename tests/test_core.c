@@ -545,9 +545,15 @@ static void test_sheet(void)
     NEAR(o.ee_core, 0.838, 0.003, "energía en el disco de Airy");
     NEAR(o.ring1, 0.0175, 0.0005, "brillo del primer anillo");
     NEAR(o.airy_um, 1.2197 * 0.55 * 15, 0.05, "radio del disco de Airy en el foco (µm)");
-    NEAR(o.T, pow(0.99, 4), 1e-9, "transmisión del doblete");
-    NEAR(o.mlim_vis, 6 + 5 * log10(80 / 7.0) + 2.5 * log10(pow(0.99, 4) * 0.96), 1e-6, "magnitud límite visual");
+    NEAR(o.T, pow(0.995, 4), 1e-9, "transmisión del doblete totalmente multicapa");
+    NEAR(o.mlim_vis, 6 + 5 * log10(80 / 7.0) + 2.5 * log10(pow(0.995, 4) * 0.99), 1e-6, "magnitud límite visual");
     NEAR(o.ca_index, 15 / (80 / 25.4), 1e-6, "índice CA");
+    CHECK(o.ca_grade == 4, "un 80 mm f/15 cumple Conrady");
+    CHECK(ts_ca_grade(3.2) == 3 && ts_ca_grade(3.05) == 2 && ts_ca_grade(2.8) == 1 && ts_ca_grade(1.6) == 0,
+          "los criterios de color");
+    CHECK(o.mag_max == 160 && o.mag_doubles == 240 && o.mag_extreme == 320, "aumentos máximos");
+    CHECK(ts_coat_find(TS_LENS_COATS, TS_NLENSCOAT, 0.998) == 5 && ts_coat_find(TS_LENS_COATS, TS_NLENSCOAT, 0.97) == -1,
+          "los tratamientos por el valor");
     NEAR(o.cam_scale, 1.45e-3 * 206264.806 / 1200, 1e-6, "escala con la SV205");
     NEAR(o.moon_km, 1.45 / 206264.806 * 384400, 0.01, "detalle lunar (km)");
     CHECK(o.mlim_ccd[0] < o.mlim_ccd[1] && o.mlim_ccd[1] < o.mlim_ccd[2], "más exposición, más magnitud");

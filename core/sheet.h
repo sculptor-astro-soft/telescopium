@@ -15,12 +15,34 @@
 #define SH_NEYE 6
 #define SH_NPLAN 8
 
+/* Los tratamientos típicos: lo que deja pasar cada superficie vidrio-aire, lo que refleja cada espejo, el diagonal y
+ * las cámaras. Son valores de referencia (se pueden cambiar a mano); el nombre se busca por el valor. */
+typedef struct { const char *name; double value; } TsCoat;
+#define TS_NLENSCOAT 6
+#define TS_NMIRRCOAT 4
+#define TS_NDIAG 5
+extern const TsCoat TS_LENS_COATS[TS_NLENSCOAT];   /* sin tratamiento … multicapa de alta transmisión */
+extern const TsCoat TS_MIRROR_COATS[TS_NMIRRCOAT]; /* aluminio … dieléctrico */
+extern const TsCoat TS_DIAGONALS[TS_NDIAG];        /* sin diagonal, dieléctrico, aluminio mejorado, aluminio, prisma */
+extern const char *const TS_LENS_COAT_KEYS[TS_NLENSCOAT], *const TS_MIRROR_COAT_KEYS[TS_NMIRRCOAT],
+                  *const TS_DIAG_KEYS[TS_NDIAG];
+int ts_coat_find(const TsCoat *t, int n, double value);   /* el índice del valor (± 0,0005), o −1 si es a mano */
+
+typedef struct { const char *name; double qe, read_noise; } TsCamKind;
+#define TS_NCAMKIND 3
+extern const TsCamKind TS_CAM_KINDS[TS_NCAMKIND];  /* réflex digital, CMOS color, CMOS monocromo */
+int ts_cam_kind_find(double qe, double read_noise);
+
+/* La corrección del color de un acromático según el índice CA = (f/#)/D(pulgadas): 4 Conrady (≥ 4,65), 3 Rutten y
+ * van Venrooij (≥ 3,15), 2 Sidgwick (≥ 3), 1 PSF policromática (≥ 2,72), 0 ninguno. */
+int ts_ca_grade(double ca_index);
+extern const char *const TS_CA_CRITERIA[5], *const TS_CA_TEXT[5];
+
 typedef struct {
     double lambda_nm;        /* para la resolución (550) */
     double nelm;             /* magnitud límite a simple vista en el lugar (6,0) */
     double eye_pupil;        /* mm (7) */
-    int    diagonal;         /* visual con diagonal de espejo (refractores y catadióptricos) */
-    double diag_reflect;     /* 0,96 */
+    int    diagonal;         /* el diagonal en visual (TS_DIAGONALS; 0 sin diagonal), refractores y catadióptricos */
     double sqm;              /* brillo del cielo, mag/″² (20,5) */
     double seeing;           /* FWHM ″ (2,5) */
     double qe, read_noise, dark;   /* cámara: eficiencia cuántica, e⁻ rms, e⁻/s/px */
@@ -59,13 +81,15 @@ typedef struct {
     double N_nyquist;                    /* f/ para el muestreo de Nyquist con ese píxel */
     double barlow_nyquist;
     /* aumentos */
-    double mag_min, mag_res_lo, mag_res_hi, mag_max;
+    double mag_min, mag_res_lo, mag_res_hi, mag_max, mag_doubles, mag_extreme;   /* máximo: 2, 3 y 4 por mm */
     double eye_f[SH_NEYE], eye_mag[SH_NEYE], eye_pupil[SH_NEYE], eye_field[SH_NEYE];   /* campo real en ′ */
     /* detalle */
     double moon_km, moon_km_seeing;      /* elemento de resolución en la Luna (Dawes; con el seeing) */
     double plan_elems[SH_NPLAN], plan_km[SH_NPLAN];
     /* otros */
-    double ca_index;                     /* refractores: relación focal / abertura en pulgadas (Sidgwick) */
+    double ca_index;                     /* acromáticos: relación focal / abertura en pulgadas */
+    int    ca_grade;                     /* ts_ca_grade */
+    double diag_reflect;                 /* lo que deja el diagonal (1 sin diagonal o en un newtoniano) */
     double coma_field_mm;                /* newtonianos: diámetro del campo limitado por difracción, N³/90 mm */
     double plate_scale;                  /* ″/mm */
 } TsSheet;

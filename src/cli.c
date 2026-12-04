@@ -91,12 +91,14 @@ static void usage(void)
              "  --from S  --to S      analizar solo ese tramo\n"
              "\nLas características (además de las opciones del telescopio, --pdf y --png):\n"
              "  --mirrors N  --reflectivity R  --glass N  --transmission T   espejos y superficies de vidrio\n"
+             "  --coating C           uncoated, coated, fully-coated, multi-coated, fully-multi-coated o premium\n"
+             "  --mirror-coating C    aluminum, enhanced, silver o dielectric\n"
              "  --nelm M              magnitud límite a simple vista (6)\n"
              "  --sqm M               brillo del cielo, mag/″² (20,5)\n"
              "  --seeing S            ″ (2,5)\n"
-             "  --qe Q  --read-noise E   la cámara (0,6 y 2,5 e⁻)\n"
+             "  --qe Q  --read-noise E   la cámara (0,5 y 2 e⁻, una CMOS color)\n"
              "  --exposures A,B,C     segundos (1,30,300)\n"
-             "  --no-diagonal         visual sin diagonal\n"));
+             "  --diagonal D          none, dielectric, enhanced, aluminum o prism (dielectric)\n"));
 }
 
 static double num(const char *s)
@@ -554,6 +556,12 @@ static int cmd_seeing(int argc, char **argv)
     return ret;
 }
 
+static int key_index(const char *const *keys, int n, const char *v)
+{
+    for (int i = 0; i < n; i++) if (!strcmp(keys[i], v)) return i;
+    return -1;
+}
+
 static int cmd_sheet(int argc, char **argv)
 {
     Settings st;
@@ -572,7 +580,21 @@ static int cmd_sheet(int argc, char **argv)
         const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
 #define OPT(name) (!strcmp(a, name) && v && (++i, 1))
         if (!strcmp(a, "--sheet")) continue;
-        else if (!strcmp(a, "--no-diagonal")) in.diagonal = 0;
+        else if (OPT("--diagonal")) {
+            int j = key_index(TS_DIAG_KEYS, TS_NDIAG, v);
+            if (j < 0) { fprintf(stderr, _("telescopium: no entiendo «%s» (telescopium --help)\n"), v); return 1; }
+            in.diagonal = j;
+        }
+        else if (OPT("--coating")) {
+            int j = key_index(TS_LENS_COAT_KEYS, TS_NLENSCOAT, v);
+            if (j < 0) { fprintf(stderr, _("telescopium: no entiendo «%s» (telescopium --help)\n"), v); return 1; }
+            sc.transmit = TS_LENS_COATS[j].value;
+        }
+        else if (OPT("--mirror-coating")) {
+            int j = key_index(TS_MIRROR_COAT_KEYS, TS_NMIRRCOAT, v);
+            if (j < 0) { fprintf(stderr, _("telescopium: no entiendo «%s» (telescopium --help)\n"), v); return 1; }
+            sc.reflect = TS_MIRROR_COATS[j].value;
+        }
         else if (OPT("--instrument")) {
             int j = find_scope(&l, v);
             if (j < 0) { fprintf(stderr, _("telescopium: no hay un instrumento «%s» (telescopium --list)\n"), v); return 1; }
@@ -629,7 +651,7 @@ static int cmd_sheet(int argc, char **argv)
             cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, 1190, 1684);
             cairo_t *cr = cairo_create(sf);
             cairo_scale(cr, 2, 2);
-            ts_sheet_page(cr, 0, &sc, &in, &h, &s, &st.draw);
+            ts_sheet_page(cr, &sc, &in, &h, &s, &st.draw);
             cairo_destroy(cr);
             if (cairo_surface_write_to_png(sf, png) != CAIRO_STATUS_SUCCESS) { fprintf(stderr, "telescopium: %s\n", png); ret = 1; }
             cairo_surface_destroy(sf);

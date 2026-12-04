@@ -34,7 +34,7 @@ typedef struct {
     App *a;
     TsScope s;
     GtkWidget *name, *type, *aperture, *focal, *fr, *obs, *obs_mm, *vanes, *vane_mm, *vane_angle, *camera, *pixel, *scale;
-    GtkWidget *mirrors, *reflect, *glass, *transmit, *light;
+    GtkWidget *mirrors, *reflect, *glass, *transmit, *light, *mcoat, *lcoat;
     GtkWidget *preview;
     int filling;
 } ScopeDlg;
@@ -78,16 +78,44 @@ static void dlg_labels(ScopeDlg *d)
     snprintf(s, sizeof s, _("llega el %.0f %% de la luz (%.0f %% con la obstrucción)"), 100 * T, 100 * T * cl);
     gtk_label_set_text(GTK_LABEL(d->light), s);
     gtk_widget_set_sensitive(d->reflect, d->s.mirrors > 0);
+    gtk_widget_set_sensitive(d->mcoat, d->s.mirrors > 0);
     gtk_widget_set_sensitive(d->transmit, d->s.glass > 0);
+    gtk_widget_set_sensitive(d->lcoat, d->s.glass > 0);
     gtk_widget_set_sensitive(d->vane_mm, d->s.vanes > 0);
     gtk_widget_set_sensitive(d->vane_angle, d->s.vanes > 0);
     gtk_widget_queue_draw(d->preview);
+}
+
+/* el tratamiento elegido en la lista sigue al valor (o queda «a mano») */
+static void dlg_coats(ScopeDlg *d)
+{
+    d->filling++;
+    int i = ts_coat_find(TS_MIRROR_COATS, TS_NMIRRCOAT, d->s.reflect);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(d->mcoat), i < 0 ? TS_NMIRRCOAT : i);
+    i = ts_coat_find(TS_LENS_COATS, TS_NLENSCOAT, d->s.transmit);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(d->lcoat), i < 0 ? TS_NLENSCOAT : i);
+    d->filling--;
 }
 
 static void on_dlg_changed(GtkWidget *w, ScopeDlg *d)
 {
     (void)w;
     if (d->filling) return;
+    dlg_read(d);
+    dlg_coats(d);
+    dlg_labels(d);
+}
+
+static void on_coat(GtkComboBox *c, ScopeDlg *d)
+{
+    if (d->filling) return;
+    int i = gtk_combo_box_get_active(c);
+    d->filling++;
+    if (c == GTK_COMBO_BOX(d->mcoat) && i >= 0 && i < TS_NMIRRCOAT)
+        gtk_spin_button_set_value(GTK_SPIN_BUTTON(d->reflect), 100 * TS_MIRROR_COATS[i].value);
+    if (c == GTK_COMBO_BOX(d->lcoat) && i >= 0 && i < TS_NLENSCOAT)
+        gtk_spin_button_set_value(GTK_SPIN_BUTTON(d->transmit), 100 * TS_LENS_COATS[i].value);
+    d->filling--;
     dlg_read(d);
     dlg_labels(d);
 }
@@ -105,6 +133,7 @@ static void dlg_fill_optics(ScopeDlg *d)
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(d->glass), d->s.glass);
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(d->transmit), 100 * d->s.transmit);
     d->filling--;
+    dlg_coats(d);
 }
 
 static void on_dlg_type(GtkComboBox *c, ScopeDlg *d)
@@ -167,20 +196,26 @@ int ts_scope_dialog(App *a, TsScope *s, const char *title)
     d->vane_angle = row(t, r++, _("Á_ngulo (grados):"), spin(-180, 180, 5, 0, s->vane_angle));
     GtkWidget *mb = gtk_hbox_new(FALSE, 4);
     d->mirrors = spin(0, 6, 1, 0, s->mirrors);
-    d->reflect = spin(50, 100, 0.5, 1, 100 * s->reflect);
+    d->reflect = spin(50, 100, 0.1, 1, 100 * s->reflect);
+    d->mcoat = gtk_combo_box_new_text();
+    for (int i = 0; i < TS_NMIRRCOAT; i++) gtk_combo_box_append_text(GTK_COMBO_BOX(d->mcoat), _(TS_MIRROR_COATS[i].name));
+    gtk_combo_box_append_text(GTK_COMBO_BOX(d->mcoat), _("a mano"));
     gtk_box_pack_start(GTK_BOX(mb), d->mirrors, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(mb), gtk_label_new(_("de reflectividad")), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(mb), d->mcoat, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(mb), d->reflect, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(mb), gtk_label_new("%"), FALSE, FALSE, 0);
     row(t, r++, _("_Espejos:"), mb);
     GtkWidget *gb = gtk_hbox_new(FALSE, 4);
     d->glass = spin(0, 16, 1, 0, s->glass);
     d->transmit = spin(80, 100, 0.1, 1, 100 * s->transmit);
+    d->lcoat = gtk_combo_box_new_text();
+    for (int i = 0; i < TS_NLENSCOAT; i++) gtk_combo_box_append_text(GTK_COMBO_BOX(d->lcoat), _(TS_LENS_COATS[i].name));
+    gtk_combo_box_append_text(GTK_COMBO_BOX(d->lcoat), _("a mano"));
     gtk_box_pack_start(GTK_BOX(gb), d->glass, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(gb), gtk_label_new(_("que dejan pasar")), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(gb), d->lcoat, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(gb), d->transmit, FALSE, FALSE, 0);
     /* xgettext:no-c-format */
-    gtk_box_pack_start(GTK_BOX(gb), gtk_label_new(_("% cada una")), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(gb), gtk_label_new(_("% c/u")), FALSE, FALSE, 0);
     row(t, r++, _("Superficies de _vidrio:"), gb);
     d->light = gtk_label_new("");
     gtk_misc_set_alignment(GTK_MISC(d->light), 0, 0.5);
@@ -210,6 +245,8 @@ int ts_scope_dialog(App *a, TsScope *s, const char *title)
     GtkWidget *W[] = { d->aperture, d->focal, d->obs, d->vane_mm, d->vane_angle, d->pixel, d->mirrors, d->reflect, d->glass, d->transmit };
     for (size_t i = 0; i < G_N_ELEMENTS(W); i++) g_signal_connect(W[i], "value-changed", G_CALLBACK(on_dlg_changed), d);
     g_signal_connect(d->vanes, "changed", G_CALLBACK(on_dlg_changed), d);
+    g_signal_connect(d->mcoat, "changed", G_CALLBACK(on_coat), d);
+    g_signal_connect(d->lcoat, "changed", G_CALLBACK(on_coat), d);
     g_signal_connect(d->name, "changed", G_CALLBACK(on_dlg_changed), d);
     g_signal_connect(d->camera, "changed", G_CALLBACK(on_dlg_changed), d);
     dlg_read(d);
