@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Telescopium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/telescopium/"
 "issues\n"
-"POT-Creation-Date: 2026-12-04 13:17-0300\n"
+"POT-Creation-Date: 2026-12-04 13:18-0300\n"
 "PO-Revision-Date: 2026-12-02\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Português\n"
@@ -3894,10 +3894,10 @@ msgstr ""
 #: src/sttext.c:68
 #, c-format
 msgid ""
-"Desenfoque de %.1f ondas (%s) fuera del rango útil (1 a 12 ondas): con menos "
+"Desenfoque de %.1f ondas (%s) fuera del rango útil (1 a 40 ondas): con menos "
 "el patrón no se separa bien y con más el disco es enorme y débil."
 msgstr ""
-"Desfoque de %.1f ondas (%s) fora da faixa útil (1 a 12 ondas): com menos o "
+"Desfoque de %.1f ondas (%s) fora da faixa útil (1 a 40 ondas): com menos o "
 "padrão não se separa bem e com mais o disco é enorme e fraco."
 
 #: src/sttext.c:73

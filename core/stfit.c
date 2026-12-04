@@ -120,6 +120,7 @@ static void fft_line(const Plan *p, float *d)
 
 typedef struct {
     int ng, crop;
+    int os;                      /* submuestreo del modelo: cada píxel de la cámara son os × os de la malla (λN/píxel < 1) */
     double R0, obs;
     Plan plan;
     float *rr, *th;              /* radio y ángulo de cada píxel de la malla, centrada en ng/2 */
@@ -159,7 +160,7 @@ static void zernike_all(double r, double t, float out[ST_NZ])
 static int work_init(Work *w, const Model *m)
 {
     memset(w, 0, sizeof *w);
-    size_t n2 = (size_t)m->ng * m->ng, c2 = (size_t)m->crop * m->crop;
+    size_t n2 = (size_t)m->ng * m->ng, cm = (size_t)m->crop * m->os, c2 = cm * cm;
     w->field = malloc(sizeof(float) * 2 * n2);
     w->col = malloc(sizeof(float) * 2 * (size_t)m->ng);
     w->img = malloc(sizeof(float) * c2);
@@ -314,8 +315,24 @@ static void render(Work *w, const Problem *pb, const double *p, int which)
     double R = m->R0 * p[P_SCALE];
     double w20 = which == 0 ? p[P_W20E] : -(pb->sym ? p[P_W20E] : p[P_W20I]);
     double sx = which == 0 ? p[P_DXE] : p[P_DXI], sy = which == 0 ? p[P_DYE] : p[P_DYI];
-    psf_crop(w, m, R, w20, p + P_Z, sx, sy, w->img, m->crop);
-    if (p[P_BLUR] > 0.05) gauss_blur(w->img, w->tmp, m->crop, p[P_BLUR]);
+    int os = m->os, cm = m->crop * os;
+    /* el corrimiento y el desenfoque gaussiano van en píxeles de la cámara */
+    psf_crop(w, m, R, w20, p + P_Z, sx * os, sy * os, w->img, cm);
+    if (p[P_BLUR] > 0.05) gauss_blur(w->img, w->tmp, cm, p[P_BLUR] * os);
+    if (os > 1) {
+        /* cada píxel de la cámara integra os × os puntos de la malla */
+        int c = m->crop;
+        for (int y = 0; y < c; y++)
+            for (int x = 0; x < c; x++) {
+                double acc = 0;
+                for (int v = 0; v < os; v++) {
+                    const float *row = w->img + (size_t)(y * os + v) * cm + (size_t)x * os;
+                    for (int u = 0; u < os; u++) acc += row[u];
+                }
+                w->tmp[(size_t)y * c + x] = (float)acc;
+            }
+        memcpy(w->img, w->tmp, sizeof(float) * (size_t)c * c);
+    }
     size_t c2 = (size_t)m->crop * m->crop;
     double mx = 0;
     for (size_t k = 0; k < c2; k++) if (w->img[k] > mx) mx = w->img[k];
@@ -762,21 +779,62 @@ int ts_st_fit(const TsImage *extra, const TsImage *intra, const TsStOpts *o, TsS
     if (r->q < 1) warn(r, STW_SAMPLING_LOW, r->q, 0, 0, NULL);
     else if (r->q < 2) warn(r, STW_SAMPLING_TIGHT, r->q, 0, 0, NULL);
     int bin = o->bin > 0 ? o->bin : ts_st_choose_bin(o->pixel_um, o->lambda_nm, N);
+    const TsImage *src[2] = { extra, intra };
+    const char *names[2] = { "extra", "intra" };
+    float *prep[2] = { NULL, NULL };
+    double diam[2] = { 0, 0 };
+
+    /* el disco medido en toda la imagen: con desenfoques grandes no entra en el recorte de siempre */
+    double dmax = 0;
+    for (int i = 0; i < 2; i++) {
+        TsImage b;
+        if (ts_image_bin(src[i], bin, &b)) { snprintf(r->err, sizeof r->err, "sin memoria"); goto fail; }
+        int side = (b.w < b.h ? b.w : b.h) & ~1;
+        double d = 0;
+        float *t = prepare(&b, side, &d);
+        ts_image_free(&b);
+        if (!t) { snprintf(r->err, sizeof r->err, "no se encontró la estrella en la imagen %s", names[i]); goto fail; }
+        free(t);
+        if (d * bin > dmax) dmax = d * bin;
+    }
+    /* el desenfoque más grande que puede tomar el ajuste (las cotas son ±30 %) */
+    double wmax = 1.3 * dmax * o->pixel_um * N / 1e3 / (8 * N * N * lam * 1e-3);
+    /* con discos grandes, más binning (el disco binneado de unos 320 px, sin bajar de 0,8 de λN/píxel) */
+    if (o->bin <= 0 && dmax / bin > 320) {
+        double q = lam * N / o->pixel_um;
+        int want = (int)ceil(dmax / 320), lim = (int)floor(q / 0.8);
+        if (want > lim) want = lim;
+        if (want > bin) bin = want > 8 ? 8 : want;
+    }
     r->bin = bin;
     double pix = o->pixel_um * bin;
     r->pix_eff = pix;
-    int ng = next_pow2((int)ceil(128 * lam * N / pix));
-    int crop = 384 / bin;
-    if (crop > ng) crop = ng;
+    /* la malla: 128 λN/píxel, o más con desenfoque grande: la pupila tiene que muestrear la fase (radio > 5,5 W20 px)
+     * y el disco tiene que entrar con margen (unas 11 W20 λN/píxel); hasta 1024 por la memoria. Con λN/píxel < 1 la
+     * imagen está submuestreada: el modelo se calcula os veces más fino y se integra en cada píxel */
+    double cg = 128;
+    if (11 * wmax > cg) cg = 11 * wmax;
+    int os = 1;
+    if (lam * N / pix < 0.95) os = (int)ceil(1.5 / (lam * N / pix));
+    if (os > 4) os = 4;
+    int ng = next_pow2((int)ceil(cg * lam * N / (pix / os)));
+    while (ng > 1024 && os > 1) { os--; ng = next_pow2((int)ceil(cg * lam * N / (pix / os))); }
+    while (ng > 1024 && o->bin <= 0 && bin < 8) {
+        bin++;
+        pix = o->pixel_um * bin;
+        ng = next_pow2((int)ceil(cg * lam * N / (pix / os)));
+    }
+    if (ng > 1024) ng = 1024;
+    r->bin = bin;
+    r->pix_eff = pix;
+    int crop = 384 / bin, need = (int)ceil(1.25 * dmax / bin);
+    if (need > crop) crop = need;
+    if (crop * os > ng) crop = ng / os;
     crop -= crop % 2;
     r->crop = crop;
     r->ng = ng;
 
     /* saturación, binning y preparación */
-    const TsImage *src[2] = { extra, intra };
-    const char *names[2] = { "extra", "intra" };
-    float *prep[2] = { NULL, NULL };
-    double diam[2] = { 0, 0 };
     for (int i = 0; i < 2; i++) {
         double mx = ts_image_max(src[i]);
         double full = src[i]->maxval > 0 ? src[i]->maxval : (mx <= 255 ? 255 : 65535);
@@ -809,7 +867,7 @@ int ts_st_fit(const TsImage *extra, const TsImage *intra, const TsStOpts *o, TsS
     r->w20i0 = dzd[1] / mmw;
     for (int i = 0; i < 2; i++) {
         double w = i ? r->w20i0 : r->w20e0;
-        if (w < 1 || w > 12) warn(r, STW_DEFOCUS_RANGE, w, 0, 0, names[i]);
+        if (w < 1 || w > 40) warn(r, STW_DEFOCUS_RANGE, w, 0, 0, names[i]);
     }
 
     /* el modelo */
@@ -819,7 +877,8 @@ int ts_st_fit(const TsImage *extra, const TsImage *intra, const TsStOpts *o, TsS
     m->ng = ng;
     m->crop = crop;
     m->obs = o->obstruction;
-    m->R0 = ng * pix / (lam * N) / 2.0;
+    m->os = os;
+    m->R0 = ng * (pix / os) / (lam * N) / 2.0;
     r->R0 = m->R0;
     pb.dex = prep[0];
     pb.din = prep[1];
