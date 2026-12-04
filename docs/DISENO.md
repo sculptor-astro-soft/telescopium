@@ -24,6 +24,11 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
 - **Licencia**: GPL v3 o posterior, como la familia.
 - **Unidades**: aberraciones en ondas de la longitud de onda de trabajo, como coeficientes de Zernike normalizados
   de Noll (RMS 1 por término sobre la pupila sin obstruir), con la opción de escribirlas como el P-V de cada término.
+- **Orientación** (desde la versión 2 de los estudios): los ángulos, los coeficientes y el mapa del frente de onda
+  como en la imagen intrafocal, con x a la derecha e y hacia arriba: la convención de los bancos interferométricos
+  (DFTFringe, Zygo) y de Roddier Test. La malla de cálculo (fase exp(+2πiW), filas hacia abajo) está orientada como la
+  imagen extrafocal, por eso θ = atan2(y, −x) y el mapa se dibuja girado 180°. Los estudios de la versión 1 se
+  convierten al leerlos (espejo en x).
   El desenfoque del star test aparte, como W₀₂₀ (ondas P-V, lo que mueve el enfocador: Δz = 8·N²·λ·W₀₂₀).
 - **Normalización**: cada imagen se divide por el pico de la imagen perfecta **de la misma pupila**; el máximo en
   foco es el Strehl de las aberraciones. Lo que hacen la obstrucción y la araña se ve en la MTF y la energía
