@@ -52,12 +52,10 @@ de tiempo. En las imágenes de ejemplo del 80/1200 (las de las pruebas) el astig
 
 ### Lo que queda
 
-- **Desenfoque grande.** Telescopium está hecho para 1–12 ondas (lo avisa). A 20 ondas anda salvo con
-  obstrucción grande; a 28 ondas falla (la malla del modelo no alcanza). Roddier Test recomienda 28 ondas y anda
-  de 8 a 40.
+- **Desenfoque grande** (arreglado después, ver abajo). Con la malla fija el ajuste servía hasta unas 12–20 ondas;
+  a 28 fallaba. Roddier Test recomienda 28 ondas y anda de 8 a 40.
 - **Los datos reales de Roddier Test** (refractor 120/660 f/5,5 con estrella artificial a 16 m, píxel 7,5 µm,
-  41 ondas) quedan fuera del rango de Telescopium: muestreo λN/píxel 0,4 y desenfoque grande. Roddier Test da lo que
-  dice su documentación: RMS 77,7 ± 2,6 nm, coma 50, astigmatismo 42, esférica −27 y secundaria +25 nm.
+  41 ondas) quedaban fuera del rango de Telescopium: muestreo λN/píxel 0,4 y desenfoque grande (arreglado después).
 - **La estrella artificial a distancia finita** no está en Telescopium (Roddier Test corrige la focal y, en espejos,
   la esférica que agrega).
 - **Orientación.** Hasta la versión 1 de los estudios los coeficientes de Telescopium eran el espejo en x de los de
@@ -69,3 +67,34 @@ de tiempo. En las imágenes de ejemplo del 80/1200 (las de las pruebas) el astig
 - **Una advertencia sobre el banco:** el generador es independiente en la física, pero lo escribió el mismo autor
   que el análisis de Roddier Test, así que su ventaja en estos casos puede ser algo optimista. Para Telescopium el
   generador sí es totalmente ajeno.
+
+## Desenfoques grandes e imágenes submuestreadas
+
+El ajuste ahora mide el disco en toda la imagen y adapta la malla al desenfoque (el radio de la pupila en la malla,
+de al menos 5,5 W20 px, muestrea la fase; el disco entra con margen); sube el binning si el disco pasa de 320 px y
+limita la malla a 1024 por la memoria. Con λN/píxel < 1 el modelo se calcula hasta 4 veces más fino y se integra en
+cada píxel de la cámara. El rango útil pasa a 1–40 ondas.
+
+| Desenfoque | Casos | Error Zernike, Roddier Test | Telescopium antes | **Telescopium ahora** | \|ΔStrehl\| ahora (máx.) |
+|---|---|---|---|---|---|
+| 6 y 10 ondas | 45 | 0,4 nm (máx. 2,1) | 0,4 (3,2) | **0,4 (3,2)** | 0,002 (0,022) |
+| 20 ondas | 6 | 0,3 (0,7) | 0,6 (9,3) | **0,5 (1,3)** | 0,001 (0,004) |
+| 28 ondas | 6 | 0,3 (0,4) | 12 (91) | **0,7 (2,2)** | 0,003 (0,007) |
+| 40 ondas | 3 | 0,4 (0,4) | — | **0,6 (0,9)** | 0,002 (0,003) |
+
+(Medianas, con Z12–Z17 y la orientación nueva ya puestas.) Tiempo mediano por caso, con dos procesos a la vez:
+Roddier Test 2–4 s a 6–10 ondas y 28–52 s a 28–40; Telescopium 11–15 s y 44–47 s.
+
+**Los videos reales del refractor 120/660** (estrella artificial a 16 m, focal efectiva 688,4 mm, 41 ondas,
+λN/píxel 0,41), en nm:
+
+| | Z5 | Z6 | Z7 | Z8 | Z9 | Z10 | Z11 | Z22 | RMS |
+|---|---|---|---|---|---|---|---|---|---|
+| Blanca, Roddier Test | −25,4 | 34,0 | −19,0 | −46,8 | −4,6 | 8,0 | −26,9 | 24,9 | 77,7 ± 2,6 |
+| Blanca, Telescopium | −33,4 | 37,9 | −18,4 | −44,1 | −4,5 | 1,0 | −28,5 | 26,9 | 81,6 |
+| Verde, Roddier Test | −41,1 | 14,3 | −19,1 | −49,0 | −9,7 | 10,0 | −8,7 | 24,0 | 75,6 ± 2,7 |
+| Verde, Telescopium | −47,9 | 16,9 | −20,6 | −49,0 | −10,1 | 1,7 | −10,2 | 26,1 | 80,9 |
+
+Coinciden en signos, coma, esférica y esférica secundaria; el astigmatismo a 45° y el trébol en x difieren unos
+7–8 nm y el RMS unos 4–5 nm (Telescopium mayor). Antes Telescopium no podía analizar estos videos (residuo 0,05 y un
+RMS de 266 nm).
