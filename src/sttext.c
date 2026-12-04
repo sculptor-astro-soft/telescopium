@@ -17,6 +17,12 @@ const char *st_zname(int noll)
     case 9: return _("trébol en y");
     case 10: return _("trébol en x");
     case 11: return _("esférica");
+    case 12: return _("astigmatismo 2.º 0°");
+    case 13: return _("astigmatismo 2.º 45°");
+    case 14: return _("cuadrifolio 0°");
+    case 15: return _("cuadrifolio 22,5°");
+    case 16: return _("coma 2.ª en x");
+    case 17: return _("coma 2.ª en y");
     case 22: return _("esférica 2.ª (zonas)");
     case 37: return _("esférica 3.ª");
     default: return "";

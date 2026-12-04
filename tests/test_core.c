@@ -308,8 +308,10 @@ static void test_studies(void)
     unsetenv("XDG_DATA_HOME");
 }
 
-/* El ajuste del star test contra el de startest-android (Python) con las imágenes de ejemplo: 80 mm f/15, píxel
- * 1,45 µm, 540 nm, canal verde, escala fija. Allí da RMS 0,041 λ, Strehl 0,937, residuo 0,0231. */
+/* El ajuste del star test con las imágenes de ejemplo: 80 mm f/15, píxel 1,45 µm, 540 nm, canal verde, escala fija.
+ * startest-android (Python), con Z5–Z11, Z22 y Z37, da RMS 0,041 λ, Strehl 0,937, residuo 0,0231. Desde que el ajuste
+ * suma Z12–Z17 (el astigmatismo secundario se pasaba, amplificado, al primario: ver docs/validacion-roddier.md) da
+ * RMS 0,042 λ, Strehl 0,933 y residuo 0,0216: el astigmatismo y la coma cambian unos nm. */
 static void test_startest(int quick)
 {
     TsImage e, i;
@@ -333,12 +335,12 @@ static void test_startest(int quick)
     if (!quick) {
         NEAR(r.p[0], 6.450, 0.03, "W20 extra");
         NEAR(r.p[1], 6.847, 0.03, "W20 intra");
-        NEAR(ts_st_z(&r, 7), 0.029, 0.003, "Z7");
-        NEAR(ts_st_z(&r, 6), -0.021, 0.003, "Z6");
+        NEAR(ts_st_z(&r, 7), 0.0248, 0.003, "Z7");
+        NEAR(ts_st_z(&r, 6), -0.0251, 0.003, "Z6");
         NEAR(r.all.rms, 0.041, 0.003, "RMS");
         NEAR(r.all.strehl, 0.937, 0.01, "Strehl");
-        NEAR(r.nocoma.strehl, 0.969, 0.01, "Strehl sin coma");
-        NEAR(r.residual, 0.0231, 0.001, "residuo");
+        NEAR(r.nocoma.strehl, 0.956, 0.01, "Strehl sin coma");
+        NEAR(r.residual, 0.0216, 0.001, "residuo");
         CHECK(r.rms_lo < r.all.rms + 0.002 && r.rms_hi > r.all.rms - 0.002, "rango RMS %.4f–%.4f", r.rms_lo, r.rms_hi);
         CHECK(r.nwarn == 0, "%d avisos (el primero %d)", r.nwarn, r.nwarn ? r.warn[0].code : 0);
     }
@@ -353,8 +355,8 @@ static void test_startest(int quick)
         ts_pupil_make(&pu, &sc, &ab, 256);
         NEAR(pu.rms, r.all.rms, 0.003, "RMS de la pupila con las aberraciones del ajuste");
         ts_pupil_free(&pu);
-        NEAR(ab.c[TS_AB_COMA], hypot(0.0293, 0.0024), 0.003, "coma");
-        NEAR(ab.angle[TS_AB_COMA], atan2(0.0293, 0.0024) * 180 / M_PI, 6, "ángulo de la coma");
+        NEAR(ab.c[TS_AB_COMA], hypot(0.0248, 0.0027), 0.003, "coma");
+        NEAR(ab.angle[TS_AB_COMA], atan2(0.0248, 0.0027) * 180 / M_PI, 6, "ángulo de la coma");
     }
     /* el estudio: el resultado y las imágenes, guardados y leídos */
     {

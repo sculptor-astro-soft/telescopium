@@ -13,9 +13,13 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-const int ST_ZKEYS[ST_NZ] = { 5, 6, 7, 8, 9, 10, 11, 22, 37 };
+/* Los términos de 4.º y 5.º orden (astigmatismo y coma secundarios, cuadrifolio) van en el ajuste aunque casi siempre
+ * son chicos: sin ellos el ajuste los pasa a sus parientes de orden bajo, y amplificados (5 nm de astigmatismo
+ * secundario salían como 15 nm de astigmatismo; lo mostró el banco de pruebas de Roddier Test, de F. Mauri). */
+const int ST_ZKEYS[ST_NZ] = { 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 22, 37 };
 const char *const ST_PNAMES[ST_NP] = { "W20 extra", "W20 intra", "dx extra", "dy extra", "dx intra", "dy intra",
-                                       "blur", "escala", "gamma", "Z5", "Z6", "Z7", "Z8", "Z9", "Z10", "Z11", "Z22", "Z37" };
+                                       "blur", "escala", "gamma", "Z5", "Z6", "Z7", "Z8", "Z9", "Z10", "Z11", "Z12", "Z13", "Z14", "Z15",
+                                       "Z16", "Z17", "Z22", "Z37" };
 enum { P_W20E, P_W20I, P_DXE, P_DYE, P_DXI, P_DYI, P_BLUR, P_SCALE, P_GAMMA, P_Z };
 #define ZI(noll) (P_Z + zindex(noll))
 
@@ -141,8 +145,15 @@ static void zernike_all(double r, double t, float out[ST_NZ])
     out[4] = (float)(sqrt(8.0) * r3 * sin(3 * t));
     out[5] = (float)(sqrt(8.0) * r3 * cos(3 * t));
     out[6] = (float)(sqrt(5.0) * (6 * r4 - 6 * r2 + 1));
-    out[7] = (float)(sqrt(7.0) * (20 * r6 - 30 * r4 + 12 * r2 - 1));
-    out[8] = (float)(3.0 * (70 * r8 - 140 * r6 + 90 * r4 - 20 * r2 + 1));
+    double a4 = sqrt(10.0) * (4 * r4 - 3 * r2), c5 = sqrt(12.0) * (10 * r4 * r - 12 * r3 + 3 * r);
+    out[7] = (float)(a4 * cos(2 * t));                       /* Z12, Z13: astigmatismo secundario */
+    out[8] = (float)(a4 * sin(2 * t));
+    out[9] = (float)(sqrt(10.0) * r4 * cos(4 * t));          /* Z14, Z15: cuadrifolio */
+    out[10] = (float)(sqrt(10.0) * r4 * sin(4 * t));
+    out[11] = (float)(c5 * cos(t));                          /* Z16, Z17: coma secundaria */
+    out[12] = (float)(c5 * sin(t));
+    out[13] = (float)(sqrt(7.0) * (20 * r6 - 30 * r4 + 12 * r2 - 1));
+    out[14] = (float)(3.0 * (70 * r8 - 140 * r6 + 90 * r4 - 20 * r2 + 1));
 }
 
 static int work_init(Work *w, const Model *m)
