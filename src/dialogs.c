@@ -1,5 +1,6 @@
 /* Telescopium — diálogos: el instrumento, preferencias, teclas, acerca de.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#include "about.h"
 #include "app.h"
 #include "draw.h"
 #include "version.h"
@@ -309,15 +310,12 @@ void ts_keys_dialog(App *a)
 
 void ts_about_dialog(App *a)
 {
-    GtkWidget *d = gtk_message_dialog_new(GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_MESSAGE_INFO, GTK_BUTTONS_CLOSE,
-               _("Sculptor Telescopium %s\nTelescope optics simulation, star test, diffraction and atmospheric seeing\n\n"
-                 "Óptica del telescopio y seeing para aficionados y estudiantes: análisis del star test, simulación "
-                 "óptica y medición del seeing, para cualquier telescopio. La hermana de escritorio de Star Test "
-                 "Analyzer y Seeing Analyzer.\n\n"
+    const AboutText t = { "telescopium", "Telescopium", TS_VERSION,
+        "Telescope optics simulation, star test, diffraction and atmospheric seeing",
+        _("Óptica del telescopio y seeing: análisis del star test, simulación óptica y medición del seeing, "
+                 "para cualquier telescopio. La hermana de escritorio de Star Test Analyzer y Seeing Analyzer.\n"
+                 "\n"
                  "La imagen de la estrella se calcula por difracción de Fraunhofer (FFT de la pupila), con los "
-                 "polinomios de Zernike normalizados de Noll.\n\n"
-                 "Sculptor Astro Soft · software libre, GPL v3 o posterior."),
-               TS_VERSION);
-    gtk_dialog_run(GTK_DIALOG(d));
-    gtk_widget_destroy(d);
+                 "polinomios de Zernike normalizados de Noll.") };
+    about_show(GTK_WINDOW(a->win), &t, NULL, NULL, NULL);
 }
