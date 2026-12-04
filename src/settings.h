@@ -17,6 +17,7 @@ typedef struct {
     char   instrument[96];  /* el id del último instrumento (o su nombre, si no tiene id) */
     char   study[40];       /* el id del último estudio abierto */
     TsAberr ab;             /* las últimas aberraciones */
+    TsCond cond;            /* la última luz, atmósfera y objeto */
     TsSheetIn sheet;        /* el observador, el cielo y la cámara de la ficha del instrumento */
 } Settings;
 

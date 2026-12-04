@@ -107,6 +107,7 @@ void studies_open(App *a, int i)
     snprintf(a->st.study, sizeof a->st.study, "%s", s->id);
     if (s->kind == TS_STUDY_SIM) {
         a->st.ab = s->ab;
+        a->st.cond = s->cond;
         a->st.defocus = s->defocus;
         a->st.lambda_nm = s->lambda_nm;
     }
@@ -170,6 +171,7 @@ void studies_after_sim(App *a)
     if (!s || s->kind != TS_STUDY_SIM || !a->sim.ok) return;
     s->scope = a->sim.scope;
     s->ab = a->sim.ab;
+    s->cond = a->sim.cond;
     s->lambda_nm = a->sim.lambda_nm;
     s->defocus = a->sim.defocus;
     s->strehl = a->sim.strehl;

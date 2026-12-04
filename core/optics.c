@@ -23,6 +23,20 @@ const char *const TS_AB_NAMES[TS_AB_N] = { N_("Desenfoque"), N_("Esférica"), N_
                                            N_("Astigmatismo"), N_("Coma"), N_("Trébol"), N_("Borde caído") };
 const int TS_AB_HAS_ANGLE[TS_AB_N] = { 0, 0, 0, 0, 1, 1, 1, 0 };
 
+const char *const TS_SPEC_KEYS[TS_SPEC_N] = { "mono", "visual", "rgb" };
+const char *const TS_EXP_KEYS[TS_EXP_N] = { "short", "long", "stacked" };
+const char *const TS_OBJ_KEYS[TS_OBJ_N] = { "star", "double" };
+
+void ts_cond_default(TsCond *c)
+{
+    memset(c, 0, sizeof *c);
+    c->exposure = TS_EXP_SHORT;
+    c->seed = 1;
+    c->sep = 2;
+    c->dmag = 1;
+    c->pa = 45;
+}
+
 void ts_scope_init(TsScope *s)
 {
     memset(s, 0, sizeof *s);
@@ -61,6 +75,37 @@ void ts_aberr_zero(TsAberr *a)
 {
     memset(a, 0, sizeof *a);
     a->tde_start = 0.85;
+    a->zone_r = 0.7;
+    a->zone_w = 0.06;
+    a->rough_scale = 0.08;
+    a->rough_seed = 1;
+    a->tube_angle = 90;
+}
+
+int ts_aberr_has_surface(const TsAberr *a)
+{
+    return a->zone_h != 0 || a->rough_rms > 0 || a->tube_pv != 0;
+}
+
+void ts_rng_seed(TsRng *r, unsigned long long seed)
+{
+    r->s = seed * 0x9E3779B97F4A7C15ull + 0x2545F4914F6CDD1Dull;
+    if (!r->s) r->s = 1;
+}
+
+double ts_rng_uniform(TsRng *r)
+{
+    r->s ^= r->s >> 12;
+    r->s ^= r->s << 25;
+    r->s ^= r->s >> 27;
+    unsigned long long v = r->s * 0x2545F4914F6CDD1Dull;
+    return ((v >> 11) + 0.5) / 9007199254740992.0;
+}
+
+double ts_rng_gauss(TsRng *r)
+{
+    double u = ts_rng_uniform(r), v = ts_rng_uniform(r);
+    return sqrt(-2 * log(u)) * cos(2 * M_PI * v);
 }
 
 /* ---------- los términos ---------- */
@@ -131,6 +176,93 @@ double ts_term_pv(int k, double tde_start)
 
 /* ---------- la pupila ---------- */
 
+/* Quita a e (dp×dp) el pistón y la inclinación que mejor ajustan sobre la pupila (pesos am). */
+void ts_remove_tilt(float *e, const float *am, int dp)
+{
+    double h = dp / 2.0, S[3][3] = { { 0 } }, b[3] = { 0 };
+    for (int j = 0; j < dp; j++)
+        for (int i = 0; i < dp; i++) {
+            double w = am[j * dp + i];
+            if (w <= 0) continue;
+            double f[3] = { 1, (i + 0.5 - h) / h, (j + 0.5 - h) / h };
+            for (int p = 0; p < 3; p++) {
+                b[p] += w * f[p] * e[j * dp + i];
+                for (int q = 0; q < 3; q++) S[p][q] += w * f[p] * f[q];
+            }
+        }
+    /* 3×3 por Cramer */
+    double d = S[0][0] * (S[1][1] * S[2][2] - S[1][2] * S[2][1]) - S[0][1] * (S[1][0] * S[2][2] - S[1][2] * S[2][0]) +
+               S[0][2] * (S[1][0] * S[2][1] - S[1][1] * S[2][0]);
+    if (fabs(d) < 1e-12) return;
+    double c[3];
+    for (int k = 0; k < 3; k++) {
+        double M[3][3];
+        memcpy(M, S, sizeof M);
+        for (int p = 0; p < 3; p++) M[p][k] = b[p];
+        c[k] = (M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) +
+                M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0])) / d;
+    }
+    for (int j = 0; j < dp; j++)
+        for (int i = 0; i < dp; i++)
+            e[j * dp + i] -= (float)(c[0] + c[1] * (i + 0.5 - h) / h + c[2] * (j + 0.5 - h) / h);
+}
+
+/* La rugosidad: ruido blanco suavizado con una gaussiana de ancho scale·dp píxeles (en frecuencia, sobre una grilla
+ * periódica del doble de la pupila para que los bordes no se toquen), sin pistón ni inclinación, con RMS rms. */
+static int roughness(float *e, const float *am, int dp, double rms, double scale, int seed)
+{
+    int n = 1;
+    while (n < 2 * dp) n <<= 1;
+    float *d = calloc((size_t)2 * n * n, sizeof(float));
+    if (!d) return -1;
+    TsRng rg;
+    ts_rng_seed(&rg, (unsigned long long)seed + 77);
+    for (size_t k = 0; k < (size_t)n * n; k++) d[2 * k] = (float)ts_rng_gauss(&rg);
+    if (pm_fft2d(d, n, n, 0)) { free(d); return -1; }
+    double sg = scale * dp / 2;             /* desvío de la gaussiana, píxeles */
+    if (sg < 0.5) sg = 0.5;
+    for (int y = 0; y < n; y++)
+        for (int x = 0; x < n; x++) {
+            double fx = (x <= n / 2 ? x : x - n) / (double)n, fy = (y <= n / 2 ? y : y - n) / (double)n;
+            double g = exp(-2 * M_PI * M_PI * sg * sg * (fx * fx + fy * fy));
+            size_t k = 2 * ((size_t)y * n + x);
+            d[k] *= (float)g;
+            d[k + 1] *= (float)g;
+        }
+    if (pm_fft2d(d, n, n, 1)) { free(d); return -1; }
+    for (int j = 0; j < dp; j++)
+        for (int i = 0; i < dp; i++) e[j * dp + i] = d[2 * ((size_t)j * n + i)];
+    free(d);
+    ts_remove_tilt(e, am, dp);
+    double s2 = 0, sw = 0;
+    for (int k = 0; k < dp * dp; k++) { s2 += am[k] * e[k] * e[k]; sw += am[k]; }
+    double f = s2 > 0 ? rms / sqrt(s2 / sw) : 0;
+    for (int k = 0; k < dp * dp; k++) e[k] *= (float)f;
+    return 0;
+}
+
+/* La zona y las corrientes del tubo (ver TsAberr), en ondas, sin pistón ni inclinación. ρ y θ como en la pupila. */
+static void zone_tube(float *e, const float *am, int dp, const TsAberr *a)
+{
+    double h = dp / 2.0, ta = a->tube_angle * M_PI / 180, w = a->zone_w > 0.005 ? a->zone_w : 0.005;
+    for (int j = 0; j < dp; j++)
+        for (int i = 0; i < dp; i++) {
+            double x = (i + 0.5 - h) / h, y = (j + 0.5 - h) / h, rho = sqrt(x * x + y * y), th = atan2(y, -x), v = 0;
+            if (rho > 1) rho = 1;
+            if (a->zone_h != 0) {
+                double t = (rho - a->zone_r) / w;
+                v += a->zone_h * exp(-t * t);
+            }
+            if (a->tube_pv != 0) {
+                /* una lámina de aire tibio contra la pared: el frente se adelanta cerca del borde de ese lado */
+                double u = rho * cos(th - ta), t = (1 - u) / 0.32;
+                v += a->tube_pv * exp(-t * t);
+            }
+            e[j * dp + i] = (float)v;
+        }
+    ts_remove_tilt(e, am, dp);
+}
+
 /* ¿El punto (x, y) de la pupila (radio 1) deja pasar la luz? */
 static int clear(const TsScope *s, double x, double y)
 {
@@ -188,6 +320,19 @@ int ts_pupil_make(TsPupil *p, const TsScope *s, const TsAberr *a, int dp)
             sw += am * w;
         }
     p->sum = sum;
+    if (a && ts_aberr_has_surface(a)) {
+        float *e = malloc(sizeof(float) * (size_t)dp * dp);
+        if (!e) { ts_pupil_free(p); return -1; }
+        if (a->zone_h != 0 || a->tube_pv != 0) {
+            zone_tube(e, p->amp, dp, a);
+            for (int k = 0; k < dp * dp; k++) { p->wave[k] += e[k]; sw += p->amp[k] * e[k]; }
+        }
+        if (a->rough_rms > 0) {
+            if (roughness(e, p->amp, dp, a->rough_rms, a->rough_scale, a->rough_seed)) { free(e); ts_pupil_free(p); return -1; }
+            for (int k = 0; k < dp * dp; k++) { p->wave[k] += e[k]; sw += p->amp[k] * e[k]; }
+        }
+        free(e);
+    }
     double mean = sum > 0 ? sw / sum : 0, s2 = 0, lo = 1e300, hi = -1e300;
     for (int k = 0; k < dp * dp; k++) {
         if (p->amp[k] <= 0) { p->wave[k] = 0; continue; }

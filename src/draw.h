@@ -5,12 +5,14 @@
 #define TS_DRAW_H
 
 #include <cairo.h>
+#include <stddef.h>
 #include "sim.h"
 #include "../core/stfit.h"
 #include "../core/seeing.h"
 
-enum { V_FOCUS, V_STARTEST, V_WAVE, V_MTF, V_EE, V_FIT, V_N };
-/* "focus", "startest", "wavefront", "mtf", "ee", "fit" (V_FIT: solo en los star tests: imagen, modelo y diferencia) */
+enum { V_FOCUS, V_STARTEST, V_WAVE, V_MTF, V_EE, V_FIT, V_RONCHI, V_N };
+/* "focus", "startest", "wavefront", "mtf", "ee", "fit", "ronchi" (V_FIT: solo en los star tests: imagen, modelo y
+ * diferencia; V_RONCHI: los Ronchigramas a los dos lados del foco y el Foucault en foco) */
 extern const char *const V_KEYS[V_N];
 enum { ST_LINEAR, ST_GAMMA, ST_LOG, ST_N };
 
@@ -23,10 +25,14 @@ typedef struct {
     int    interferogram;   /* frente de onda: mapa de colores o franjas */
     double fringes;         /* franjas de inclinación del interferograma */
     int    show_xy;         /* MTF: también los cortes en x e y */
+    double ronchi_lpmm;     /* la red de Ronchi: líneas por mm… */
+    double ronchi_bands;    /* …y a qué distancia del foco se pone: tantas líneas sobre la pupila */
     int    print;           /* para papel (el PDF): fondo blanco y tinta oscura; las estrellas, sobre negro */
 } DrawOpts;
 
 void draw_opts_default(DrawOpts *o);
+/* La luz, el objetivo, la atmósfera y la doble de una simulación, en un renglón (vacío si no hay nada de eso). */
+void draw_sim_conditions(const Sim *s, char *out, size_t n);
 void draw_view(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o);
 /* La pupila del telescopio vista de frente (obstrucción y araña), para las fichas y el editor. */
 void draw_pupil(cairo_t *cr, double cx, double cy, double r, const TsScope *sc, int night);

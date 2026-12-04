@@ -419,6 +419,28 @@ int ts_report_simulation(const char *path, const TsStudy *st, const Sim *s, cons
         put(cr, "Sans 7.5", b, x2 + 4, y2 + 2, 0);
         y2 += 12;
     }
+    {
+        const TsAberr *ab = &s->ab;
+        char b[200];
+        dim(cr);
+        if (ab->zone_h != 0) {
+            snprintf(b, sizeof b, _("zona %+.3f λ P-V en %.0f %% del radio, ancho %.0f %%"), ab->zone_h,
+                     100 * ab->zone_r, 100 * ab->zone_w);
+            put(cr, "Sans 7.5", b, x2 + 4, y2 + 2, 0);
+            y2 += 12;
+        }
+        if (ab->rough_rms > 0) {
+            snprintf(b, sizeof b, _("rugosidad %.3f λ RMS, ondulaciones de %.0f %% de D"), ab->rough_rms,
+                     100 * ab->rough_scale);
+            put(cr, "Sans 7.5", b, x2 + 4, y2 + 2, 0);
+            y2 += 12;
+        }
+        if (ab->tube_pv != 0) {
+            snprintf(b, sizeof b, _("corrientes del tubo %.3f λ P-V, del lado de %.0f°"), ab->tube_pv, ab->tube_angle);
+            put(cr, "Sans 7.5", b, x2 + 4, y2 + 2, 0);
+            y2 += 12;
+        }
+    }
     y = fmax(y1, y2) + 14;
     view(&d, M, y, CW, BOTTOM - y, s, base, V_STARTEST);
 
@@ -431,11 +453,18 @@ int ts_report_simulation(const char *path, const TsStudy *st, const Sim *s, cons
     /* Página 3: MTF y energía encerrada, y las notas */
     next_page(&d);
     y = mtf_ee(&d, TOP, 318, s, base) + 14;
+    /* Página 4: Ronchi y Foucault */
+    next_page(&d);
+    view(&d, M, TOP, CW, 400, s, base, V_RONCHI);
+    y = TOP + 400 + 14;
     notes(cr, y, _("La imagen de la estrella se calcula por difracción de Fraunhofer (FFT de la pupila) con "
                    "las aberraciones como polinomios de Zernike normalizados de Noll; cada imagen se "
                    "normaliza al pico de la imagen perfecta de la misma pupila, así que el máximo en foco "
                    "es la razón de Strehl. El desenfoque del star test es W020 en ondas P-V: "
-                   "Δz = 8·N²·λ·W020."), st->notes);
+                   "Δz = 8·N²·λ·W020. Con luz blanca se suman nueve longitudes de onda (ojo CIE 1931 o cámara "
+                   "color); el objetivo trazado agrega por color el desenfoque y la esférica del diseño. La "
+                   "turbulencia: pantallas de Kolmogorov (un cuadro) o la MTF atmosférica de Fried (exposición "
+                   "larga, o recentrada). Ronchi y Foucault, con rayos geométricos."), st->notes);
     return doc_end(&d, sf);
 }
 

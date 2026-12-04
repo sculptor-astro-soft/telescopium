@@ -58,7 +58,7 @@ static void usage(void)
              "  --lambda NM           longitud de onda (550)\n"
              "  --star-defocus W      desenfoque del star test, ondas P-V (5)\n"
              "  --png ARCHIVO         la vista en PNG\n"
-             "  --view V              focus, startest, wavefront, mtf o ee (startest)\n"
+             "  --view V              focus, startest, wavefront, mtf, ee o ronchi (startest)\n"
              "  --size ANCHOxALTO     tamaño del PNG (1000x640)\n"
              "  --zoom R              medio campo de la imagen en foco, λ/D (5)\n"
              "  --stretch S           linear, gamma o log (gamma)\n"
@@ -102,6 +102,18 @@ static void usage(void)
              "  --qe Q  --read-noise E   la cámara (0,5 y 2 e⁻, una CMOS color)\n"
              "  --exposures A,B,C     segundos (1,30,300)\n"
              "  --diagonal D          none, dielectric, enhanced, aluminum o prism (dielectric)\n"));
+    printf("%s", _("\nMás de la simulación (--sim), como en Aberrator:\n"
+             "  --zone H[,R,A]        una zona: alto en ondas P-V, radio y medio ancho (0,7 y 0,06 del radio)\n"
+             "  --roughness RMS[,T,N] rugosidad en ondas RMS, tamaño de las ondulaciones (0,08 de D) y n.º\n"
+             "  --tube PV[,G]         corrientes en el tubo, ondas P-V, del lado de G grados (90)\n"
+             "  --light L             mono, visual o rgb: una λ, o luz blanca como la ve el ojo o una cámara color\n"
+             "  --traced  --ideal     el objetivo trazado con rayos según el tipo (su color y su esférica), o ideal\n"
+             "  --glasses A,B         los vidrios del refractor trazado (N-BK7,F2; S-FPL53,S-BSM2 en el apo)\n"
+             "  --seeing S            seeing a 500 nm en ″ (0: sin atmósfera; --clear-sky lo saca)\n"
+             "  --exposure E          short (un cuadro), long o stacked (larga recentrada, como un apilado)\n"
+             "  --frame N             otro cuadro instantáneo de la turbulencia\n"
+             "  --double S[,DM,AP]    una doble: separación ″, Δm y ángulo de posición (--single la saca)\n"
+             "  --ronchi L[,N]        la red de Ronchi: líneas/mm y líneas sobre la pupila (4 y 4), con --view ronchi\n"));
     printf("%s", _("\nUn sistema óptico (--system ARCHIVO.json, o una plantilla):\n"
                    "  --templates           las plantillas\n"
                    "  --template T          singlet, doublet, doublet-air, ed-doublet, sphere, newtonian, cassegrain, rc,\n"
@@ -176,9 +188,17 @@ static void report(const Sim *s)
         if (TS_AB_HAS_ANGLE[k]) printf(_("  a %.0f°"), s->ab.angle[k]);
         printf("\n");
     }
+    const TsAberr *a = &s->ab;
+    if (a->zone_h != 0) printf(_("  zona de %+.3f ondas P-V en %.2f del radio (ancho %.2f)\n"), a->zone_h, a->zone_r, a->zone_w);
+    if (a->rough_rms > 0) printf(_("  rugosidad de %.3f ondas RMS, ondulaciones de %.2f del diámetro\n"), a->rough_rms, a->rough_scale);
+    if (a->tube_pv != 0) printf(_("  corrientes en el tubo: %.3f ondas P-V del lado de %.0f°\n"), a->tube_pv, a->tube_angle);
+    char cond[640];
+    draw_sim_conditions(s, cond, sizeof cond);
+    if (cond[0]) printf("  %s\n", cond);
     printf(_("Frente de onda: P-V %.4f ondas (λ/%.1f), RMS %.4f ondas (λ/%.1f)\n"), s->pup.pv,
            s->pup.pv > 1e-9 ? 1 / s->pup.pv : INFINITY, s->pup.rms, s->pup.rms > 1e-9 ? 1 / s->pup.rms : INFINITY);
-    printf(_("Strehl %.4f (Maréchal %.4f)\n"), s->strehl, s->marechal);
+    if (sim_poly(s) || s->cond.design || s->r0_mm > 0) printf(_("Strehl %.4f (en foco, con todo lo de arriba)\n"), s->strehl);
+    else printf(_("Strehl %.4f (Maréchal %.4f)\n"), s->strehl, s->marechal);
     printf(_("Energía encerrada: 50 %% en %.2f λ/D (%.3f″), 80 %% en %.2f λ/D (%.3f″)\n"), s->ee50, s->ee50 * sim_lambda_d(s),
            s->ee80, s->ee80 * sim_lambda_d(s));
     printf(_("Star test a ±%.1f ondas: ±%.3f mm en el enfocador\n"), s->defocus, sim_focus_shift(s));
@@ -197,6 +217,7 @@ static int cmd_sim(int argc, char **argv)
     s.lambda_nm = st.lambda_nm;
     s.defocus = st.defocus;
     s.ab = st.ab;
+    s.cond = st.cond;
     TsScopes l;
     ts_scopes_load_all(&l);
     int k = st.instrument[0] ? find_scope(&l, st.instrument) : -1;
@@ -212,7 +233,7 @@ static int cmd_sim(int argc, char **argv)
 #define OPT(name) (!strcmp(a, name) && v && (++i, 1))
         if (!strcmp(a, "--sim")) continue;
         else if (!strcmp(a, "--pv")) pv = 1;
-        else if (!strcmp(a, "--perfect")) { ts_aberr_zero(&s.ab); }
+        else if (!strcmp(a, "--perfect")) { ts_aberr_zero(&s.ab); ts_cond_default(&s.cond); }
         else if (!strcmp(a, "--interferogram")) o.interferogram = 1;
         else if (!strcmp(a, "--night")) o.night = 1;
         else if (OPT("--instrument")) {
@@ -231,6 +252,57 @@ static int cmd_sim(int argc, char **argv)
         else if (OPT("--lambda")) s.lambda_nm = num(v);
         else if (OPT("--star-defocus")) s.defocus = fabs(num(v));
         else if (OPT("--turned-edge-start")) s.ab.tde_start = num(v);
+        else if (OPT("--zone")) {            /* ALTO[,RADIO[,ANCHO]] */
+            double x[3] = { 0, s.ab.zone_r, s.ab.zone_w };
+            sscanf(v, "%lf,%lf,%lf", &x[0], &x[1], &x[2]);
+            s.ab.zone_h = x[0]; s.ab.zone_r = x[1]; s.ab.zone_w = x[2];
+        }
+        else if (OPT("--roughness")) {       /* RMS[,ESCALA[,SEMILLA]] */
+            double x[3] = { 0, s.ab.rough_scale, s.ab.rough_seed };
+            sscanf(v, "%lf,%lf,%lf", &x[0], &x[1], &x[2]);
+            s.ab.rough_rms = x[0]; s.ab.rough_scale = x[1]; s.ab.rough_seed = (int)x[2];
+        }
+        else if (OPT("--tube")) {            /* P-V[,ÁNGULO] */
+            double x[2] = { 0, s.ab.tube_angle };
+            sscanf(v, "%lf,%lf", &x[0], &x[1]);
+            s.ab.tube_pv = x[0]; s.ab.tube_angle = x[1];
+        }
+        else if (OPT("--light")) {
+            int f = -1;
+            for (int j = 0; j < TS_SPEC_N; j++) if (!strcmp(v, TS_SPEC_KEYS[j])) f = j;
+            if (f < 0) { fprintf(stderr, _("telescopium: --light es mono, visual o rgb\n")); return 1; }
+            s.cond.spectrum = f;
+        }
+        else if (!strcmp(a, "--traced")) s.cond.design = 1;
+        else if (!strcmp(a, "--ideal")) s.cond.design = 0;
+        else if (OPT("--glasses")) {
+            char g1[64] = "", g2[64] = "";
+            sscanf(v, "%63[^,],%63s", g1, g2);
+            snprintf(s.cond.glass1, sizeof s.cond.glass1, "%s", g1);
+            snprintf(s.cond.glass2, sizeof s.cond.glass2, "%s", g2);
+            s.cond.design = 1;
+        }
+        else if (OPT("--seeing")) s.cond.seeing = num(v);
+        else if (OPT("--exposure")) {
+            int f = -1;
+            for (int j = 0; j < TS_EXP_N; j++) if (!strcmp(v, TS_EXP_KEYS[j])) f = j;
+            if (f < 0) { fprintf(stderr, _("telescopium: --exposure es short, long o stacked\n")); return 1; }
+            s.cond.exposure = f;
+        }
+        else if (OPT("--frame")) s.cond.seed = atoi(v);
+        else if (OPT("--double")) {          /* SEP[,ΔMAG[,AP]] */
+            double x[3] = { 0, s.cond.dmag, s.cond.pa };
+            sscanf(v, "%lf,%lf,%lf", &x[0], &x[1], &x[2]);
+            s.cond.object = x[0] > 0 ? TS_OBJ_DOUBLE : TS_OBJ_STAR;
+            s.cond.sep = x[0]; s.cond.dmag = x[1]; s.cond.pa = x[2];
+        }
+        else if (!strcmp(a, "--single")) s.cond.object = TS_OBJ_STAR;
+        else if (!strcmp(a, "--clear-sky")) s.cond.seeing = 0;
+        else if (OPT("--ronchi")) {          /* LÍNEAS/MM[,LÍNEAS EN LA PUPILA] */
+            double x[2] = { o.ronchi_lpmm, o.ronchi_bands };
+            sscanf(v, "%lf,%lf", &x[0], &x[1]);
+            o.ronchi_lpmm = x[0]; o.ronchi_bands = x[1];
+        }
         else if (OPT("--png")) png = v;
         else if (OPT("--pdf")) pdf = v;
         else if (OPT("--title")) title = v;
@@ -275,6 +347,7 @@ static int cmd_sim(int argc, char **argv)
         ts_study_new(&st, TS_STUDY_SIM, &s.scope);
         snprintf(st.name, sizeof st.name, "%s", title ? title : _("Simulación de difracción"));
         st.ab = s.ab;
+        st.cond = s.cond;
         st.lambda_nm = s.lambda_nm;
         st.defocus = s.defocus;
         if (!ts_report_simulation(pdf, &st, &s, &o)) { fprintf(stderr, "telescopium: %s\n", pdf); err = 1; }
@@ -770,6 +843,8 @@ int ts_cli_run(int argc, char **argv)
         if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); return 0; }
         if (!strcmp(argv[i], "--version")) { printf("Sculptor Telescopium %s\n", TS_VERSION); return 0; }
         if (!strcmp(argv[i], "--list")) return cmd_list();
+        /* el primer comando manda: --sim también tiene --seeing (la turbulencia simulada) */
+        if (!strcmp(argv[i], "--sim")) return cmd_sim(argc, argv);
         if (!strcmp(argv[i], "--startest")) return cmd_startest(argc, argv);
         if (!strcmp(argv[i], "--seeing")) return cmd_seeing(argc, argv);
         if (!strcmp(argv[i], "--sheet")) return cmd_sheet(argc, argv);

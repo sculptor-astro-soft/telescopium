@@ -72,7 +72,25 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
     enfocador), al lado del mismo telescopio sin aberraciones;
   - **el frente de onda**, en colores o como **interferograma** con franjas de inclinación;
   - **la MTF** (promedio y cortes en x e y), contra la pupila perfecta y la abertura sin obstrucción;
-  - **la energía encerrada**, con los radios del 50 y del 80 %.
+  - **la energía encerrada**, con los radios del 50 y del 80 %;
+  - **Ronchi y Foucault**: la red de Ronchi a los dos lados del foco (líneas por mm y cuántas sobre la pupila) y la
+    cuchilla de Foucault en el foco, con rayos geométricos, junto a la óptica perfecta.
+
+    ![Ronchi y Foucault de un newtoniano 200/1200 con esférica y una zona](docs/captura-ronchi.png)
+- **Como en Aberrator**, además de los términos de Zernike:
+  - **errores de la superficie**: una **zona** (un anillo levantado o hundido, con su radio y su ancho), **rugosidad**
+    al azar (RMS y tamaño de las ondulaciones) y **corrientes en el tubo** (aire tibio contra una pared);
+  - **luz blanca**: nueve longitudes de onda con la sensibilidad del ojo (CIE 1931) o de una **cámara color**, y la
+    imagen **en color**; con el **objetivo trazado con rayos** según el tipo (el mismo trazador de los sistemas
+    ópticos), un acromático muestra su espectro secundario según el par de vidrios, un apocromático su residuo, y un
+    Schmidt-Cassegrain o un Maksutov el color de su corrector. El Strehl pasa a ser el policromático;
+  - **atmósfera**: el seeing en segundos de arco, como **un cuadro instantáneo** (una pantalla de fase de Kolmogorov,
+    con «otro cuadro» o la tecla T), una **exposición larga** o una **larga recentrada** como un apilado planetario;
+    en foco y en el star test;
+  - **estrellas dobles**: separación, diferencia de magnitud y ángulo de posición, con la caída de brillo entre las
+    dos y los límites de Rayleigh, Dawes y Sparrow.
+
+![Un acromático 102/660 en luz blanca: el color del star test y la estrella en foco](docs/captura-color.png)
 - **Características del instrumento** (Instrumentos → *Características…*, o la tecla C): la ficha de una página con
   todo lo que se puede calcular de un telescopio, en la ventana y en PDF. **Resolución** (Rayleigh, Dawes, Sparrow),
   disco de Airy, primer cero, energía en el disco y primer anillo según la obstrucción; **la luz que junta** respecto
@@ -110,8 +128,8 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
   teclas y los cuatro idiomas de la familia (Preferencias → Idioma).
 
 Lo que viene:
-- **0.2** — cromatismo (focos por longitud de onda, mezcla en V o RGB, espectro secundario de un acromático, residuo
-  de un apocromático) y turbulencia (pantallas de fase de Kolmogorov con r₀); planetas y dobles simulados.
+- **0.2** — ~~cromatismo, turbulencia y dobles~~ (ya está, con lo demás de Aberrator); falta: **planetas** simulados
+  (sintéticos o una imagen propia) con distintas aberturas, aberraciones y seeing.
 - **0.3** — ~~análisis del star test con imágenes reales~~ (adelantado: ya está).
 - **0.4** — ~~seeing con videos cortos de estrella~~ (adelantado: ya está). V y τ₀ salen de un solo video cuando la
   cámara da bastantes cuadros por segundo (≳ 8/D: 100 fps con 80 mm); el modo de dos exposiciones de la app queda
@@ -130,6 +148,10 @@ telescopium --sim --aperture 200 --focal 1200 --type newtonian --coma 0.05 --com
 telescopium --sim --instrument C8 --astigmatism 0.06 --view wavefront --interferogram --png franjas.png
 telescopium --sim --instrument C8 --mtf mtf.csv --ee energia.csv
 telescopium --sim --instrument Refractor --spherical 0.07 --pdf informe.pdf --title "Mi refractor"
+telescopium --sim --type achromat --aperture 102 --focal 660 --light visual --traced --view startest --png color.png
+                                                    # el star test en luz blanca, con el color del doblete
+telescopium --sim --instrument C8 --seeing 1.5 --exposure short --frame 3 --double 0.9,0.5,60 --view focus --png doble.png
+telescopium --sim --type newtonian --aperture 200 --focal 1200 --spherical 0.12 --zone 0.1,0.75 --view ronchi --png ronchi.png
 telescopium --startest extra.png intra.png --instrument Refractor --pixel 1.45 --pdf startest.pdf --save
                                                     # el star test: los números, el informe y el estudio
 telescopium --seeing achernar.ser --instrument Refractor --pixel 1.45 --exp 4 --star Achernar --pdf seeing.pdf --save
@@ -219,6 +241,10 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
   datos de refractiveindex.info (M. Polyanskiy, dominio público CC0); `tools/vidrios/generar.py` arma
   `core/glass_data.c`. Las convenciones del trazado de rayos, las de OSLO y Zemax; los ejemplos de diagramas de
   puntos, de V. Sacek, *Notes on amateur telescope optics* (telescope-optics.net).
+- Las pantallas de turbulencia, por FFT con subarmónicos (Lane, Glindemann y Dainty 1992; Johansson y Gavel 1994;
+  J. D. Schmidt, *Numerical simulation of optical wave propagation*, 2010); la exposición larga, con la MTF de
+  Fried (1966). Las funciones de igualación del color, CIE 1931. La idea de la superficie, la atmósfera, las dobles y
+  el Ronchi en el simulador, de *Aberrator* 3 de Cor Berrevoets.
 - FFT 2D de Photometria (por Planetographia); lector de JSON de Uranographia; perfil del observador compartido de
   Ephemerides.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
