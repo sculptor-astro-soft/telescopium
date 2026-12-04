@@ -3197,3 +3197,42 @@ msgstr "_New ▾"
 #: src/studies_ui.c:458
 msgid "_Renombrar…"
 msgstr "_Rename…"
+
+#: src/about.c
+#, c-format
+msgid "Acerca de %s"
+msgstr "About %s"
+
+#: src/about.c
+#, c-format
+msgid "versión %s"
+msgstr "version %s"
+
+#: src/about.c
+msgid "Desarrollo"
+msgstr "Development"
+
+#: src/about.c
+msgid "Código fuente"
+msgstr "Source code"
+
+#: src/about.c
+msgid "Apoyá el desarrollo"
+msgstr "Support its development"
+
+#: src/about.c
+msgid "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
+msgstr "It is free software (GPL v3 or later): free of charge, and it will stay that way. If you find it useful, you can support its development with a voluntary contribution."
+
+#: src/about.c
+msgid "Contribuir con PayPal"
+msgstr "Contribute with PayPal"
+
+#: src/about.c
+#, c-format
+msgid "Los programas de %s"
+msgstr "The programs of %s"
+
+#: src/about.c
+msgid "Óptica del telescopio y seeing: análisis del star test, simulación óptica y medición del seeing, para cualquier telescopio. La hermana de escritorio de Star Test Analyzer y Seeing Analyzer.\n\nLa imagen de la estrella se calcula por difracción de Fraunhofer (FFT de la pupila), con los polinomios de Zernike normalizados de Noll."
+msgstr "Telescope optics and seeing: star test analysis, optical simulation and seeing measurement, for any telescope. The desktop sister of Star Test Analyzer and Seeing Analyzer.\n\nThe star image is computed by Fraunhofer diffraction (FFT of the pupil), with Noll-normalised Zernike polynomials."

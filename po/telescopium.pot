@@ -2969,3 +2969,42 @@ msgstr ""
 #: src/studies_ui.c:458
 msgid "_Renombrar…"
 msgstr ""
+
+#: src/about.c
+#, c-format
+msgid "Acerca de %s"
+msgstr ""
+
+#: src/about.c
+#, c-format
+msgid "versión %s"
+msgstr ""
+
+#: src/about.c
+msgid "Desarrollo"
+msgstr ""
+
+#: src/about.c
+msgid "Código fuente"
+msgstr ""
+
+#: src/about.c
+msgid "Apoyá el desarrollo"
+msgstr ""
+
+#: src/about.c
+msgid "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
+msgstr ""
+
+#: src/about.c
+msgid "Contribuir con PayPal"
+msgstr ""
+
+#: src/about.c
+#, c-format
+msgid "Los programas de %s"
+msgstr ""
+
+#: src/about.c
+msgid "Óptica del telescopio y seeing: análisis del star test, simulación óptica y medición del seeing, para cualquier telescopio. La hermana de escritorio de Star Test Analyzer y Seeing Analyzer.\n\nLa imagen de la estrella se calcula por difracción de Fraunhofer (FFT de la pupila), con los polinomios de Zernike normalizados de Noll."
+msgstr ""
