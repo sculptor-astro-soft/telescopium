@@ -46,7 +46,7 @@ APP  = telescopium
 # (el perfil del observador compartido); optics y scopes son propios.
 CORE = core/fft.o core/json.o core/jsonw.o core/profile.o core/optics.o core/scopes.o core/studies.o \
        core/image.o core/ser.o core/ststack.o core/stfit.o core/seeing.o core/sheet.o
-SRC  = src/settings.o src/sim.o src/draw.o src/report.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o \
+SRC  = src/settings.o src/sim.o src/draw.o src/report.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/about.o src/sculptor_icons.o \
        src/tp_icons.o src/studies_ui.o src/imgload.o src/sttext.o src/startest_ui.o src/seeing_ui.o src/sheet_ui.o src/i18n.o src/app.o
 
 all: $(APP) $(MO)
