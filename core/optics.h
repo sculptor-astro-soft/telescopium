@@ -32,6 +32,11 @@ typedef struct {
     double vane_angle;      /* ángulo del primer brazo, en grados */
     char   camera[64];      /* la cámara que se usa con este telescopio (para la escala de placa) */
     double pixel_um;        /* tamaño del píxel; 0 si no hay cámara */
+    /* la luz que llega: espejos (con su reflectividad) y superficies vidrio-aire (con su transmisión) */
+    int    mirrors;         /* espejos en el camino (sin el diagonal) */
+    double reflect;         /* reflectividad de cada espejo (0,89 aluminio común; 0,94–0,97 mejorado; 0,99 dieléctrico) */
+    int    glass;           /* superficies vidrio-aire (lentes, placa correctora, menisco) */
+    double transmit;        /* transmisión de cada una (0,96 sin tratamiento; 0,985 simple; 0,995 multicapa) */
 } TsScope;
 
 /* Un telescopio de 80 mm f/15 sin nombre, refractor acromático. */

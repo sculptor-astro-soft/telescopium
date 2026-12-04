@@ -739,3 +739,183 @@ int ts_report_seeing(const char *path, const TsStudy *st, const TsSeePlot *p, co
     see_view(&d, M + hw + 12, TOP + hh + 12, hw, hh, r, p, base, SP_STACKS);
     return doc_end(&d, sf);
 }
+
+/* ---------- la ficha del instrumento ---------- */
+
+static void sheet_body(Doc *d, int page, const TsScope *sc, const TsSheetIn *in, const TsSheet *h, const Sim *perfect,
+                       const DrawOpts *base)
+{
+    cairo_t *cr = d->cr;
+    char v[16][96];
+    const char *rows[32];
+    int n = 0;
+    double colw = (CW - 18) / 2;
+    if (page == 0) {
+        Card c[4];
+        c[0].label = _("Resolución (Dawes)");
+        snprintf(c[0].value, sizeof c[0].value, "%.2f″", h->dawes);
+        snprintf(c[0].note, sizeof c[0].note, _("Rayleigh %.2f″"), h->rayleigh);
+        c[1].label = _("Luz respecto del ojo");
+        snprintf(c[1].value, sizeof c[1].value, "%.0f×", h->gain);
+        snprintf(c[1].note, sizeof c[1].note, _("%+.1f magnitudes"), h->gain_mag);
+        c[2].label = _("Magnitud límite visual");
+        snprintf(c[2].value, sizeof c[2].value, "%.1f", h->mlim_vis);
+        snprintf(c[2].note, sizeof c[2].note, _("ojo entrenado: %.1f"), h->mlim_vis_trained);
+        c[3].label = _("Con la cámara");
+        snprintf(c[3].value, sizeof c[3].value, "%.1f", h->mlim_ccd[SH_NEXP - 1]);
+        snprintf(c[3].note, sizeof c[3].note, _("%.0f s, señal/ruido %.0f"), in->exp_s[SH_NEXP - 1], in->snr);
+        double y = cards(cr, TOP, c, 4) + 22;
+
+        ROW(_("Tipo"), "%s", _(TS_TYPE_NAMES[sc->type]));
+        ROW(_("Abertura, focal"), "%.0f / %.0f mm, f/%.1f", sc->aperture, sc->focal, h->N);
+        if (sc->obstruction > 0) ROW(_("Obstrucción"), _("%.0f %% (área %.0f %%)"), 100 * sc->obstruction, 100 * h->obs_area);
+        else ROW(_("Obstrucción"), "—");
+        if (sc->vanes > 0) ROW(_("Araña"), _("%d × %.1f mm (área %.1f %%)"), sc->vanes, sc->vane_mm, 100 * h->spider_area);
+        else ROW(_("Araña"), "—");
+        if (sc->mirrors) ROW(_("Espejos"), _("%d × %.0f %%"), sc->mirrors, 100 * sc->reflect);
+        else ROW(_("Espejos"), "—");
+        if (sc->glass) ROW(_("Superficies de vidrio"), _("%d × %.1f %%"), sc->glass, 100 * sc->transmit);
+        else ROW(_("Superficies de vidrio"), "—");
+        ROW(_("Transmisión"), _("%.0f %% (visual %.0f %%)"), 100 * h->T, 100 * h->T_vis);
+        ROW(_("Abertura equivalente"), _("%.0f mm libres"), h->D_eq);
+        ROW(_("Escala en el foco"), "%.1f″/mm", h->plate_scale);
+        double y1 = table(cr, M, y, colw, _("El instrumento"), rows, n);
+        n = 0;
+        ROW(_("Rayleigh"), "%.2f″", h->rayleigh);
+        ROW(_("Dawes"), "%.2f″", h->dawes);
+        ROW(_("Sparrow"), "%.2f″", h->sparrow);
+        ROW(_("Disco de Airy"), _("radio %.2f″ = %.1f µm"), h->airy_as, h->airy_um);
+        ROW(_("Primer cero"), "%.3f λ/D", h->first_zero);
+        ROW(_("Energía en el disco"), "%.1f %%", 100 * h->ee_core);
+        ROW(_("Primer anillo"), _("%.1f %% del pico"), 100 * h->ring1);
+        ROW(_("Pico relativo"), _("%.0f %% de la abertura libre"), 100 * h->peak_rel);
+        if (h->ca_index > 0) ROW(_("Índice CA"), _("%.1f (%s)"), h->ca_index, h->ca_index >= 5 ? _("color casi nulo") : h->ca_index >= 3 ? _("color leve") : _("color notable"));
+        if (h->coma_field_mm > 0) ROW(_("Campo sin coma"), _("%.1f mm de diámetro (%.0f″)"), h->coma_field_mm, h->coma_field_mm * h->plate_scale);
+        double y2 = table(cr, M + colw + 18, y, colw, _("Resolución y difracción"), rows, n);
+        y = fmax(y1, y2) + 14;
+
+        /* aumentos y oculares */
+        n = 0;
+        ROW(_("Mínimo útil"), _("%.0f× (pupila de %.0f mm)"), h->mag_min, in->eye_pupil);
+        ROW(_("Resolutivo"), "%.0f× – %.0f×", h->mag_res_lo, h->mag_res_hi);
+        ROW(_("Máximo útil"), _("%.0f× (pupila de 0,5 mm)"), h->mag_max);
+        y1 = table(cr, M, y, colw, _("Aumentos"), rows, n) + 6;
+        Col ec[4] = { { _("ocular"), 4, 0, 0 }, { _("aumento"), 120, 2, 0 }, { _("pupila"), 185, 2, 0 }, { _("campo"), colw - 4, 2, 0 } };
+        y1 = grid_head(cr, M, y1, colw, ec, 4);
+        for (int k = 0; k < SH_NEYE; k++) {
+            char cells[4][64];
+            snprintf(cells[0], 64, _("%.0f mm (%.0f°)"), h->eye_f[k], in->eyepiece_afov);
+            snprintf(cells[1], 64, "%.0f×", h->eye_mag[k]);
+            snprintf(cells[2], 64, "%.1f mm", h->eye_pupil[k]);
+            snprintf(cells[3], 64, "%.0f′", h->eye_field[k]);
+            int out = h->eye_mag[k] > h->mag_max || h->eye_pupil[k] > in->eye_pupil;
+            grid_row(cr, M, y1, colw, k, ec, 4, cells);
+            if (out) {
+                cairo_set_source_rgba(cr, 1, 1, 1, 0.55);
+                cairo_rectangle(cr, M, y1 - 10, colw, 13.5);
+                cairo_fill(cr);
+            }
+            y1 += 13.5;
+        }
+        /* la cámara */
+        n = 0;
+        ROW(_("Píxel"), h->cam_assumed ? _("%.2f µm (supuesto)") : "%.2f µm", h->cam_pixel);
+        ROW(_("Escala"), "%.3f″/px", h->cam_scale);
+        ROW(_("Muestreo"), _("%.2f px por λ/D"), h->px_per_lod);
+        ROW(_("Nyquist"), h->barlow_nyquist >= 1 ? _("f/%.1f (Barlow %.2g×)") : _("f/%.1f (reductor %.2g×)"), h->N_nyquist, h->barlow_nyquist);
+        ROW(_("Estrella (FWHM)"), _("%.2f″ con seeing de %.1f″"), h->fwhm_eff, in->seeing);
+        for (int k = 0; k < SH_NEXP; k++) {
+            static char lab[SH_NEXP][48];
+            snprintf(lab[k], sizeof lab[k], _("Magnitud a %.0f s"), in->exp_s[k]);
+            ROW(lab[k], "%.1f", h->mlim_ccd[k]);
+        }
+        y2 = table(cr, M + colw + 18, y, colw, _("Con la cámara"), rows, n);
+        y = fmax(y1, y2) + 14;
+
+        /* la Luna y los planetas */
+        y = section(cr, M, y, CW, _("Detalle en la Luna y los planetas (con el límite de Dawes)"));
+        Col pc[4] = { { "", 4, 0, 0 }, { _("diámetro aparente"), 230, 2, 0 }, { _("elementos de resolución"), 370, 2, 0 },
+                      { _("detalle mínimo"), CW - 4, 2, 0 } };
+        y = grid_head(cr, M, y, CW, pc, 4);
+        for (int k = 0; k < SH_NPLAN; k++) {
+            char cells[4][64];
+            snprintf(cells[0], 64, "%s", _(TS_PLANETS[k].name));
+            snprintf(cells[1], 64, k ? "%.1f″" : "%.0f″", TS_PLANETS[k].diam_as);
+            snprintf(cells[2], 64, "%.0f", h->plan_elems[k]);
+            snprintf(cells[3], 64, "%.1f km", h->plan_km[k]);
+            grid_row(cr, M, y, CW, k, pc, 4, cells);
+            y += 13.5;
+        }
+        y += 8;
+        char note[1400];
+        snprintf(note, sizeof note,
+                 _("Supuestos: magnitud límite a simple vista %.1f y pupila de %.0f mm; cielo de %.1f mag/″² y seeing de %.1f″; "
+                   "cámara con eficiencia cuántica %.0f %%, ruido de lectura %.1f e⁻ y una banda efectiva de %.0f Å, estrella "
+                   "medida en un radio de 0,68 FWHM. En la Luna, con ese seeing el detalle mínimo es de unos %.1f km. Los "
+                   "diámetros aparentes son típicos de buenas oposiciones (Venus, en elongación). El índice CA (relación "
+                   "focal sobre la abertura en pulgadas) y el campo sin coma (N³/90 mm) son reglas prácticas."),
+                 in->nelm, in->eye_pupil, in->sqm, in->seeing, 100 * in->qe, in->read_noise, in->band_A, h->moon_km_seeing);
+        dim(cr);
+        para(cr, M, y, CW, "Sans 7.5", note);
+    } else {
+        double hf = 300, hm = (BOTTOM - TOP - hf - 24) / 2;
+        view(d, M, TOP, CW, hf, perfect, base, V_FOCUS);
+        DrawOpts o = *base;
+        o.print = 1;
+        o.night = 0;
+        double w = 420, x = (PW - w) / 2;
+        cairo_save(cr);
+        cairo_rectangle(cr, x, TOP + hf + 12, w, hm);
+        cairo_clip(cr);
+        cairo_translate(cr, x, TOP + hf + 12);
+        draw_mtf_compare(cr, w, hm, sc->obstruction, &o);
+        cairo_restore(cr);
+        rule(cr);
+        cairo_set_line_width(cr, 0.6);
+        cairo_rectangle(cr, x, TOP + hf + 12, w, hm);
+        cairo_stroke(cr);
+        view(d, x, TOP + hf + hm + 24, w, hm, perfect, base, V_EE);
+    }
+}
+
+void ts_sheet_page(cairo_t *cr, int page, const TsScope *sc, const TsSheetIn *in, const TsSheet *sh, const Sim *perfect,
+                   const DrawOpts *base)
+{
+    Doc d;
+    memset(&d, 0, sizeof d);
+    d.cr = cr;
+    d.page = page + 1;
+    d.title = sc->name[0] ? sc->name : _("sin nombre");
+    d.kind = _("Características del instrumento");
+    time_t now = time(NULL);
+    struct tm tm;
+    localtime_r(&now, &tm);
+    strftime(d.stamp, sizeof d.stamp, "%Y-%m-%d %H:%M", &tm);
+    cairo_save(cr);
+    cairo_set_source_rgb(cr, 1, 1, 1);
+    cairo_rectangle(cr, 0, 0, PW, PH);
+    cairo_fill(cr);
+    header(&d);
+    sheet_body(&d, page, sc, in, sh, perfect, base);
+    footer(&d);
+    cairo_restore(cr);
+}
+
+int ts_report_sheet(const char *path, const TsScope *sc, const TsSheetIn *in, const TsSheet *sh, const Sim *perfect,
+                    const DrawOpts *base)
+{
+    cairo_surface_t *sf = cairo_pdf_surface_create(path, PW, PH);
+    if (cairo_surface_status(sf) != CAIRO_STATUS_SUCCESS) { cairo_surface_destroy(sf); return 0; }
+    cairo_pdf_surface_set_metadata(sf, CAIRO_PDF_METADATA_TITLE, sc->name);
+    cairo_pdf_surface_set_metadata(sf, CAIRO_PDF_METADATA_CREATOR, "Sculptor Telescopium " TS_VERSION);
+    cairo_t *cr = cairo_create(sf);
+    for (int p = 0; p < TS_SHEET_PAGES; p++) {
+        ts_sheet_page(cr, p, sc, in, sh, perfect, base);
+        cairo_show_page(cr);
+    }
+    cairo_destroy(cr);
+    cairo_surface_finish(sf);
+    int ok = cairo_surface_status(sf) == CAIRO_STATUS_SUCCESS;
+    cairo_surface_destroy(sf);
+    return ok;
+}

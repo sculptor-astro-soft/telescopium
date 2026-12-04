@@ -73,6 +73,19 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
   - **el frente de onda**, en colores o como **interferograma** con franjas de inclinación;
   - **la MTF** (promedio y cortes en x e y), contra la pupila perfecta y la abertura sin obstrucción;
   - **la energía encerrada**, con los radios del 50 y del 80 %.
+- **Características del instrumento** (Instrumentos → *Características…*, o la tecla C): la ficha de todo lo que se
+  puede calcular de un telescopio, en la ventana y en un PDF de dos páginas. **Resolución** (Rayleigh, Dawes,
+  Sparrow), disco de Airy en segundos y en micrones, primer cero, energía en el disco central y brillo del primer
+  anillo según la obstrucción; **la luz que junta** respecto del ojo, contando la obstrucción, la araña y las
+  pérdidas de cada espejo y de cada superficie de vidrio (y de la diagonal, en visual); **magnitud límite visual** y
+  **con la cámara** en tres exposiciones (1, 30 y 300 s, con el cielo, el seeing y el ruido de la cámara);
+  aumentos mínimo, resolutivo y máximo útil, con una tabla de oculares; muestreo de la cámara y el f/ de Nyquist;
+  el **detalle mínimo en la Luna y en los planetas**; el índice CA de los acromáticos y el campo sin coma de los
+  newtonianos; y en la segunda página **la figura de difracción ideal**, **la MTF ideal** con y sin obstrucción y
+  la energía encerrada.
+
+![La ficha de un refractor de 80 mm f/15](docs/captura-ficha.png)
+
 - **Números:** razón de **Strehl** (y la estimación de Maréchal), P-V y RMS del frente de onda, λ/D en segundos de
   arco, escala de placa de la cámara y muestreo (píxeles por λ/D, el f/ que pide Nyquist).
 - **Línea de comandos** sin ventana: el informe, cualquier vista en PNG y las curvas en CSV.
@@ -104,6 +117,8 @@ telescopium --startest extra.png intra.png --instrument Refractor --pixel 1.45 -
                                                     # el star test: los números, el informe y el estudio
 telescopium --seeing achernar.ser --instrument Refractor --pixel 1.45 --exp 4 --star Achernar --pdf seeing.pdf --save
                                                     # el seeing (la altura, con el lugar del perfil y la hora del SER)
+telescopium --sheet --instrument Refractor --pixel 1.45 --pdf ficha.pdf
+                                                    # las características del instrumento
 telescopium --startest extra.ser intra.ser --pixel 2.9 --barlow 2 --channel green --png ajuste.png
 ```
 
@@ -123,7 +138,8 @@ telescopium --startest extra.ser intra.ser --pixel 2.9 --barlow 2 --channel gree
 
 ```
 ~/.config/sculptor-astro-soft/profile.json   el perfil compartido: los telescopios (nombre, abertura y focal)
-~/.config/telescopium/instruments.json       lo que solo usa Telescopium: tipo, obstrucción, araña, cámara
+~/.config/telescopium/instruments.json       lo que solo usa Telescopium: tipo, obstrucción, araña, cámara,
+                                             espejos y superficies de vidrio con sus pérdidas
 ~/.config/telescopium/desktop.ini            preferencias, la vista y el último estudio abierto
 ~/.local/share/telescopium/estudios/         los estudios: <id>.json, su miniatura <id>.png y, si hace falta,
                                              una carpeta <id>/ con lo que produce

@@ -21,7 +21,7 @@
 #include <string.h>
 #include <strings.h>
 
-static const char *CMDS[] = { "--sim", "--startest", "--seeing", "--list", "--help", "-h", "--version", NULL };
+static const char *CMDS[] = { "--sim", "--startest", "--seeing", "--sheet", "--list", "--help", "-h", "--version", NULL };
 
 int ts_cli_wants(int argc, char **argv)
 {
@@ -40,6 +40,7 @@ static void usage(void)
              "  telescopium --startest EXTRA INTRA [opciones]\n"
              "                                       analizar un star test: dos imágenes (PNG, JPG, TIFF, FITS) o videos SER\n"
              "  telescopium --seeing VIDEO [opciones] medir el seeing con un video SER (o una carpeta de cuadros) de una estrella\n"
+             "  telescopium --sheet [opciones]       las características del instrumento (resolución, luz, magnitudes…)\n"
              "\nEl telescopio (por defecto el último que se usó en la ventana):\n"
              "  --instrument NOMBRE   uno de la lista (o el principio de su nombre)\n"
              "  --type T              achromat, apochromat, newtonian, cassegrain, ritchey-chretien, sct, maksutov, other\n"
@@ -87,7 +88,15 @@ static void usage(void)
              "  --drift-degree N      grado del polinomio de la deriva (2)\n"
              "  --axis A              auto, both, minor, x o y\n"
              "  --drift-scale D       auto, yes o no: la escala con la deriva sidérea\n"
-             "  --from S  --to S      analizar solo ese tramo\n"));
+             "  --from S  --to S      analizar solo ese tramo\n"
+             "\nLas características (además de las opciones del telescopio, --pdf y --png):\n"
+             "  --mirrors N  --reflectivity R  --glass N  --transmission T   espejos y superficies de vidrio\n"
+             "  --nelm M              magnitud límite a simple vista (6)\n"
+             "  --sqm M               brillo del cielo, mag/″² (20,5)\n"
+             "  --seeing S            ″ (2,5)\n"
+             "  --qe Q  --read-noise E   la cámara (0,6 y 2,5 e⁻)\n"
+             "  --exposures A,B,C     segundos (1,30,300)\n"
+             "  --no-diagonal         visual sin diagonal\n"));
 }
 
 static double num(const char *s)
@@ -545,6 +554,91 @@ static int cmd_seeing(int argc, char **argv)
     return ret;
 }
 
+static int cmd_sheet(int argc, char **argv)
+{
+    Settings st;
+    settings_load(&st);
+    TsScopes l;
+    ts_scopes_load_all(&l);
+    TsScope sc;
+    ts_scope_init(&sc);
+    int k = st.instrument[0] ? find_scope(&l, st.instrument) : -1;
+    if (k < 0) for (int i = 0; i < l.n && k < 0; i++) if (!l.hidden[i]) k = i;
+    if (k >= 0) sc = l.s[k];
+    TsSheetIn in = st.sheet;
+    const char *pdf = NULL, *png = NULL;
+    int named = 0, custom = 0;
+    for (int i = 1; i < argc; i++) {
+        const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
+#define OPT(name) (!strcmp(a, name) && v && (++i, 1))
+        if (!strcmp(a, "--sheet")) continue;
+        else if (!strcmp(a, "--no-diagonal")) in.diagonal = 0;
+        else if (OPT("--instrument")) {
+            int j = find_scope(&l, v);
+            if (j < 0) { fprintf(stderr, _("telescopium: no hay un instrumento «%s» (telescopium --list)\n"), v); return 1; }
+            sc = l.s[j];
+            named = 1;
+        }
+        else if (OPT("--type")) { ts_scope_type_defaults(&sc, ts_type_from_key(v)); custom = 1; }
+        else if (OPT("--aperture")) { sc.aperture = num(v); custom = 1; }
+        else if (OPT("--focal")) { sc.focal = num(v); custom = 1; }
+        else if (OPT("--obstruction")) { double e = num(v); sc.obstruction = e > 1 ? e / 100 : e; }
+        else if (OPT("--vanes")) sc.vanes = atoi(v);
+        else if (OPT("--vane-mm")) sc.vane_mm = num(v);
+        else if (OPT("--pixel")) sc.pixel_um = num(v);
+        else if (OPT("--mirrors")) sc.mirrors = atoi(v);
+        else if (OPT("--reflectivity")) { double r = num(v); sc.reflect = r > 1 ? r / 100 : r; }
+        else if (OPT("--glass")) sc.glass = atoi(v);
+        else if (OPT("--transmission")) { double r = num(v); sc.transmit = r > 1 ? r / 100 : r; }
+        else if (OPT("--lambda")) in.lambda_nm = num(v);
+        else if (OPT("--nelm")) in.nelm = num(v);
+        else if (OPT("--sqm")) in.sqm = num(v);
+        else if (OPT("--seeing")) in.seeing = num(v);
+        else if (OPT("--qe")) { double q = num(v); in.qe = q > 1 ? q / 100 : q; }
+        else if (OPT("--read-noise")) in.read_noise = num(v);
+        else if (OPT("--exposures")) sscanf(v, "%lf,%lf,%lf", &in.exp_s[0], &in.exp_s[1], &in.exp_s[2]);
+        else if (OPT("--pdf")) pdf = v;
+        else if (OPT("--png")) png = v;
+        else { fprintf(stderr, _("telescopium: no entiendo «%s» (telescopium --help)\n"), a); return 1; }
+#undef OPT
+    }
+    ts_scopes_free(&l);
+    if (!named && custom) snprintf(sc.name, sizeof sc.name, "%s", _("sin nombre"));
+    TsSheet h;
+    ts_sheet_compute(&sc, &in, &h);
+    printf("%s · %s · %.0f/%.0f mm f/%.1f\n", sc.name[0] ? sc.name : _("sin nombre"), _(TS_TYPE_NAMES[sc.type]), sc.aperture, sc.focal, h.N);
+    printf(_("Resolución: Rayleigh %.2f″, Dawes %.2f″, Sparrow %.2f″ · disco de Airy %.2f″ (%.1f µm) · %.0f %% de la energía\n"),
+           h.rayleigh, h.dawes, h.sparrow, h.airy_as, h.airy_um, 100 * h.ee_core);
+    printf(_("Luz: %.0f× el ojo (%+.1f mag) · transmisión %.0f %% (visual %.0f %%) · equivale a %.0f mm libres\n"), h.gain,
+           h.gain_mag, 100 * h.T, 100 * h.T_vis, h.D_eq);
+    printf(_("Magnitud límite: visual %.1f (ojo entrenado %.1f) · cámara %.1f / %.1f / %.1f en %.0f / %.0f / %.0f s\n"), h.mlim_vis,
+           h.mlim_vis_trained, h.mlim_ccd[0], h.mlim_ccd[1], h.mlim_ccd[2], in.exp_s[0], in.exp_s[1], in.exp_s[2]);
+    printf(_("Aumentos: mínimo %.0f×, resolutivo %.0f×–%.0f×, máximo útil %.0f×\n"), h.mag_min, h.mag_res_lo, h.mag_res_hi, h.mag_max);
+    printf(_("Cámara: %.3f″/px, %.2f px por λ/D, Nyquist a f/%.1f · Luna: %.1f km (%.1f km con el seeing)\n"), h.cam_scale,
+           h.px_per_lod, h.N_nyquist, h.moon_km, h.moon_km_seeing);
+    int ret = 0;
+    if (pdf || png) {
+        Sim s;
+        sim_init(&s);
+        s.scope = sc;
+        s.lambda_nm = in.lambda_nm;
+        ts_aberr_zero(&s.ab);
+        if (sim_run(&s)) { fprintf(stderr, _("telescopium: no se pudo simular\n")); return 1; }
+        if (pdf && !ts_report_sheet(pdf, &sc, &in, &h, &s, &st.draw)) { fprintf(stderr, "telescopium: %s\n", pdf); ret = 1; }
+        if (png) {
+            cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, 1190, 1684);
+            cairo_t *cr = cairo_create(sf);
+            cairo_scale(cr, 2, 2);
+            ts_sheet_page(cr, 0, &sc, &in, &h, &s, &st.draw);
+            cairo_destroy(cr);
+            if (cairo_surface_write_to_png(sf, png) != CAIRO_STATUS_SUCCESS) { fprintf(stderr, "telescopium: %s\n", png); ret = 1; }
+            cairo_surface_destroy(sf);
+        }
+        sim_free(&s);
+    }
+    return ret;
+}
+
 int ts_cli_run(int argc, char **argv)
 {
     for (int i = 1; i < argc; i++) {
@@ -553,6 +647,7 @@ int ts_cli_run(int argc, char **argv)
         if (!strcmp(argv[i], "--list")) return cmd_list();
         if (!strcmp(argv[i], "--startest")) return cmd_startest(argc, argv);
         if (!strcmp(argv[i], "--seeing")) return cmd_seeing(argc, argv);
+        if (!strcmp(argv[i], "--sheet")) return cmd_sheet(argc, argv);
     }
     return cmd_sim(argc, argv);
 }

@@ -34,6 +34,7 @@ typedef struct {
     App *a;
     TsScope s;
     GtkWidget *name, *type, *aperture, *focal, *fr, *obs, *obs_mm, *vanes, *vane_mm, *vane_angle, *camera, *pixel, *scale;
+    GtkWidget *mirrors, *reflect, *glass, *transmit, *light;
     GtkWidget *preview;
     int filling;
 } ScopeDlg;
@@ -52,6 +53,10 @@ static void dlg_read(ScopeDlg *d)
     d->s.vane_angle = gtk_spin_button_get_value(GTK_SPIN_BUTTON(d->vane_angle));
     snprintf(d->s.camera, sizeof d->s.camera, "%s", gtk_entry_get_text(GTK_ENTRY(d->camera)));
     d->s.pixel_um = gtk_spin_button_get_value(GTK_SPIN_BUTTON(d->pixel));
+    d->s.mirrors = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(d->mirrors));
+    d->s.reflect = gtk_spin_button_get_value(GTK_SPIN_BUTTON(d->reflect)) / 100;
+    d->s.glass = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(d->glass));
+    d->s.transmit = gtk_spin_button_get_value(GTK_SPIN_BUTTON(d->transmit)) / 100;
 }
 
 static void dlg_labels(ScopeDlg *d)
@@ -68,6 +73,12 @@ static void dlg_labels(ScopeDlg *d)
                  ts_nyquist_fratio(d->s.pixel_um, 550));
     } else snprintf(s, sizeof s, _("sin cámara"));
     gtk_label_set_text(GTK_LABEL(d->scale), s);
+    double T = pow(d->s.reflect, d->s.mirrors) * pow(d->s.transmit, d->s.glass);
+    double cl = 1 - d->s.obstruction * d->s.obstruction;
+    snprintf(s, sizeof s, _("llega el %.0f %% de la luz (%.0f %% con la obstrucción)"), 100 * T, 100 * T * cl);
+    gtk_label_set_text(GTK_LABEL(d->light), s);
+    gtk_widget_set_sensitive(d->reflect, d->s.mirrors > 0);
+    gtk_widget_set_sensitive(d->transmit, d->s.glass > 0);
     gtk_widget_set_sensitive(d->vane_mm, d->s.vanes > 0);
     gtk_widget_set_sensitive(d->vane_angle, d->s.vanes > 0);
     gtk_widget_queue_draw(d->preview);
@@ -89,6 +100,10 @@ static void dlg_fill_optics(ScopeDlg *d)
     gtk_combo_box_set_active(GTK_COMBO_BOX(d->vanes), vi);
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(d->vane_mm), d->s.vane_mm);
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(d->vane_angle), d->s.vane_angle);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(d->mirrors), d->s.mirrors);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(d->reflect), 100 * d->s.reflect);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(d->glass), d->s.glass);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(d->transmit), 100 * d->s.transmit);
     d->filling--;
 }
 
@@ -96,7 +111,7 @@ static void on_dlg_type(GtkComboBox *c, ScopeDlg *d)
 {
     if (d->filling) return;
     dlg_read(d);
-    ts_scope_type_defaults(&d->s, gtk_combo_box_get_active(c));   /* el tipo propone la obstrucción y la araña */
+    ts_scope_type_defaults(&d->s, gtk_combo_box_get_active(c));   /* el tipo propone la obstrucción, la araña, los espejos y los vidrios */
     dlg_fill_optics(d);
     dlg_labels(d);
 }
@@ -122,7 +137,7 @@ int ts_scope_dialog(App *a, TsScope *s, const char *title)
     GtkWidget *hb = gtk_hbox_new(FALSE, 8);
     gtk_container_set_border_width(GTK_CONTAINER(hb), 8);
     gtk_box_pack_start(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(dlg))), hb, TRUE, TRUE, 0);
-    GtkWidget *t = gtk_table_new(12, 2, FALSE);
+    GtkWidget *t = gtk_table_new(16, 2, FALSE);
     gtk_box_pack_start(GTK_BOX(hb), t, TRUE, TRUE, 0);
     int r = 0;
     d->name = row(t, r++, _("_Nombre:"), gtk_entry_new());
@@ -150,6 +165,27 @@ int ts_scope_dialog(App *a, TsScope *s, const char *title)
     row(t, r++, _("A_raña:"), d->vanes);
     d->vane_mm = row(t, r++, _("_Grosor de los brazos (mm):"), spin(0, 20, 0.1, 1, s->vane_mm));
     d->vane_angle = row(t, r++, _("Á_ngulo (grados):"), spin(-180, 180, 5, 0, s->vane_angle));
+    GtkWidget *mb = gtk_hbox_new(FALSE, 4);
+    d->mirrors = spin(0, 6, 1, 0, s->mirrors);
+    d->reflect = spin(50, 100, 0.5, 1, 100 * s->reflect);
+    gtk_box_pack_start(GTK_BOX(mb), d->mirrors, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(mb), gtk_label_new(_("de reflectividad")), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(mb), d->reflect, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(mb), gtk_label_new("%"), FALSE, FALSE, 0);
+    row(t, r++, _("_Espejos:"), mb);
+    GtkWidget *gb = gtk_hbox_new(FALSE, 4);
+    d->glass = spin(0, 16, 1, 0, s->glass);
+    d->transmit = spin(80, 100, 0.1, 1, 100 * s->transmit);
+    gtk_box_pack_start(GTK_BOX(gb), d->glass, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(gb), gtk_label_new(_("que dejan pasar")), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(gb), d->transmit, FALSE, FALSE, 0);
+    /* xgettext:no-c-format */
+    gtk_box_pack_start(GTK_BOX(gb), gtk_label_new(_("% cada una")), FALSE, FALSE, 0);
+    row(t, r++, _("Superficies de _vidrio:"), gb);
+    d->light = gtk_label_new("");
+    gtk_misc_set_alignment(GTK_MISC(d->light), 0, 0.5);
+    gtk_table_attach(GTK_TABLE(t), d->light, 1, 2, r, r + 1, GTK_FILL, GTK_FILL, 4, 0);
+    r++;
     d->camera = row(t, r++, _("_Cámara:"), gtk_entry_new());
     gtk_entry_set_text(GTK_ENTRY(d->camera), s->camera);
     d->pixel = row(t, r++, _("_Píxel (µm, 0 sin cámara):"), spin(0, 30, 0.01, 2, s->pixel_um));
@@ -171,7 +207,7 @@ int ts_scope_dialog(App *a, TsScope *s, const char *title)
     gtk_box_pack_start(GTK_BOX(hb), pv, FALSE, FALSE, 0);
     dlg_fill_optics(d);
     g_signal_connect(d->type, "changed", G_CALLBACK(on_dlg_type), d);
-    GtkWidget *W[] = { d->aperture, d->focal, d->obs, d->vane_mm, d->vane_angle, d->pixel };
+    GtkWidget *W[] = { d->aperture, d->focal, d->obs, d->vane_mm, d->vane_angle, d->pixel, d->mirrors, d->reflect, d->glass, d->transmit };
     for (size_t i = 0; i < G_N_ELEMENTS(W); i++) g_signal_connect(W[i], "value-changed", G_CALLBACK(on_dlg_changed), d);
     g_signal_connect(d->vanes, "changed", G_CALLBACK(on_dlg_changed), d);
     g_signal_connect(d->name, "changed", G_CALLBACK(on_dlg_changed), d);
@@ -288,7 +324,7 @@ void ts_keys_dialog(App *a)
         { "Ctrl+N", N_("simulación nueva") },
         { "F2", N_("nombre y notas del estudio") },
         { "Ctrl+P", N_("exportar el informe en PDF") },
-        { "N  E", N_("instrumento nuevo, editar el instrumento") },
+        { "N  E  C", N_("instrumento nuevo, editar el instrumento, sus características") },
         { N_("V / F12"), N_("visión nocturna") },
         { N_("P / F11"), N_("pantalla completa") },
         { N_("Esc"), N_("salir de la pantalla completa o de un campo") },

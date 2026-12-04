@@ -74,12 +74,27 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
 - **El star test y la simulación comparten las vistas:** al ajuste le corresponde un `TsAberr` (astigmatismo, coma y
   trébol con su ángulo; esférica de 3.er orden agregada para Z37), y el frente de onda, el star test, la MTF y la
   energía encerrada se dibujan con el mismo motor. La vista nueva *Ajuste* es solo de los star tests.
+- **La ficha del instrumento** (`core/sheet.c`, pedido del 3-dic): todo lo que se puede calcular de un telescopio, en
+  una ventana que muestra las mismas dos páginas A4 del PDF. Cada instrumento guarda sus **espejos** con la
+  reflectividad y sus **superficies de vidrio** con la transmisión (el tipo los propone: 0 espejos y 4 superficies en
+  un doblete, 2 espejos al 89 % en un newtoniano, 94 % en un Ritchey-Chrétien con recubrimiento mejorado, 2 + 2 en
+  un SCT o un Maksutov). Fórmulas: Rayleigh 1,22 λ/D, Dawes 116/D, Sparrow 0,947 λ/D; la figura de Airy y la MTF con
+  obstrucción, analíticas; la luz con el área libre (obstrucción y araña) por la transmisión; magnitud límite visual
+  = m₀ + 5 log(D/pupila) + 2,5 log(área libre · T) (+1 el ojo entrenado), sin aumento óptimo ni color del cielo;
+  la cámara, con 1000 fotones/s/cm²/Å de una estrella de V = 0 en 1500 Å, la estrella medida en 0,68 FWHM del perfil
+  con seeing y el cielo y el ruido de lectura en esa área; detalle mínimo = Dawes por la distancia (la Luna, también
+  con el seeing). El índice CA (N sobre la abertura en pulgadas) y el campo sin coma (N³/90 mm) son reglas prácticas
+  y se muestran solo en los acromáticos y los newtonianos. Lo que el observador cambia (cielo, pupila, cámara,
+  exposiciones) queda en `[sheet]` de desktop.ini.
 
 ## 1. Hoja de ruta
 
 - **0.1** — simulador: instrumentos, pupila, Zernike, PSF, figuras intra/extrafocal, Strehl, MTF y energía
   encerrada; presentación, i18n, ícono y barra de la familia; línea de comandos.
 - **Estudios**, **star test** y **seeing** portados de las apps Android (pedido del 3-dic; antes que lo demás).
+- **Características del instrumento**: **hecho** (la ficha). Siguen: un **catálogo de marcas y modelos** (abertura,
+  focal, sistema óptico, obstrucción, espejos y vidrios) para crear el instrumento desde ahí, y el **detalle
+  planetario esperado**: Júpiter y Saturno sintéticos vistos con la figura de difracción del instrumento y con seeing.
 - **0.2** — cromatismo (focos por longitud de onda, mezcla en V o RGB, espectro secundario de un acromático según el
   par de vidrios, residuo de un apocromático) y turbulencia (pantallas de fase de Kolmogorov con r₀ dado, cuadros de
   exposición corta y larga); planetas y dobles simulados con ese telescopio y ese seeing: cómo se ve un planeta con distintos diámetros y
@@ -102,16 +117,18 @@ core/   sin GTK, probado con make test
   image.*     imagen de un canal; PNG de 8/16 bits (libpng) y FITS
   ser.*       videos SER;  ststack.*  apilado del star test
   stfit.*     el ajuste del star test (de startest_fit.py)
+  sheet.*     las características del instrumento (resolución, luz, magnitudes límite, aumentos, muestreo)
   seeing.*    la medición del seeing (de seeing_tau0.py): seguimiento, deriva, modelo G-tilt, métodos A–D
   fft.*       FFT 2D de Photometria;  json.* de Uranographia;  profile.* de Ephemerides
 src/
   sim.*       una simulación completa, con lo calculado la vez anterior para no repetirlo
   draw.*      las seis vistas con Cairo y Pango (las usan la ventana, --png y los PDF)
-  report.*    los informes en PDF;  studies_ui.c  la lista de estudios
+  report.*    los informes en PDF y la ficha del instrumento;  studies_ui.c  la lista de estudios
+  sheet_ui.c  la ventana de las características del instrumento
   startest_ui.c, seeing_ui.c  los paneles del star test y del seeing, con el análisis en otro hilo
   imgload.*   abrir imágenes, SER y carpetas de cuadros;  sttext.*  textos compartidos (avisos, renglones, fechas)
   app.c       la ventana;  dialogs.c  el instrumento, preferencias, teclas, acerca de
-  cli.*       --sim, --startest, --seeing, --list
+  cli.*       --sim, --startest, --seeing, --sheet, --list
   tp_icons.*  los íconos de la barra
   splash.*, i18n.*, app_icon.*, sculptor_icons.*   módulos comunes de la familia
 ```
