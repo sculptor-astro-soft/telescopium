@@ -428,6 +428,13 @@ static void on_scope_new(GtkWidget *w, App *a) { (void)w; scope_new(a); }
 static void on_scope_edit(GtkWidget *w, App *a) { (void)w; scope_edit(a); }
 static void on_scope_delete(GtkWidget *w, App *a) { (void)w; scope_delete(a); }
 
+static void scope_sheet(App *a)
+{
+    if (a->cur < 0 || a->cur >= a->scopes.n) return;
+    ts_sheet_dialog(a, &a->scopes.s[a->cur]);
+}
+static void on_scope_sheet(GtkWidget *w, App *a) { (void)w; scope_sheet(a); }
+
 /* ---------- la vista ---------- */
 
 /* Lo que se ve en el centro: la vista de la óptica, el ajuste del star test o el tablero del seeing. */
@@ -573,6 +580,7 @@ static void act_duplicate(GtkAction *x, App *a) { (void)x; studies_duplicate(a);
 static void act_study_delete(GtkAction *x, App *a) { (void)x; studies_delete(a); }
 static void act_new(GtkAction *x, App *a) { (void)x; scope_new(a); }
 static void act_edit(GtkAction *x, App *a) { (void)x; scope_edit(a); }
+static void act_sheet(GtkAction *x, App *a) { (void)x; scope_sheet(a); }
 static void act_delete(GtkAction *x, App *a) { (void)x; scope_delete(a); }
 static void act_perfect(GtkAction *x, App *a) { (void)x; perfect(a); }
 static void act_full(GtkAction *x, App *a) { (void)x; set_full(a, !a->full); }
@@ -602,6 +610,7 @@ static const GtkActionEntry ACTIONS[] = {
     { "StudyDelete", NULL, N_("_Borrar…"), NULL, NULL, G_CALLBACK(act_study_delete) },
     { "New", "tp-scope", N_("Instrumento _nuevo…"), NULL, N_("Agregar un telescopio, también al perfil compartido (N)"), G_CALLBACK(act_new) },
     { "Edit", NULL, N_("_Editar el instrumento…"), NULL, N_("Tipo, abertura, focal, obstrucción, araña y cámara (E)"), G_CALLBACK(act_edit) },
+    { "Sheet", "tp-scope", N_("_Características…"), NULL, N_("Todo lo que se puede calcular del instrumento, con su ficha en PDF (C)"), G_CALLBACK(act_sheet) },
     { "Delete", NULL, N_("_Sacar de la lista…"), NULL, NULL, G_CALLBACK(act_delete) },
     { "Perfect", "tp-perfect", N_("_Perfecto"), NULL, N_("Todas las aberraciones a cero (Z)"), G_CALLBACK(act_perfect) },
     { "Full", GTK_STOCK_FULLSCREEN, N_("_Pantalla completa"), "F11", N_("P o F11; Esc para salir"), G_CALLBACK(act_full) },
@@ -631,7 +640,7 @@ static const char *UI =
     "<menu action='StudyMenu'><menuitem action='Rename'/><menuitem action='Duplicate'/><separator/>"
     "<menuitem action='FitSim'/><separator/>"
     "<menuitem action='StudyDelete'/></menu>"
-    "<menu action='ScopeMenu'><menuitem action='New'/><menuitem action='Edit'/><separator/><menuitem action='Delete'/></menu>"
+    "<menu action='ScopeMenu'><menuitem action='New'/><menuitem action='Edit'/><menuitem action='Sheet'/><separator/><menuitem action='Delete'/></menu>"
     "<menu action='SimMenu'><menuitem action='Perfect'/></menu>"
     "<menu action='ViewMenu'><menuitem action='ViewFocus'/><menuitem action='ViewStarTest'/><menuitem action='ViewWave'/>"
     "<menuitem action='ViewMtf'/><menuitem action='ViewEe'/><menuitem action='ViewFit'/><separator/><menuitem action='Night'/><menuitem action='Full'/></menu>"
@@ -678,6 +687,7 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
         if (gtk_window_get_focus(GTK_WINDOW(a->win)) == a->study_view) { studies_delete(a); return TRUE; }
         return FALSE;
     case GDK_e: case GDK_E: scope_edit(a); return TRUE;
+    case GDK_c: case GDK_C: scope_sheet(a); return TRUE;
     case GDK_p: case GDK_P: case GDK_F11: set_full(a, !a->full); return TRUE;
     case GDK_v: case GDK_V: {
         GtkAction *ac = gtk_action_group_get_action(a->actions, "Night");
@@ -919,6 +929,12 @@ static void build(App *a)
         gtk_box_pack_start(GTK_BOX(bb), b, TRUE, TRUE, 0);
     }
     gtk_box_pack_start(GTK_BOX(lb), bb, FALSE, FALSE, 2);
+    GtkWidget *cb = gtk_button_new_with_mnemonic(_("_Características…"));
+    gtk_widget_set_can_focus(cb, FALSE);
+    gtk_widget_set_tooltip_text(cb, _("Resolución, luz, magnitudes límite, aumentos, detalle en la Luna y los planetas, "
+                                      "difracción y MTF ideales (C)"));
+    g_signal_connect(cb, "clicked", G_CALLBACK(on_scope_sheet), a);
+    gtk_box_pack_start(GTK_BOX(lb), cb, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(lb), small_note(_("<small>Los telescopios salen del perfil compartido de Sculptor Astro "
                                                  "Soft; lo que se agrega acá también va al perfil.</small>")),
                        FALSE, FALSE, 2);

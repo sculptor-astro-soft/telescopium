@@ -20,6 +20,7 @@ void settings_default(Settings *s)
     s->splash = 1;
     draw_opts_default(&s->draw);
     s->lambda_nm = 550;
+    ts_sheet_in_default(&s->sheet);
     s->defocus = 5;
     ts_aberr_zero(&s->ab);
 }
@@ -62,6 +63,21 @@ void settings_load(Settings *s)
         s->draw.fringes = getd(k, "view", "fringes", s->draw.fringes);
         s->draw.show_xy = geti(k, "view", "mtf_xy", s->draw.show_xy);
         s->lambda_nm = getd(k, "sim", "lambda_nm", s->lambda_nm);
+        TsSheetIn *h = &s->sheet;
+        h->nelm = getd(k, "sheet", "nelm", h->nelm);
+        h->eye_pupil = getd(k, "sheet", "eye_pupil", h->eye_pupil);
+        h->diagonal = geti(k, "sheet", "diagonal", h->diagonal);
+        if (h->diagonal < 0 || h->diagonal >= TS_NDIAG) h->diagonal = 1;
+        h->sqm = getd(k, "sheet", "sqm", h->sqm);
+        h->seeing = getd(k, "sheet", "seeing", h->seeing);
+        h->qe = getd(k, "sheet", "qe", h->qe);
+        h->read_noise = getd(k, "sheet", "read_noise", h->read_noise);
+        h->pixel_um = getd(k, "sheet", "pixel_um", h->pixel_um);
+        for (int q = 0; q < SH_NEXP; q++) {
+            char key[16];
+            snprintf(key, sizeof key, "exposure%d", q + 1);
+            h->exp_s[q] = getd(k, "sheet", key, h->exp_s[q]);
+        }
         s->defocus = getd(k, "sim", "defocus", s->defocus);
         s->units_pv = geti(k, "sim", "units_pv", s->units_pv);
         char *ins = g_key_file_get_string(k, "sim", "instrument", NULL);
@@ -101,6 +117,19 @@ void settings_save(const Settings *s)
     g_key_file_set_double(k, "view", "fringes", s->draw.fringes);
     g_key_file_set_integer(k, "view", "mtf_xy", s->draw.show_xy);
     g_key_file_set_double(k, "sim", "lambda_nm", s->lambda_nm);
+    g_key_file_set_double(k, "sheet", "nelm", s->sheet.nelm);
+    g_key_file_set_double(k, "sheet", "eye_pupil", s->sheet.eye_pupil);
+    g_key_file_set_integer(k, "sheet", "diagonal", s->sheet.diagonal);
+    g_key_file_set_double(k, "sheet", "sqm", s->sheet.sqm);
+    g_key_file_set_double(k, "sheet", "seeing", s->sheet.seeing);
+    g_key_file_set_double(k, "sheet", "qe", s->sheet.qe);
+    g_key_file_set_double(k, "sheet", "read_noise", s->sheet.read_noise);
+    g_key_file_set_double(k, "sheet", "pixel_um", s->sheet.pixel_um);
+    for (int q = 0; q < SH_NEXP; q++) {
+        char key[16];
+        snprintf(key, sizeof key, "exposure%d", q + 1);
+        g_key_file_set_double(k, "sheet", key, s->sheet.exp_s[q]);
+    }
     g_key_file_set_double(k, "sim", "defocus", s->defocus);
     g_key_file_set_integer(k, "sim", "units_pv", s->units_pv);
     g_key_file_set_string(k, "sim", "instrument", s->instrument);
