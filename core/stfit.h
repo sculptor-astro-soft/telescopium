@@ -17,9 +17,9 @@
 
 #include "image.h"
 
-#define ST_NZ 9                      /* Z5, Z6, Z7, Z8, Z9, Z10, Z11, Z22, Z37 */
+#define ST_NZ 15                     /* Z5 … Z17, Z22, Z37 */
 #define ST_NP (9 + ST_NZ)            /* W20e, W20i, dxe, dye, dxi, dyi, blur, escala, gamma, Z… */
-extern const int ST_ZKEYS[ST_NZ];    /* 5, 6, 7, 8, 9, 10, 11, 22, 37 */
+extern const int ST_ZKEYS[ST_NZ];    /* 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 22, 37 */
 extern const char *const ST_PNAMES[ST_NP];
 
 typedef struct {

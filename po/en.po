@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Telescopium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/telescopium/"
 "issues\n"
-"POT-Creation-Date: 2026-12-04 12:20-0300\n"
+"POT-Creation-Date: 2026-12-04 13:16-0300\n"
 "PO-Revision-Date: 2026-12-02\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: English\n"
@@ -1549,7 +1549,7 @@ msgstr ""
 msgid "r0 a 500 nm: %.2f cm · seeing %.2f″ a 500 nm"
 msgstr "r0 at 500 nm: %.2f cm · seeing %.2f″ at 500 nm"
 
-#: src/cli.c:525 src/sttext.c:102
+#: src/cli.c:525 src/sttext.c:108
 #, c-format
 msgid " (%.2f″ al cenit)"
 msgstr " (%.2f″ at zenith)"
@@ -3795,28 +3795,52 @@ msgid "esférica"
 msgstr "spherical"
 
 #: src/sttext.c:20
+msgid "astigmatismo 2.º 0°"
+msgstr "secondary astigmatism 0°"
+
+#: src/sttext.c:21
+msgid "astigmatismo 2.º 45°"
+msgstr "secondary astigmatism 45°"
+
+#: src/sttext.c:22
+msgid "cuadrifolio 0°"
+msgstr "quadrafoil 0°"
+
+#: src/sttext.c:23
+msgid "cuadrifolio 22,5°"
+msgstr "quadrafoil 22.5°"
+
+#: src/sttext.c:24
+msgid "coma 2.ª en x"
+msgstr "secondary coma in x"
+
+#: src/sttext.c:25
+msgid "coma 2.ª en y"
+msgstr "secondary coma in y"
+
+#: src/sttext.c:26
 msgid "esférica 2.ª (zonas)"
 msgstr "2nd spherical (zones)"
 
-#: src/sttext.c:21
+#: src/sttext.c:27
 msgid "esférica 3.ª"
 msgstr "3rd spherical"
 
-#: src/sttext.c:28
+#: src/sttext.c:34
 msgid "extrafocal"
 msgstr "extrafocal"
 
-#: src/sttext.c:28
+#: src/sttext.c:34
 msgid "intrafocal"
 msgstr "intrafocal"
 
-#: src/sttext.c:35
+#: src/sttext.c:41
 #, c-format
 msgid ""
 "Parámetros del ajuste en el límite de sus cotas (%s): el ajuste no es fiable."
 msgstr "Fit parameters at their bounds (%s): the fit is not reliable."
 
-#: src/sttext.c:38
+#: src/sttext.c:44
 #, c-format
 msgid ""
 "Residuo alto (%.3f): no te fíes del Strehl hasta mejorar la escala, el "
@@ -3825,12 +3849,12 @@ msgstr ""
 "High residual (%.3f): do not trust the Strehl until scale, defocus or "
 "photometry improve."
 
-#: src/sttext.c:41
+#: src/sttext.c:47
 #, c-format
 msgid "La imagen %s parece saturada: bajá la ganancia o la exposición."
 msgstr "The %s image looks saturated: lower the gain or the exposure."
 
-#: src/sttext.c:44
+#: src/sttext.c:50
 #, c-format
 msgid ""
 "%s: el desenfoque medido (%.2f mm) no coincide con el tamaño del disco (%.2f "
@@ -3841,13 +3865,13 @@ msgstr ""
 "%.2f×); the fit started from the disk. Check the pixel, the Barlow or the "
 "focuser reading."
 
-#: src/sttext.c:49
+#: src/sttext.c:55
 #, c-format
 msgid "%s: la imagen es casi del tamaño del disco; dejá margen alrededor."
 msgstr ""
 "%s: the image is almost the size of the disk; leave a margin around it."
 
-#: src/sttext.c:52
+#: src/sttext.c:58
 #, c-format
 msgid ""
 "El desenfoque extra e intrafocal difiere en %.0f %% (%.2f mm contra %.2f "
@@ -3858,7 +3882,7 @@ msgstr ""
 "both images at the same distance from focus and always approach focus from "
 "the same side (backlash)."
 
-#: src/sttext.c:56
+#: src/sttext.c:62
 #, c-format
 msgid ""
 "Muestreo bajo (λN/píxel = %.2f < 1): el RMS puede salir ~10 %% mayor; usá "
@@ -3867,7 +3891,7 @@ msgstr ""
 "Low sampling (λN/pixel = %.2f < 1): the RMS may come out ~10 %% higher; use "
 "more amplification (Barlow) if you can."
 
-#: src/sttext.c:59
+#: src/sttext.c:65
 #, c-format
 msgid ""
 "Muestreo justo (λN/píxel = %.2f): suele andar, pero con ruido real conviene "
@@ -3876,7 +3900,7 @@ msgstr ""
 "Tight sampling (λN/pixel = %.2f): usually fine, but with real noise more "
 "amplification is better."
 
-#: src/sttext.c:62
+#: src/sttext.c:68
 #, c-format
 msgid ""
 "Desenfoque de %.1f ondas (%s) fuera del rango útil (1 a 12 ondas): con menos "
@@ -3886,7 +3910,7 @@ msgstr ""
 "less the pattern does not separate well and with more the disk is huge and "
 "faint."
 
-#: src/sttext.c:67
+#: src/sttext.c:73
 #, c-format
 msgid ""
 "La coma es grande (%.0f nm RMS, λ/%.0f): el telescopio puede estar "
@@ -3897,7 +3921,7 @@ msgstr ""
 "or flexing. That does not mean bad optics: collimate and repeat the test "
 "before judging it."
 
-#: src/sttext.c:79
+#: src/sttext.c:85
 #, c-format
 msgid ""
 "<b>Strehl %.3f</b> sin coma (%.3f con coma)   ·   RMS λ/%.0f   ·   P-V λ/"
@@ -3906,12 +3930,12 @@ msgstr ""
 "<b>Strehl %.3f</b> without coma (%.3f with coma)   ·   RMS λ/%.0f   ·   P-V "
 "λ/%.1f   ·   residual %.4f"
 
-#: src/sttext.c:103
+#: src/sttext.c:109
 #, c-format
 msgid "   ·   V %.1f m/s, τ0 %.1f ms"
 msgstr "   ·   V %.1f m/s, τ0 %.1f ms"
 
-#: src/sttext.c:104
+#: src/sttext.c:110
 #, c-format
 msgid ""
 "<b>Seeing %.2f″</b> a 500 nm%s   ·   r0 %.1f cm   ·   Antoniadi %s   ·   "
