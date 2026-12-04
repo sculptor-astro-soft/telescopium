@@ -15,6 +15,6 @@ python3 tools/banco-roddier/resumen.py telescopium despues              # tabla 
 ```
 
 Los telescopios (0–5) están en `banco.py`. Cada caso queda en `$BANCO/<caso>/` (las pilas en FITS, la salida de
-Telescopium y `result.json`). Hasta que Telescopium adopte la orientación de Roddier Test, sus
-coeficientes son el espejo en x de aquellos (Z5, Z8 y Z10 con el signo cambiado); `resumen.py` lo compensa salvo con
-`ESPEJO=0`.
+Telescopium y `result.json`). Telescopium usa la orientación de Roddier Test (como la imagen
+intrafocal, y hacia arriba). Las versiones anteriores daban el espejo en x (Z5, Z8 y Z10 con el signo cambiado):
+para compararlas, `ESPEJO=1 resumen.py …`.

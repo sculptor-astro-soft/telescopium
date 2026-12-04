@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Telescopium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/telescopium/"
 "issues\n"
-"POT-Creation-Date: 2026-12-04 13:16-0300\n"
+"POT-Creation-Date: 2026-12-04 13:17-0300\n"
 "PO-Revision-Date: 2026-12-02\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Français\n"
@@ -978,7 +978,7 @@ msgstr "Défocalisation ±"
 msgid "Ondas P-V de desenfoque de las figuras intra y extrafocal ([ y ])"
 msgstr "Ondes P-V de défocalisation des figures intra et extrafocales ([ et ])"
 
-#: src/app.c:797 src/draw.c:398 src/report.c:531
+#: src/app.c:797 src/draw.c:399 src/report.c:531
 msgid "ondas"
 msgstr "ondes"
 
@@ -1900,11 +1900,11 @@ msgstr "λ/D  (1 λ/D = %.3f″)"
 msgid "Perfil por el centro"
 msgstr "Profil par le centre"
 
-#: src/draw.c:261 src/draw.c:523
+#: src/draw.c:261 src/draw.c:524
 msgid "este telescopio"
 msgstr "ce télescope"
 
-#: src/draw.c:267 src/draw.c:490 src/draw.c:524
+#: src/draw.c:267 src/draw.c:491 src/draw.c:525
 msgid "perfecto, con la misma pupila"
 msgstr "parfait, avec la même pupille"
 
@@ -1964,46 +1964,46 @@ msgstr ""
 msgid "<b>Frente de onda</b>   perfecto: sin aberraciones"
 msgstr "<b>Front d’onde</b>   parfait : sans aberrations"
 
-#: src/draw.c:375
+#: src/draw.c:376
 #, c-format
 msgid "interferograma: %.0f franjas de inclinación, una franja = una onda"
 msgstr "interférogramme : %.0f franges d’inclinaison, une frange = une onde"
 
-#: src/draw.c:461
+#: src/draw.c:462
 #, c-format
 msgid "<b>MTF</b>   corte D/λ: %.2f ciclos/″ (%.0f líneas/mm en el foco)"
 msgstr "<b>FTM</b>   coupure D/λ : %.2f cycles/″ (%.0f traits/mm au foyer)"
 
-#: src/draw.c:465
+#: src/draw.c:466
 msgid "frecuencia espacial, en fracciones del corte D/λ"
 msgstr "fréquence spatiale, en fraction de la coupure D/λ"
 
-#: src/draw.c:465 src/draw.c:1201
+#: src/draw.c:466 src/draw.c:1202
 msgid "contraste"
 msgstr "contraste"
 
-#: src/draw.c:484
+#: src/draw.c:485
 msgid "este telescopio (promedio)"
 msgstr "ce télescope (moyenne)"
 
-#: src/draw.c:486
+#: src/draw.c:487
 msgid "en x (horizontal)"
 msgstr "en x (horizontal)"
 
-#: src/draw.c:487
+#: src/draw.c:488
 msgid "en y (vertical)"
 msgstr "en y (vertical)"
 
-#: src/draw.c:491
+#: src/draw.c:492
 msgid "perfecto, sin obstrucción"
 msgstr "parfait, sans obstruction"
 
-#: src/draw.c:500
+#: src/draw.c:501
 #, c-format
 msgid "<b>Energía encerrada</b>   50 %% en %.2f″, 80 %% en %.2f″"
 msgstr "<b>Énergie encerclée</b>   50 %% dans %.2f″, 80 %% dans %.2f″"
 
-#: src/draw.c:502
+#: src/draw.c:503
 #, c-format
 msgid ""
 "<b>Energía encerrada</b>   50 %% en un radio de %.2f λ/D (%.2f″), 80 %% en "
@@ -2012,24 +2012,24 @@ msgstr ""
 "<b>Énergie encerclée</b>   50 %% dans un rayon de %.2f λ/D (%.2f″), 80 %% "
 "dans %.2f λ/D (%.2f″)"
 
-#: src/draw.c:507
+#: src/draw.c:508
 #, c-format
 msgid "radio, en λ/D  (1 λ/D = %.3f″)"
 msgstr "rayon, en λ/D  (1 λ/D = %.3f″)"
 
-#: src/draw.c:508
+#: src/draw.c:509
 msgid "fracción de la luz"
 msgstr "fraction de la lumière"
 
-#: src/draw.c:521
+#: src/draw.c:522
 msgid "disco de Airy"
 msgstr "disque d’Airy"
 
-#: src/draw.c:535
+#: src/draw.c:536
 msgid "Calculando…"
 msgstr "Calcul…"
 
-#: src/draw.c:689
+#: src/draw.c:690
 msgid ""
 "Todavía no hay ajuste.\n"
 "Elegí la imagen extrafocal y la intrafocal (o dos videos SER) a la derecha y "
@@ -2039,46 +2039,46 @@ msgstr ""
 "Choisissez l’image extrafocale et l’intrafocale (ou deux vidéos SER) à "
 "droite et appuyez sur <b>Analyser</b>."
 
-#: src/draw.c:703 src/report.c:484 src/startest_ui.c:406
+#: src/draw.c:704 src/report.c:484 src/startest_ui.c:406
 msgid "Extrafocal"
 msgstr "Extrafocale"
 
-#: src/draw.c:703 src/report.c:485 src/startest_ui.c:406
+#: src/draw.c:704 src/report.c:485 src/startest_ui.c:406
 msgid "Intrafocal"
 msgstr "Intrafocale"
 
-#: src/draw.c:732
+#: src/draw.c:733
 #, c-format
 msgid "%s: W20 %.2f ondas"
 msgstr "%s : W20 %.2f ondes"
 
-#: src/draw.c:734
+#: src/draw.c:735
 msgid "la imagen"
 msgstr "l’image"
 
-#: src/draw.c:734 src/draw.c:779
+#: src/draw.c:735 src/draw.c:780
 msgid "imagen"
 msgstr "image"
 
-#: src/draw.c:734
+#: src/draw.c:735
 msgid "el modelo ajustado"
 msgstr "le modèle ajusté"
 
-#: src/draw.c:734 src/draw.c:780
+#: src/draw.c:735 src/draw.c:781
 msgid "modelo"
 msgstr "modèle"
 
-#: src/draw.c:743
+#: src/draw.c:744
 #, c-format
 msgid "imagen − modelo (±%.0f %% del pico)"
 msgstr "image − modèle (±%.0f %% du pic)"
 
-#: src/draw.c:743
+#: src/draw.c:744
 #, c-format
 msgid "diferencia (±%.0f %%)"
 msgstr "différence (±%.0f %%)"
 
-#: src/draw.c:751
+#: src/draw.c:752
 #, c-format
 msgid ""
 "recorte de %d × %d (binning %d: 1 px = %.2f µm en el foco primario)   ·   "
@@ -2087,52 +2087,52 @@ msgstr ""
 "recadrage %d × %d (binning %d : 1 px = %.2f µm au foyer primaire)   ·   "
 "résidu %.4f"
 
-#: src/draw.c:762
+#: src/draw.c:763
 msgid "radio, px de la cámara"
 msgstr "rayon, px de la caméra"
 
-#: src/draw.c:776
+#: src/draw.c:777
 msgid "Perfil radial"
 msgstr "Profil radial"
 
-#: src/draw.c:876
+#: src/draw.c:877
 msgid "Posición medida y deriva ajustada"
 msgstr "Position mesurée et dérive ajustée"
 
-#: src/draw.c:876
+#: src/draw.c:877
 msgid "El movimiento sin la deriva (la turbulencia)"
 msgstr "Le mouvement sans la dérive (la turbulence)"
 
-#: src/draw.c:899 src/draw.c:1110
+#: src/draw.c:900 src/draw.c:1111
 msgid "tiempo (s)"
 msgstr "temps (s)"
 
-#: src/draw.c:899 src/draw.c:1110
+#: src/draw.c:900 src/draw.c:1111
 msgid "cuadro"
 msgstr "image"
 
-#: src/draw.c:899
+#: src/draw.c:900
 msgid "″"
 msgstr "″"
 
-#: src/draw.c:929
+#: src/draw.c:930
 msgid "deriva"
 msgstr "dérive"
 
-#: src/draw.c:942
+#: src/draw.c:943
 #, c-format
 msgid "Dispersión  σx %.2f″  σy %.2f″"
 msgstr "Dispersion  σx %.2f″  σy %.2f″"
 
-#: src/draw.c:950
+#: src/draw.c:951
 msgid "Δx (″)"
 msgstr "Δx (″)"
 
-#: src/draw.c:980
+#: src/draw.c:981
 msgid "Función de estructura temporal"
 msgstr "Fonction de structure temporelle"
 
-#: src/draw.c:984
+#: src/draw.c:985
 #, c-format
 msgid ""
 "Con %.0f fps los cuadros consecutivos son casi independientes: no hay "
@@ -2141,82 +2141,82 @@ msgstr ""
 "À %.0f fps les images consécutives sont presque indépendantes : pas de "
 "fonction de structure (ni V ni τ0)."
 
-#: src/draw.c:986
+#: src/draw.c:987
 msgid "Sin fps ni marcas de tiempo no hay análisis temporal."
 msgstr "Sans fps ni horodatage, pas d’analyse temporelle."
 
-#: src/draw.c:999
+#: src/draw.c:1000
 msgid "desfase τ (ms)"
 msgstr "décalage τ (ms)"
 
-#: src/draw.c:999
+#: src/draw.c:1000
 msgid "D(τ) por eje (″²)"
 msgstr "D(τ) par axe (″²)"
 
-#: src/draw.c:1014
+#: src/draw.c:1015
 #, c-format
 msgid "modelo: r0 %.1f cm, V %.1f m/s"
 msgstr "modèle : r0 %.1f cm, V %.1f m/s"
 
-#: src/draw.c:1015
+#: src/draw.c:1016
 msgid "modelo (V no determinado)"
 msgstr "modèle (V non déterminé)"
 
-#: src/draw.c:1022
+#: src/draw.c:1023
 msgid "Espectro del movimiento"
 msgstr "Spectre du mouvement"
 
-#: src/draw.c:1023
+#: src/draw.c:1024
 msgid "Sin fps ni marcas de tiempo no hay espectro."
 msgstr "Sans fps ni horodatage, pas de spectre."
 
-#: src/draw.c:1028
+#: src/draw.c:1029
 msgid "frecuencia (Hz)"
 msgstr "fréquence (Hz)"
 
-#: src/draw.c:1028
+#: src/draw.c:1029
 msgid "″²/Hz"
 msgstr "″²/Hz"
 
-#: src/draw.c:1054
+#: src/draw.c:1055
 msgid "Apilados"
 msgstr "Empilements"
 
-#: src/draw.c:1064
+#: src/draw.c:1065
 msgid "exposición corta (cuadros centrados)"
 msgstr "pose courte (images centrées)"
 
-#: src/draw.c:1064
+#: src/draw.c:1065
 msgid "exp. corta"
 msgstr "pose courte"
 
-#: src/draw.c:1065
+#: src/draw.c:1066
 msgid "exposición larga (sin la deriva)"
 msgstr "pose longue (sans la dérive)"
 
-#: src/draw.c:1065
+#: src/draw.c:1066
 msgid "exp. larga"
 msgstr "pose longue"
 
-#: src/draw.c:1090
+#: src/draw.c:1091
 #, c-format
 msgid "MTF: r0 %.1f cm"
 msgstr "FTM : r0 %.1f cm"
 
-#: src/draw.c:1100
+#: src/draw.c:1101
 #, c-format
 msgid "Strehl instantáneo  mediana %.2f, p90 %.2f"
 msgstr "Strehl instantané  médiane %.2f, p90 %.2f"
 
-#: src/draw.c:1128 src/report.c:361 src/report.c:494
+#: src/draw.c:1129 src/report.c:361 src/report.c:494
 msgid "Strehl"
 msgstr "Strehl"
 
-#: src/draw.c:1129
+#: src/draw.c:1130
 msgid "flujo / promedio"
 msgstr "flux / moyenne"
 
-#: src/draw.c:1138
+#: src/draw.c:1139
 msgid ""
 "Todavía no hay medición.\n"
 "Elegí un video SER (o una carpeta de cuadros) de una estrella brillante, "
@@ -2227,25 +2227,25 @@ msgstr ""
 "enregistrée avec des poses de quelques millisecondes, et appuyez sur "
 "<b>Analyser</b>."
 
-#: src/draw.c:1196
+#: src/draw.c:1197
 #, c-format
 msgid "<b>MTF ideal</b>   con la obstrucción del %.0f %% y sin obstrucción"
 msgstr "<b>FTM idéale</b>   avec l’obstruction de %.0f %% et sans obstruction"
 
-#: src/draw.c:1197
+#: src/draw.c:1198
 msgid "<b>MTF ideal</b>   abertura libre"
 msgstr "<b>FTM idéale</b>   ouverture libre"
 
-#: src/draw.c:1201
+#: src/draw.c:1202
 msgid "frecuencia (fracción del corte D/λ)"
 msgstr "fréquence (fraction de la coupure D/λ)"
 
-#: src/draw.c:1217
+#: src/draw.c:1218
 #, c-format
 msgid "con obstrucción (%.0f %%)"
 msgstr "avec obstruction (%.0f %%)"
 
-#: src/draw.c:1219
+#: src/draw.c:1220
 msgid "abertura libre"
 msgstr "ouverture libre"
 

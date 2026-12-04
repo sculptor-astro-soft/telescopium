@@ -60,9 +60,11 @@ de tiempo. En las imágenes de ejemplo del 80/1200 (las de las pruebas) el astig
   dice su documentación: RMS 77,7 ± 2,6 nm, coma 50, astigmatismo 42, esférica −27 y secundaria +25 nm.
 - **La estrella artificial a distancia finita** no está en Telescopium (Roddier Test corrige la focal y, en espejos,
   la esférica que agrega).
-- **Orientación.** Los coeficientes de Telescopium son el espejo en x de los de Roddier Test (Z5, Z8 y Z10 con el
-  signo cambiado): Roddier Test orienta como la imagen intrafocal, con y hacia arriba, igual que los bancos
-  interferométricos. Los valores no cambian; para comparar con otros programas hay que tenerlo en cuenta.
+- **Orientación.** Hasta la versión 1 de los estudios los coeficientes de Telescopium eran el espejo en x de los de
+  Roddier Test (Z5, Z8 y Z10 con el signo cambiado). Desde la versión 2 Telescopium usa la convención de Roddier
+  Test y de los bancos interferométricos (DFTFringe, Zygo): **como la imagen intrafocal, con y hacia arriba**, con el
+  mapa del frente de onda orientado igual. Con esa convención los 57 casos dan los mismos errores sin cambiar ningún
+  signo (mediana 0,4 nm a 6–10 ondas); los estudios viejos se convierten al leerlos.
 - **Tiempo:** con dos procesos a la vez, unos 4 s por caso Roddier Test y 14 s Telescopium a 6–10 ondas.
 - **Una advertencia sobre el banco:** el generador es independiente en la física, pero lo escribió el mismo autor
   que el análisis de Roddier Test, así que su ventaja en estos casos puede ser algo optimista. Para Telescopium el

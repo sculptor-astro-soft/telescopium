@@ -656,7 +656,7 @@ int ts_study_save(const TsStudy *s)
     JW w;
     jw_begin(&w, f);
     jw_str(&w, "format", "telescopium-study");
-    jw_int(&w, "version", 1);
+    jw_int(&w, "version", 2);   /* 2: los ángulos y los Zernike como en la imagen intrafocal, y hacia arriba */
     jw_str(&w, "kind", TS_STUDY_KEYS[s->kind]);
     jw_str(&w, "id", s->id);
     jw_str(&w, "name", s->name);
@@ -699,6 +699,7 @@ int ts_study_load(TsStudy *s, const char *path)
     s->kind = -1;
     for (int i = 0; i < TS_STUDY_N; i++) if (!strcmp(k, TS_STUDY_KEYS[i])) s->kind = i;
     if (s->kind < 0) { json_free(r); return 0; }
+    int version = (int)json_num(json_get(r, "version"), 1);
     snprintf(s->id, sizeof s->id, "%s", json_str(json_get(r, "id"), ""));
     snprintf(s->name, sizeof s->name, "%s", json_str(json_get(r, "name"), ""));
     snprintf(s->created, sizeof s->created, "%s", json_str(json_get(r, "created"), ""));
@@ -715,13 +716,30 @@ int ts_study_load(TsStudy *s, const char *path)
             s->ab.angle[i] = json_num(json_get(an, TS_AB_KEYS[i]), 0);
         }
         s->ab.tde_start = json_num(json_get(sim, "turned_edge_start"), 0.85);
+        if (version < 2) {
+            /* hasta la versión 1 los ángulos se medían en la malla girada (como la imagen extrafocal, y hacia abajo):
+             * la misma óptica tiene ahora el ángulo −α, más 180°/m en los términos de orden impar */
+            static const int M[TS_AB_N] = { [TS_AB_ASTIG] = 2, [TS_AB_COMA] = 1, [TS_AB_TREFOIL] = 3 };
+            for (int i = 0; i < TS_AB_N; i++)
+                if (M[i]) s->ab.angle[i] = -s->ab.angle[i] + (M[i] % 2 ? 180.0 / M[i] : 0);
+        }
         s->defocus = json_num(json_get(sim, "star_test_defocus"), 5);
     }
     s->st.channel = TS_CH_G;
     s->st.pixel_um = s->scope.pixel_um;
     s->st.barlow = 1;
     s->st.fit_gamma = s->st.fit_z37 = 1;
-    if (s->kind == TS_STUDY_STARTEST) read_startest(json_get(r, "startest"), &s->st);
+    if (s->kind == TS_STUDY_STARTEST) {
+        read_startest(json_get(r, "startest"), &s->st);
+        if (version < 2) {
+            /* el espejo en x que lleva de la convención vieja a la nueva: cambian de signo cos mθ con m impar y
+             * sen mθ con m par (Z5, Z8, Z10, Z13, Z15, Z16) */
+            static const int FLIP[] = { 5, 8, 10, 13, 15, 16 };
+            for (int k = 0; k < ST_NZ; k++)
+                for (size_t f = 0; f < sizeof FLIP / sizeof *FLIP; f++)
+                    if (ST_ZKEYS[k] == FLIP[f]) s->st.res.p[9 + k] = -s->st.res.p[9 + k];
+        }
+    }
     seeing_defaults(&s->see, &s->scope);
     if (s->kind == TS_STUDY_SEEING) read_seeing(json_get(r, "seeing"), &s->see);
     JVal *sum = json_get(r, "summary");

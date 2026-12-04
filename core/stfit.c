@@ -831,7 +831,9 @@ int ts_st_fit(const TsImage *extra, const TsImage *intra, const TsStOpts *o, TsS
         for (int x = 0; x < ng; x++) {
             double X = x - ng / 2, Y = y - ng / 2;
             m->rr[(size_t)y * ng + x] = (float)hypot(X, Y);
-            m->th[(size_t)y * ng + x] = (float)atan2(Y, X);
+            /* θ medido como en la imagen intrafocal con y hacia arriba (la convención de los bancos interferométricos
+             * y de Roddier Test): la malla del modelo, con la fase exp(+2πiW), está orientada como la extrafocal */
+            m->th[(size_t)y * ng + x] = (float)atan2(Y, -X);
         }
 
     Fitter F;

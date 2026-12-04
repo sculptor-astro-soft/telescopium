@@ -339,7 +339,8 @@ static void view_wave(cairo_t *cr, double W, double H, const Sim *s, const DrawO
         uint32_t *row = (uint32_t *)(d + (size_t)j * stride);
         for (int i = 0; i < S; i++) {
             /* bilineal, pesando cada vecino por su amplitud: el borde, la obstrucción y la araña salen suaves */
-            double fx = (i + 0.5) / S * dp - 0.5, fy = (j + 0.5) / S * dp - 0.5;
+            /* girado 180°: el mapa se ve como la imagen intrafocal (ver ts_pupil_make) */
+            double fx = (S - i - 0.5) / S * dp - 0.5, fy = (S - j - 0.5) / S * dp - 0.5;
             int x0 = (int)floor(fx), y0 = (int)floor(fy);
             double tx = fx - x0, ty = fy - y0, am = 0, ws = 0;
             for (int q = 0; q < 4; q++) {

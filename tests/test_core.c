@@ -309,6 +309,41 @@ static void test_studies(void)
     unsetenv("XDG_DATA_HOME");
 }
 
+/* Los estudios de la versión 1 (la malla orientada como la imagen extrafocal) se leen en la convención nueva: espejo
+ * en x de los Zernike (Z5, Z8 y Z10 cambian de signo) y de los ángulos de la simulación (−α, + 180°/m si m es impar). */
+static void test_orientation_v1(void)
+{
+    const char *p = "/tmp/telescopium-test-v1.json";
+    FILE *f = fopen(p, "w");
+    if (!f) return;
+    fputs("{\"format\":\"telescopium-study\",\"version\":1,\"kind\":\"startest\",\"id\":\"a\",\"name\":\"v1\","
+          "\"simulation\":{\"aberrations\":{\"coma\":0.1,\"astigmatism\":0.1,\"trefoil\":0.1},"
+          "\"angles\":{\"coma\":30,\"astigmatism\":30,\"trefoil\":30}},"
+          "\"startest\":{\"result\":{\"parameters\":{\"Z5\":[0.01,0],\"Z6\":[0.02,0],\"Z7\":[0.03,0],\"Z8\":[0.04,0],"
+          "\"Z10\":[0.05,0],\"Z11\":[0.06,0]}}}}", f);
+    fclose(f);
+    TsStudy st;
+    int ok = ts_study_load(&st, p);
+    CHECK(ok, "no se leyó el estudio de la versión 1");
+    if (ok) {
+        NEAR(ts_st_z(&st.st.res, 5), -0.01, 1e-12, "Z5 v1");
+        NEAR(ts_st_z(&st.st.res, 6), 0.02, 1e-12, "Z6 v1");
+        NEAR(ts_st_z(&st.st.res, 7), 0.03, 1e-12, "Z7 v1");
+        NEAR(ts_st_z(&st.st.res, 8), -0.04, 1e-12, "Z8 v1");
+        NEAR(ts_st_z(&st.st.res, 10), -0.05, 1e-12, "Z10 v1");
+        NEAR(ts_st_z(&st.st.res, 11), 0.06, 1e-12, "Z11 v1");
+        NEAR(st.ab.angle[TS_AB_COMA], 150, 1e-9, "ángulo de la coma v1");
+        NEAR(st.ab.angle[TS_AB_ASTIG], -30, 1e-9, "ángulo del astigmatismo v1");
+        NEAR(st.ab.angle[TS_AB_TREFOIL], 30, 1e-9, "ángulo del trébol v1");
+        /* el mismo frente de onda que antes: W_v1(θ) = W(π − θ) */
+        for (int k = 0; k < 3; k++) {
+            int t = (int[]){ TS_AB_ASTIG, TS_AB_COMA, TS_AB_TREFOIL }[k];
+            NEAR(ts_term(t, 0.7, M_PI - 0.4, st.ab.angle[t], 0.85), ts_term(t, 0.7, 0.4, 30, 0.85), 1e-9, "término espejado");
+        }
+    }
+    remove(p);
+}
+
 /* El ajuste del star test con las imágenes de ejemplo: 80 mm f/15, píxel 1,45 µm, 540 nm, canal verde, escala fija.
  * startest-android (Python), con Z5–Z11, Z22 y Z37, da RMS 0,041 λ, Strehl 0,937, residuo 0,0231. Desde que el ajuste
  * suma Z12–Z17 (el astigmatismo secundario se pasaba, amplificado, al primario: ver docs/validacion-roddier.md) da
@@ -357,7 +392,7 @@ static void test_startest(int quick)
         NEAR(pu.rms, r.all.rms, 0.003, "RMS de la pupila con las aberraciones del ajuste");
         ts_pupil_free(&pu);
         NEAR(ab.c[TS_AB_COMA], hypot(0.0248, 0.0027), 0.003, "coma");
-        NEAR(ab.angle[TS_AB_COMA], atan2(0.0248, 0.0027) * 180 / M_PI, 6, "ángulo de la coma");
+        NEAR(ab.angle[TS_AB_COMA], atan2(0.0248, -0.0027) * 180 / M_PI, 6, "ángulo de la coma");
     }
     /* el estudio: el resultado y las imágenes, guardados y leídos */
     {
@@ -588,6 +623,7 @@ int main(void)
     test_profile();
     test_scopes();
     test_studies();
+    test_orientation_v1();
     test_ser();
     test_startest(quick);
     test_seeing();

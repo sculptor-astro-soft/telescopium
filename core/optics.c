@@ -174,7 +174,9 @@ int ts_pupil_make(TsPupil *p, const TsScope *s, const TsAberr *a, int dp)
                 for (int u = 0; u < SS; u++)
                     in += clear(s, x + ((u + 0.5) / SS - 0.5) / h, y + ((v + 0.5) / SS - 0.5) / h);
             float am = (float)in / (SS * SS);
-            double rho = sqrt(x * x + y * y), th = atan2(y, x), w = 0;
+            /* θ como en la imagen intrafocal con y hacia arriba (Roddier Test, DFTFringe, Zygo); esta malla, con la fase
+             * exp(+2πiW) y las filas hacia abajo, está orientada como la extrafocal: el dibujo la gira 180° */
+            double rho = sqrt(x * x + y * y), th = atan2(y, -x), w = 0;
             if (am > 0) {
                 if (rho > 1) rho = 1;     /* un píxel del borde, parcialmente adentro */
                 for (int k = 0; k < TS_AB_N; k++)
