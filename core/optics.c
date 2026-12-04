@@ -29,6 +29,9 @@ void ts_scope_init(TsScope *s)
     s->type = TS_ACHRO;
     s->aperture = 80;
     s->focal = 1200;
+    s->glass = 4;
+    s->transmit = 0.995;
+    s->reflect = 0.89;
 }
 
 void ts_scope_type_defaults(TsScope *s, int type)
@@ -43,6 +46,15 @@ void ts_scope_type_defaults(TsScope *s, int type)
     s->vanes = VANES[type];
     s->vane_mm = VMM[type];
     s->vane_angle = 0;
+    /* espejos y superficies vidrio-aire: el doblete de un acromático (4), el triplete de un apocromático (6), la placa
+     * de un Schmidt-Cassegrain y el menisco de un Maksutov (2); los reflectores, dos espejos */
+    static const int MIR[TS_NTYPES] = { 0, 0, 2, 2, 2, 2, 2, 0 };
+    static const int GL[TS_NTYPES] = { 4, 6, 0, 0, 0, 2, 2, 4 };
+    static const double REF[TS_NTYPES] = { 0.89, 0.89, 0.89, 0.89, 0.94, 0.89, 0.89, 0.89 };
+    s->mirrors = MIR[type];
+    s->glass = GL[type];
+    s->reflect = REF[type];
+    s->transmit = 0.995;   /* totalmente multicapa, lo común hoy */
 }
 
 void ts_aberr_zero(TsAberr *a)

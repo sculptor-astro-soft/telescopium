@@ -91,6 +91,9 @@ void seeing_new_defaults(App *a, TsStudy *s);   /* el lugar del perfil, la cáma
 void seeing_cancel_for(App *a, const char *id);
 void seeing_finish(App *a);
 
+/* sheet_ui.c: las características del instrumento (la ficha y su PDF) */
+void ts_sheet_dialog(App *a, const TsScope *sc);
+
 /* dialogs.c */
 int  ts_study_dialog(App *a, TsStudy *s);   /* nombre y notas; 1 si se aceptó */
 void ts_prefs_dialog(App *a);

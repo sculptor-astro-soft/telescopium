@@ -73,6 +73,21 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
   - **el frente de onda**, en colores o como **interferograma** con franjas de inclinación;
   - **la MTF** (promedio y cortes en x e y), contra la pupila perfecta y la abertura sin obstrucción;
   - **la energía encerrada**, con los radios del 50 y del 80 %.
+- **Características del instrumento** (Instrumentos → *Características…*, o la tecla C): la ficha de una página con
+  todo lo que se puede calcular de un telescopio, en la ventana y en PDF. **Resolución** (Rayleigh, Dawes, Sparrow),
+  disco de Airy, primer cero, energía en el disco y primer anillo según la obstrucción; **la luz que junta** respecto
+  del ojo, con la obstrucción, la araña y lo que deja cada espejo y cada superficie de vidrio según su tratamiento
+  (sin tratar, tratada, multicapa, totalmente multicapa, alta transmisión como el UHTC; aluminio, aluminio
+  mejorado, plata, dieléctrico) y el diagonal en visual; **magnitud límite visual** y **con la cámara** a 1, 30 y
+  300 s (réflex, CMOS color o monocromo); aumentos mínimo, resolutivo, máximo habitual (2 por mm), para **dobles**
+  (3 por mm) y extremo (4 por mm), con una tabla de oculares; muestreo de la cámara y el f/ de Nyquist; el **detalle
+  mínimo en la Luna y en los planetas**; en los acromáticos, el **índice CA** con el criterio que cumple (Conrady,
+  Rutten y van Venrooij, Sidgwick, PSF policromática); el campo sin coma de los newtonianos; **la figura de
+  difracción ideal**, **la MTF ideal** con y sin obstrucción y la energía encerrada. Cómo se calcula cada cosa, en
+  el botón Ayuda de la ventana.
+
+![La ficha de un refractor de 80 mm f/15](docs/captura-ficha.png)
+
 - **Números:** razón de **Strehl** (y la estimación de Maréchal), P-V y RMS del frente de onda, λ/D en segundos de
   arco, escala de placa de la cámara y muestreo (píxeles por λ/D, el f/ que pide Nyquist).
 - **Línea de comandos** sin ventana: el informe, cualquier vista en PNG y las curvas en CSV.
@@ -83,8 +98,9 @@ Lo que viene:
 - **0.2** — cromatismo (focos por longitud de onda, mezcla en V o RGB, espectro secundario de un acromático, residuo
   de un apocromático) y turbulencia (pantallas de fase de Kolmogorov con r₀); planetas y dobles simulados.
 - **0.3** — ~~análisis del star test con imágenes reales~~ (adelantado: ya está).
-- **0.4** — ~~seeing con videos cortos de estrella~~ (adelantado: ya está). Falta el modo de dos exposiciones de la
-  app (V y τ₀ con cámaras lentas) y el GIF.
+- **0.4** — ~~seeing con videos cortos de estrella~~ (adelantado: ya está). V y τ₀ salen de un solo video cuando la
+  cámara da bastantes cuadros por segundo (≳ 8/D: 100 fps con 80 mm); el modo de dos exposiciones de la app queda
+  afuera, porque Telescopium no maneja la cámara.
 
 La hoja de ruta está en [`docs/DISENO.md`](docs/DISENO.md).
 
@@ -103,6 +119,8 @@ telescopium --startest extra.png intra.png --instrument Refractor --pixel 1.45 -
                                                     # el star test: los números, el informe y el estudio
 telescopium --seeing achernar.ser --instrument Refractor --pixel 1.45 --exp 4 --star Achernar --pdf seeing.pdf --save
                                                     # el seeing (la altura, con el lugar del perfil y la hora del SER)
+telescopium --sheet --instrument Refractor --pixel 1.45 --pdf ficha.pdf
+                                                    # las características del instrumento
 telescopium --startest extra.ser intra.ser --pixel 2.9 --barlow 2 --channel green --png ajuste.png
 ```
 
@@ -122,7 +140,8 @@ telescopium --startest extra.ser intra.ser --pixel 2.9 --barlow 2 --channel gree
 
 ```
 ~/.config/sculptor-astro-soft/profile.json   el perfil compartido: los telescopios (nombre, abertura y focal)
-~/.config/telescopium/instruments.json       lo que solo usa Telescopium: tipo, obstrucción, araña, cámara
+~/.config/telescopium/instruments.json       lo que solo usa Telescopium: tipo, obstrucción, araña, cámara,
+                                             espejos y superficies de vidrio con su tratamiento
 ~/.config/telescopium/desktop.ini            preferencias, la vista y el último estudio abierto
 ~/.local/share/telescopium/estudios/         los estudios: <id>.json, su miniatura <id>.png y, si hace falta,
                                              una carpeta <id>/ con lo que produce
