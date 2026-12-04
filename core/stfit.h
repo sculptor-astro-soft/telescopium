@@ -36,13 +36,15 @@ typedef struct {
     int    nstarts;
     double starts[4];                /* valores iniciales de Z11 (+0,05 y −0,05) */
     int    threads;                  /* 0 = los núcleos que haya (hasta 4) */
+    double star_distance_m;          /* estrella artificial a esa distancia (0 = una estrella del cielo) */
+    double mirror_focal_mm;          /* el espejo parabólico, para la esférica que agrega la distancia (0 = no se calcula) */
 } TsStOpts;
 
 typedef struct { double strehl, marechal, rms, pv; } TsStStats;
 
 #define ST_MAXWARN 10
 enum { STW_BOUNDS, STW_RESIDUAL, STW_SATURATED, STW_DISK_MISMATCH, STW_CROP_SMALL, STW_UNEQUAL, STW_SAMPLING_LOW,
-       STW_SAMPLING_TIGHT, STW_DEFOCUS_RANGE, STW_COMA };
+       STW_SAMPLING_TIGHT, STW_DEFOCUS_RANGE, STW_COMA, STW_DISTANCE_SA };
 
 typedef struct {
     int    code;
@@ -65,6 +67,9 @@ typedef struct {
     int    nfev;
     TsStStats all, nocoma, nocoma_astig;
     double w_best;                   /* el desenfoque del mejor foco, ondas */
+    double focal_eff;                /* la focal con la que se analizó (con estrella artificial, mayor que la nominal) */
+    double sa_distance;              /* la esférica (Z11, ondas) que agrega la distancia de la estrella artificial */
+    int    sa_removed;               /* 1 si se quitó de Z11 (un newtoniano); 0 si no se pudo calcular */
     double rms_lo, rms_hi, st_lo, st_hi;   /* intervalo del 68 % (Monte Carlo con la covarianza) */
     int    nwarn;
     TsStWarn warn[ST_MAXWARN];
@@ -73,6 +78,9 @@ typedef struct {
 } TsStResult;
 
 void ts_st_opts_default(TsStOpts *o);
+/* La esférica (Z11 de Noll, nm) que agrega una estrella artificial a s_m metros a un espejo de abertura D y focal f
+ * (mm), respecto del infinito. Negativa: sobrecorrección. */
+double ts_st_distance_sa_nm(double D, double f, double s_m);
 void ts_st_result_free(TsStResult *r);
 
 /* Binning automático: deja ≈ 2,8 muestras por λ·N (1,45 µm a f/15 → 2). */

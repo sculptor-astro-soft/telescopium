@@ -482,6 +482,11 @@ int ts_report_startest(const char *path, const TsStudy *st, const TsStResult *r,
     g_free(be);
     g_free(bi);
     ROW(_("Desenfoque"), _("%.2f / %.2f mm"), r->dz_extra, r->dz_intra);
+    if (t->star_distance_m > 0) {
+        ROW(_("Estrella artificial"), _("a %.4g m: focal %.0f mm"), t->star_distance_m, r->focal_eff);
+        if (r->sa_removed) ROW(_("Esférica quitada"), _("%+.1f nm (la de la distancia)"), r->sa_distance * st->lambda_nm);
+        else ROW(_("Esférica quitada"), _("no se calcula para este tipo"));
+    }
     double y1 = table(cr, M, y, colw, _("La prueba"), rows, n);
 
     /* el resultado: Strehl, RMS y P-V con coma, sin coma y sin coma ni astigmatismo */

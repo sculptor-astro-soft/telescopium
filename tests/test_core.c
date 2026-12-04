@@ -349,6 +349,10 @@ static void test_orientation_v1(void)
  * RMS 0,042 λ, Strehl 0,933 y residuo 0,0216: el astigmatismo y la coma cambian unos nm. */
 static void test_startest(int quick)
 {
+    /* la estrella artificial: paraboloide de 660 mm y 120 mm a 13 m da −271,6 nm de W040 (trazado exacto de rayos en
+     * Roddier Test), −20,2 nm de Z11 */
+    NEAR(ts_st_distance_sa_nm(120, 660, 13), -20.2, 0.05, "esférica de la estrella artificial");
+    NEAR(ts_st_distance_sa_nm(120, 660, 0), 0, 1e-12, "sin estrella artificial");
     TsImage e, i;
     char err[200];
     int a = ts_png_read("tests/data/baader_extrafocal_4w.png", TS_CH_G, &e, err, sizeof err);
