@@ -502,7 +502,7 @@ GtkWidget *startest_panel_new(App *a)
     gtk_box_pack_start(GTK_BOX(hb), a->st_cancel, TRUE, TRUE, 0);
     gtk_table_attach(GTK_TABLE(t), hb, 0, 2, 6, 7, GTK_FILL, GTK_FILL, 0, 4);
     a->st_progress = gtk_progress_bar_new();
-    ATT(t, a->st_progress, 0, 2, 6);
+    ATT(t, a->st_progress, 0, 2, 7);
     gtk_box_pack_start(GTK_BOX(box), frame(_("Ajuste"), t), FALSE, FALSE, 0);
 
     /* el resultado */
