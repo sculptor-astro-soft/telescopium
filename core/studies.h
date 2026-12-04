@@ -62,6 +62,7 @@ typedef struct {
     double lambda_nm;
     /* simulación */
     TsAberr ab;
+    TsCond cond;              /* la luz, el objetivo trazado, la atmósfera y el objeto */
     double defocus;           /* W020 del star test, ondas P-V */
     /* star test */
     TsStarTest st;

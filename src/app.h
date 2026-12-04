@@ -30,6 +30,10 @@ typedef struct {
     GtkWidget *ab_spin[TS_AB_N], *ab_angle[TS_AB_N], *ab_pv_label[TS_AB_N], *units_combo, *tde_start;
     GtkWidget *defocus_spin, *defocus_mm, *lambda_spin, *stretch_combo, *gamma_spin, *zoom_spin;
     GtkWidget *interf_check, *fringes_spin, *xy_check;
+    /* superficie, luz, atmósfera, objeto y Ronchi (simextra_ui.c) */
+    GtkWidget *sx_zone_h, *sx_zone_r, *sx_zone_w, *sx_rough, *sx_rough_scale, *sx_rough_seed, *sx_tube, *sx_tube_angle;
+    GtkWidget *sx_light, *sx_design, *sx_glass1, *sx_glass2, *sx_design_note, *sx_seeing, *sx_exp, *sx_frame, *sx_atm_note;
+    GtkWidget *sx_obj, *sx_sep, *sx_dmag, *sx_pa, *sx_obj_note, *sx_ronchi_lp, *sx_ronchi_bands;
     /* el star test (startest_ui.c) */
     TsStResult fit;                  /* el resultado del estudio abierto, con sus imágenes */
     GtkWidget *st_file[2], *st_file_info[2], *st_channel, *st_pixel, *st_barlow, *st_dz[2], *st_lambda;
@@ -65,6 +69,13 @@ void app_sim_to_ui(App *a);
 void app_title(App *a);
 void app_sim_now(App *a);            /* si hay un cálculo pendiente, hacerlo ya */
 void app_study_kind_changed(App *a); /* lo que depende del tipo de estudio abierto: vistas, acciones */
+void app_schedule_sim(App *a);       /* recalcular la simulación en un momento */
+void app_redraw(App *a);
+/* simextra_ui.c: superficie, luz, atmósfera, objeto y Ronchi */
+GtkWidget *simextra_frames(App *a);
+GtkWidget *simextra_ronchi_row(App *a);
+void simextra_to_ui(App *a);
+void simextra_after_sim(App *a);     /* los renglones que dependen del cálculo */
 TsStudy *app_study(App *a);
 
 /* studies_ui.c: la lista de estudios (panel izquierdo) */

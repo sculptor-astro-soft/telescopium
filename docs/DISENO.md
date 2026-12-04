@@ -121,6 +121,36 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
     clásicos con plomo por nd y Vd (dispersión de un vidrio normal: la forma de N-BK7 y F2 interpolada por Vd) y los
     del usuario en `~/.config/telescopium/vidrios.txt`.
 
+- **El simulador como Aberrator** (pedido del 4-dic, segundo PR):
+  - Errores de la superficie en `TsAberr` (además de Zernike), en ondas del frente de onda y sin pistón ni
+    inclinación: **zona** gaussiana (alto P-V, radio, medio ancho), **rugosidad** (ruido blanco suavizado con una
+    gaussiana de tamaño dado, normalizado al RMS pedido; semilla), **corrientes del tubo** (exp(−((1 − ρcos(θ − φ))/0,32)²)).
+  - **La luz** (`core/chroma.c`): una λ, o nueve de 420 a 660 nm cada 30 con CIE 1931 (brillo ȳ, color XYZ → sRGB
+    lineal) o tres gaussianas de cámara (465/35, 535/40, 610/40 nm). Por cada λ: el frente de onda en ondas de esa λ
+    (las aberraciones son un camino fijo: × λ0/λ), la PSF, el remuestreo a la escala angular de λ0 (× (λ0/λ)² para
+    conservar la energía) y la suma con los pesos. Todo normalizado al pico de la imagen perfecta con la misma luz:
+    el Strehl es el policromático. Las longitudes de onda se reparten entre los núcleos (hasta 4 hilos); con dos
+    núcleos, ~0,5 s por cambio.
+  - **El objetivo trazado**: la plantilla del tipo (acromático → doblete, apo → doblete ED, newtoniano, Cassegrain,
+    RC, SCT, Maksutov) armada para la abertura y la focal con `rt_template`, el plano imagen en el mejor foco para
+    esa luz, y en cada λ Z4, Z11, Z22 y Z37. Se guarda mientras no cambien el telescopio, los vidrios o la luz (armar
+    un ED tarda unos segundos).
+  - **La atmósfera** (`core/turb.c`): r0 = 0,98·λ/seeing a 500 nm, ∝ λ^(6/5). Un cuadro: pantalla FFT de 4D con tres
+    niveles de subarmónicos; el espectro de las celdas cerca del origen se promedia sobre la celda (y en los
+    subarmónicos, la media entre el centro y la celda) porque el valor del centro deja la pantalla un 10–15 % más
+    suave; así la función de estructura queda a ±4 % de 6,88 (r/r0)^(5/3) de 2 píxeles a D (prueba). Sin inclinación
+    (el cuadro centrado). Exposición larga: la OTF × exp(−3,44 (λf/r0)^(5/3)); recentrada, × (1 − (λf/D)^(1/3)) en el
+    exponente (Fried). La FWHM de 1 m con 1″ da 1,0″ (prueba).
+  - **Dobles**: la misma imagen corrida (isoplanática), centrado el par; la caída entre picos por la línea que las
+    une: 27 % en el límite de Rayleigh, 3 % en Dawes, 0 en Sparrow.
+  - **Ronchi y Foucault** (vista 7): rayos geométricos con las pendientes del frente de onda (el de la λ de trabajo,
+    con el diseño): x = −x̂·δ/(2N) − 2Nλ ∂W/∂x̂; la red pasa o no según la línea, la cuchilla en el foco deja pasar
+    Φ(x/σ) con σ = 0,42 λN. δ se elige para ver N líneas sobre la pupila.
+  - Las condiciones (`TsCond`) se guardan en el estudio (`simulation.conditions`, `simulation.surface`) y en
+    desktop.ini; `--sim` tiene `--zone`, `--roughness`, `--tube`, `--light`, `--traced`, `--glasses`, `--seeing`,
+    `--exposure`, `--frame`, `--double`, `--ronchi` y `--view ronchi`. El primer comando de la línea manda: `--sim
+    --seeing 1.5` es la turbulencia simulada, no la medición.
+
 ## 1. Hoja de ruta
 
 - **0.1** — simulador: instrumentos, pupila, Zernike, PSF, figuras intra/extrafocal, Strehl, MTF y energía
@@ -129,7 +159,8 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
 - **Características del instrumento**: **hecho** (la ficha). Siguen: un **catálogo de marcas y modelos** (abertura,
   focal, sistema óptico, obstrucción, espejos y vidrios) para crear el instrumento desde ahí, y el **detalle
   planetario esperado**: Júpiter y Saturno sintéticos vistos con la figura de difracción del instrumento y con seeing.
-- **0.2** — cromatismo (focos por longitud de onda, mezcla en V o RGB, espectro secundario de un acromático según el
+- **0.2** — **hecho el 4-dic**: cromatismo, turbulencia, dobles, superficie y Ronchi (arriba). Falta: los planetas.
+  El pedido original: cromatismo (focos por longitud de onda, mezcla en V o RGB, espectro secundario de un acromático según el
   par de vidrios, residuo de un apocromático) y turbulencia (pantallas de fase de Kolmogorov con r₀ dado, cuadros de
   exposición corta y larga); planetas y dobles simulados con ese telescopio y ese seeing: cómo se ve un planeta con distintos diámetros y
   poderes de resolución, con y sin seeing, con cromatismo, esférica, etc.; todo el paquete descriptivo de una
@@ -152,6 +183,8 @@ core/   sin GTK, probado con make test
   ser.*       videos SER;  ststack.*  apilado del star test
   stfit.*     el ajuste del star test (de startest_fit.py)
   sheet.*     las características del instrumento (resolución, luz, magnitudes límite, aumentos, muestreo)
+  turb.*      la turbulencia simulada: pantallas de Kolmogorov y la MTF atmosférica
+  chroma.*    la luz blanca (ojo y cámara) y el objetivo trazado por color
   raytrace.*  el trazado de rayos: superficies, foco, puntos, longitudinal, abanicos, frente de onda, optimización
   rttemplates.c  las plantillas resueltas;  rtio.*  los sistemas en JSON;  rtplot.*  lo que se dibuja de un sistema
   glass.*     el catálogo de vidrios (glass_data.c lo genera tools/vidrios/generar.py)
@@ -159,7 +192,7 @@ core/   sin GTK, probado con make test
   fft.*       FFT 2D de Photometria;  json.* de Uranographia;  profile.* de Ephemerides
 src/
   sim.*       una simulación completa, con lo calculado la vez anterior para no repetirlo
-  draw.*      las seis vistas con Cairo y Pango (las usan la ventana, --png y los PDF)
+  draw.*      las siete vistas (con Ronchi y Foucault) con Cairo y Pango (las usan la ventana, --png y los PDF)
   report.*    los informes en PDF y la ficha del instrumento;  studies_ui.c  la lista de estudios
   sheet_ui.c  la ventana de las características del instrumento
   startest_ui.c, seeing_ui.c  los paneles del star test y del seeing, con el análisis en otro hilo
@@ -167,6 +200,7 @@ src/
   app.c       la ventana;  dialogs.c  el instrumento, preferencias, teclas, acerca de
   cli.*       --sim, --startest, --seeing, --sheet, --system, --list
   system_ui.c el panel de los sistemas ópticos, la tabla de superficies y el catálogo de vidrios
+  simextra_ui.c  superficie y tubo, luz y objetivo, atmósfera, objeto y Ronchi en el panel del simulador
   tp_icons.*  los íconos de la barra
   splash.*, i18n.*, app_icon.*, sculptor_icons.*   módulos comunes de la familia
 ```

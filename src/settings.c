@@ -23,6 +23,7 @@ void settings_default(Settings *s)
     ts_sheet_in_default(&s->sheet);
     s->defocus = 5;
     ts_aberr_zero(&s->ab);
+    ts_cond_default(&s->cond);
 }
 
 static char *ini_path(void)
@@ -62,6 +63,8 @@ void settings_load(Settings *s)
         s->draw.interferogram = geti(k, "view", "interferogram", s->draw.interferogram);
         s->draw.fringes = getd(k, "view", "fringes", s->draw.fringes);
         s->draw.show_xy = geti(k, "view", "mtf_xy", s->draw.show_xy);
+        s->draw.ronchi_lpmm = getd(k, "view", "ronchi_lpmm", s->draw.ronchi_lpmm);
+        s->draw.ronchi_bands = getd(k, "view", "ronchi_bands", s->draw.ronchi_bands);
         s->lambda_nm = getd(k, "sim", "lambda_nm", s->lambda_nm);
         TsSheetIn *h = &s->sheet;
         h->nelm = getd(k, "sheet", "nelm", h->nelm);
@@ -91,6 +94,32 @@ void settings_load(Settings *s)
             s->ab.angle[i] = getd(k, "aberrations", key, 0);
         }
         s->ab.tde_start = getd(k, "aberrations", "turned-edge-start", s->ab.tde_start);
+        TsAberr *a = &s->ab;
+        a->zone_h = getd(k, "surface", "zone_pv", 0);
+        a->zone_r = getd(k, "surface", "zone_radius", a->zone_r);
+        a->zone_w = getd(k, "surface", "zone_width", a->zone_w);
+        a->rough_rms = getd(k, "surface", "roughness_rms", 0);
+        a->rough_scale = getd(k, "surface", "roughness_scale", a->rough_scale);
+        a->rough_seed = geti(k, "surface", "roughness_seed", a->rough_seed);
+        a->tube_pv = getd(k, "surface", "tube_currents_pv", 0);
+        a->tube_angle = getd(k, "surface", "tube_currents_angle", a->tube_angle);
+        TsCond *c = &s->cond;
+        c->spectrum = geti(k, "conditions", "light", c->spectrum);
+        c->design = geti(k, "conditions", "traced_objective", c->design);
+        char *g = g_key_file_get_string(k, "conditions", "glass1", NULL);
+        if (g) { snprintf(c->glass1, sizeof c->glass1, "%s", g); g_free(g); }
+        g = g_key_file_get_string(k, "conditions", "glass2", NULL);
+        if (g) { snprintf(c->glass2, sizeof c->glass2, "%s", g); g_free(g); }
+        c->seeing = getd(k, "conditions", "seeing", c->seeing);
+        c->exposure = geti(k, "conditions", "exposure", c->exposure);
+        c->seed = geti(k, "conditions", "frame", c->seed);
+        c->object = geti(k, "conditions", "object", c->object);
+        c->sep = getd(k, "conditions", "separation", c->sep);
+        c->dmag = getd(k, "conditions", "delta_mag", c->dmag);
+        c->pa = getd(k, "conditions", "position_angle", c->pa);
+        if (c->spectrum < 0 || c->spectrum >= TS_SPEC_N) c->spectrum = 0;
+        if (c->exposure < 0 || c->exposure >= TS_EXP_N) c->exposure = 0;
+        if (c->object < 0 || c->object >= TS_OBJ_N) c->object = 0;
     }
     if (s->draw.view < 0 || s->draw.view >= V_N) s->draw.view = V_STARTEST;
     if (s->draw.stretch < 0 || s->draw.stretch >= ST_N) s->draw.stretch = ST_GAMMA;
@@ -116,6 +145,8 @@ void settings_save(const Settings *s)
     g_key_file_set_integer(k, "view", "interferogram", s->draw.interferogram);
     g_key_file_set_double(k, "view", "fringes", s->draw.fringes);
     g_key_file_set_integer(k, "view", "mtf_xy", s->draw.show_xy);
+    g_key_file_set_double(k, "view", "ronchi_lpmm", s->draw.ronchi_lpmm);
+    g_key_file_set_double(k, "view", "ronchi_bands", s->draw.ronchi_bands);
     g_key_file_set_double(k, "sim", "lambda_nm", s->lambda_nm);
     g_key_file_set_double(k, "sheet", "nelm", s->sheet.nelm);
     g_key_file_set_double(k, "sheet", "eye_pupil", s->sheet.eye_pupil);
@@ -140,6 +171,27 @@ void settings_save(const Settings *s)
         g_key_file_set_double(k, "aberrations", key, s->ab.angle[i]);
     }
     g_key_file_set_double(k, "aberrations", "turned-edge-start", s->ab.tde_start);
+    const TsAberr *a = &s->ab;
+    g_key_file_set_double(k, "surface", "zone_pv", a->zone_h);
+    g_key_file_set_double(k, "surface", "zone_radius", a->zone_r);
+    g_key_file_set_double(k, "surface", "zone_width", a->zone_w);
+    g_key_file_set_double(k, "surface", "roughness_rms", a->rough_rms);
+    g_key_file_set_double(k, "surface", "roughness_scale", a->rough_scale);
+    g_key_file_set_integer(k, "surface", "roughness_seed", a->rough_seed);
+    g_key_file_set_double(k, "surface", "tube_currents_pv", a->tube_pv);
+    g_key_file_set_double(k, "surface", "tube_currents_angle", a->tube_angle);
+    const TsCond *c = &s->cond;
+    g_key_file_set_integer(k, "conditions", "light", c->spectrum);
+    g_key_file_set_integer(k, "conditions", "traced_objective", c->design);
+    g_key_file_set_string(k, "conditions", "glass1", c->glass1);
+    g_key_file_set_string(k, "conditions", "glass2", c->glass2);
+    g_key_file_set_double(k, "conditions", "seeing", c->seeing);
+    g_key_file_set_integer(k, "conditions", "exposure", c->exposure);
+    g_key_file_set_integer(k, "conditions", "frame", c->seed);
+    g_key_file_set_integer(k, "conditions", "object", c->object);
+    g_key_file_set_double(k, "conditions", "separation", c->sep);
+    g_key_file_set_double(k, "conditions", "delta_mag", c->dmag);
+    g_key_file_set_double(k, "conditions", "position_angle", c->pa);
     gsize n;
     char *data = g_key_file_to_data(k, &n, NULL);
     if (data) g_file_set_contents(p, data, (gssize)n, NULL);
