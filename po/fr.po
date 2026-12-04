@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Telescopium\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/telescopium/issues\n"
-"POT-Creation-Date: 2026-12-04 13:18-0300\n"
+"POT-Creation-Date: 2026-12-04 15:32-0300\n"
 "PO-Revision-Date: 2026-12-02\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Français\n"
@@ -13,6 +13,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: core/glass.c:12
+msgid "clásicos"
+msgstr "classiques"
+
+#: core/glass.c:12
+msgid "cristales"
+msgstr "cristaux"
+
+#: core/glass.c:12
+msgid "del usuario"
+msgstr "de l’utilisateur"
 
 #: core/optics.c:17
 msgid "Refractor acromático"
@@ -26,15 +38,15 @@ msgstr "Lunette apochromatique"
 msgid "Newtoniano"
 msgstr "Newton"
 
-#: core/optics.c:18
+#: core/optics.c:18 core/raytrace.c:19
 msgid "Cassegrain clásico"
 msgstr "Cassegrain classique"
 
-#: core/optics.c:18
+#: core/optics.c:18 core/raytrace.c:20
 msgid "Ritchey-Chrétien"
 msgstr "Ritchey-Chrétien"
 
-#: core/optics.c:19
+#: core/optics.c:19 core/raytrace.c:20
 msgid "Schmidt-Cassegrain"
 msgstr "Schmidt-Cassegrain"
 
@@ -78,6 +90,142 @@ msgstr "Trèfle"
 msgid "Borde caído"
 msgstr "Bord rabattu"
 
+#: core/raytrace.c:19
+msgid "Lente simple"
+msgstr "Lentille simple"
+
+#: core/raytrace.c:19
+msgid "Doblete cementado"
+msgstr "Doublet collé"
+
+#: core/raytrace.c:19
+msgid "Doblete con aire (Fraunhofer)"
+msgstr "Doublet à lame d’air (Fraunhofer)"
+
+#: core/raytrace.c:19
+msgid "Doblete ED"
+msgstr "Doublet ED"
+
+#: core/raytrace.c:19
+msgid "Espejo esférico"
+msgstr "Miroir sphérique"
+
+#: core/raytrace.c:19
+msgid "Newton (parabólico)"
+msgstr "Newton (parabolique)"
+
+#: core/raytrace.c:20
+msgid "Dall-Kirkham"
+msgstr "Dall-Kirkham"
+
+#: core/raytrace.c:20
+msgid "Maksutov-Cassegrain (Gregory)"
+msgstr "Maksutov-Cassegrain (Gregory)"
+
+#: core/raytrace.c:21
+msgid "Cámara Schmidt"
+msgstr "Chambre de Schmidt"
+
+#: core/raytrace.c:57
+msgid "el sistema no tiene superficies"
+msgstr "le système n’a pas de surfaces"
+
+#: core/raytrace.c:58
+msgid "falta la abertura"
+msgstr "il manque l’ouverture"
+
+#: core/raytrace.c:62
+#, c-format
+msgid "superficie %d: no conozco el vidrio «%s»"
+msgstr "surface %d : verre « %s » inconnu"
+
+#: core/rtio.c:106
+#, c-format
+msgid "no se pudo leer %s"
+msgstr "impossible de lire %s"
+
+#: core/rtio.c:111
+msgid "el archivo no tiene superficies"
+msgstr "le fichier n’a pas de surfaces"
+
+#: core/rtplot.c:11
+msgid "Tablero"
+msgstr "Tableau de bord"
+
+#: core/rtplot.c:11 src/draw.c:1366
+msgid "Diagramas de puntos"
+msgstr "Diagrammes de points"
+
+#: core/rtplot.c:11
+msgid "Aberración longitudinal y color"
+msgstr "Aberration longitudinale et couleur"
+
+#: core/rtplot.c:12
+msgid "Abanicos de rayos"
+msgstr "Éventails de rayons"
+
+#: core/rtplot.c:12
+msgid "Frente de onda"
+msgstr "Front d’onde"
+
+#: core/rtplot.c:12 src/draw.c:1261
+msgid "Corte"
+msgstr "Coupe"
+
+#: core/rtplot.c:28
+msgid "los rayos no llegan al foco"
+msgstr "les rayons n’atteignent pas le foyer"
+
+#: core/rttemplates.c:39 core/rttemplates.c:116 core/rttemplates.c:152
+#: core/rttemplates.c:183
+msgid "primario"
+msgstr "primaire"
+
+#: core/rttemplates.c:40 core/rttemplates.c:153
+msgid "secundario"
+msgstr "secondaire"
+
+#: core/rttemplates.c:64
+msgid "la focal tiene que ser mayor que la abertura"
+msgstr "la focale doit être plus grande que l’ouverture"
+
+#: core/rttemplates.c:70
+#, c-format
+msgid "no conozco el vidrio «%s»"
+msgstr "verre « %s » inconnu"
+
+#: core/rttemplates.c:77
+msgid "lente"
+msgstr "lentille"
+
+#: core/rttemplates.c:93
+msgid "crown"
+msgstr "crown"
+
+#: core/rttemplates.c:96 core/rttemplates.c:97
+msgid "flint"
+msgstr "flint"
+
+#: core/rttemplates.c:112 core/rttemplates.c:171 src/report.c:996
+msgid "espejo"
+msgstr "miroir"
+
+#: core/rttemplates.c:150 core/rttemplates.c:169
+msgid "corrector"
+msgstr "correcteur"
+
+#: core/rttemplates.c:181
+msgid "menisco"
+msgstr "ménisque"
+
+#: core/rttemplates.c:184
+msgid "secundario (mancha)"
+msgstr "secondaire (pastille)"
+
+#: core/rttemplates.c:193
+msgid "plantilla desconocida"
+msgstr "modèle inconnu"
+
 #: core/seeing.c:855
 msgid "perfecto"
 msgstr "parfait"
@@ -118,12 +266,20 @@ msgstr "impossible de lire les premières images"
 
 #: core/seeing.c:1156
 #, c-format
-msgid "Los fps indicados (%.1f) difieren de los tiempos del SER (%.1f): se usan los del SER."
-msgstr "Les fps indiqués (%.1f) diffèrent des horodatages du SER (%.1f) : ceux du SER sont utilisés."
+msgid ""
+"Los fps indicados (%.1f) difieren de los tiempos del SER (%.1f): se usan los"
+" del SER."
+msgstr ""
+"Les fps indiqués (%.1f) diffèrent des horodatages du SER (%.1f) : ceux du "
+"SER sont utilisés."
 
 #: core/seeing.c:1165
-msgid "Sin fps ni marcas de tiempo: no se pueden calcular V ni τ0, ni corregir la exposición y la deriva con el modelo completo."
-msgstr "Ni fps ni horodatage : impossible de calculer V et τ0 ou de corriger la pose et la dérive avec le modèle complet."
+msgid ""
+"Sin fps ni marcas de tiempo: no se pueden calcular V ni τ0, ni corregir la "
+"exposición y la deriva con el modelo completo."
+msgstr ""
+"Ni fps ni horodatage : impossible de calculer V et τ0 ou de corriger la pose"
+" et la dérive avec le modèle complet."
 
 #: core/seeing.c:1186 core/seeing.c:1549 core/seeing.c:1684
 msgid "cancelado"
@@ -135,32 +291,55 @@ msgstr "impossible de suivre l’étoile sur assez d’images"
 
 #: core/seeing.c:1231
 #, c-format
-msgid "Se descartaron %d cuadros (%.0f %%) por estrella perdida (fuera de la ventana, nubes) o flujo anómalo."
-msgstr "%d images (%.0f %%) ont été écartées : étoile perdue (hors fenêtre, nuages) ou flux anormal."
+msgid ""
+"Se descartaron %d cuadros (%.0f %%) por estrella perdida (fuera de la "
+"ventana, nubes) o flujo anómalo."
+msgstr ""
+"%d images (%.0f %%) ont été écartées : étoile perdue (hors fenêtre, nuages) "
+"ou flux anormal."
 
 #: core/seeing.c:1237
 #, c-format
-msgid "%.0f %% de los cuadros tienen la estrella saturada: bajá la ganancia o la exposición. Los centroides se usan igual, pero el Strehl y la MTF quedan sesgados."
-msgstr "%.0f %% des images ont l’étoile saturée : baissez le gain ou la pose. Les centroïdes restent utilisés, mais le Strehl et la FTM sont biaisés."
+msgid ""
+"%.0f %% de los cuadros tienen la estrella saturada: bajá la ganancia o la "
+"exposición. Los centroides se usan igual, pero el Strehl y la MTF quedan "
+"sesgados."
+msgstr ""
+"%.0f %% des images ont l’étoile saturée : baissez le gain ou la pose. Les "
+"centroïdes restent utilisés, mais le Strehl et la FTM sont biaisés."
 
 #: core/seeing.c:1294
-msgid "No se encontró ningún tramo limpio de más de 5 s: se usa el video completo."
+msgid ""
+"No se encontró ningún tramo limpio de más de 5 s: se usa el video completo."
 msgstr "Aucun tronçon propre de plus de 5 s : la vidéo entière est utilisée."
 
 #: core/seeing.c:1317
 #, c-format
-msgid "Se detectaron saltos o cambios bruscos del seguimiento: se excluyeron los tramos %s y la deriva se quita por separado en %d tramos."
-msgstr "Des sauts ou changements brusques du suivi ont été détectés : les tronçons %s ont été exclus et la dérive est retirée séparément sur %d tronçons."
+msgid ""
+"Se detectaron saltos o cambios bruscos del seguimiento: se excluyeron los "
+"tramos %s y la deriva se quita por separado en %d tramos."
+msgstr ""
+"Des sauts ou changements brusques du suivi ont été détectés : les tronçons "
+"%s ont été exclus et la dérive est retirée séparément sur %d tronçons."
 
 #: core/seeing.c:1320
 #, c-format
-msgid "Se detectaron saltos o cambios bruscos del seguimiento: se excluyeron los tramos %s."
-msgstr "Des sauts ou changements brusques du suivi ont été détectés : les tronçons %s ont été exclus."
+msgid ""
+"Se detectaron saltos o cambios bruscos del seguimiento: se excluyeron los "
+"tramos %s."
+msgstr ""
+"Des sauts ou changements brusques du suivi ont été détectés : les tronçons "
+"%s ont été exclus."
 
 #: core/seeing.c:1367
 #, c-format
-msgid "La imagen oscilaba al empezar (vibración al tocar el celular o la montura): se excluyeron los primeros %.1f s. Usá un retardo antes de grabar."
-msgstr "L’image oscillait au début (vibration en touchant le téléphone ou la monture) : les %.1f premières secondes ont été exclues. Utilisez un délai avant d’enregistrer."
+msgid ""
+"La imagen oscilaba al empezar (vibración al tocar el celular o la montura): "
+"se excluyeron los primeros %.1f s. Usá un retardo antes de grabar."
+msgstr ""
+"L’image oscillait au début (vibration en touchant le téléphone ou la "
+"monture) : les %.1f premières secondes ont été exclues. Utilisez un délai "
+"avant d’enregistrer."
 
 #: core/seeing.c:1377
 msgid "quedan muy pocos cuadros después del recorte"
@@ -168,33 +347,59 @@ msgstr "il reste trop peu d’images après la découpe"
 
 #: core/seeing.c:1379
 #, c-format
-msgid "Solo %d cuadros válidos: el error estadístico es apreciable; conviene grabar 3000 a 6000 cuadros."
-msgstr "Seulement %d images valides : l’erreur statistique est notable ; enregistrez 3000 à 6000 images."
+msgid ""
+"Solo %d cuadros válidos: el error estadístico es apreciable; conviene grabar"
+" 3000 a 6000 cuadros."
+msgstr ""
+"Seulement %d images valides : l’erreur statistique est notable ; enregistrez"
+" 3000 à 6000 images."
 
 #: core/seeing.c:1419
 #, c-format
-msgid "Con el lugar y la hora dados, %s estaba bajo el horizonte (%.0f°): revisá el lugar y la hora del video. No se corrige al cenit."
-msgstr "Avec le lieu et l’heure donnés, %s était sous l’horizon (%.0f°) : vérifiez le lieu et l’heure de la vidéo. Pas de correction au zénith."
+msgid ""
+"Con el lugar y la hora dados, %s estaba bajo el horizonte (%.0f°): revisá el"
+" lugar y la hora del video. No se corrige al cenit."
+msgstr ""
+"Avec le lieu et l’heure donnés, %s était sous l’horizon (%.0f°) : vérifiez "
+"le lieu et l’heure de la vidéo. Pas de correction au zénith."
 
 #: core/seeing.c:1422
 #, c-format
-msgid "La altura indicada (%.0f°) difiere de la calculada para %s (%.1f°); se usa la indicada."
-msgstr "La hauteur indiquée (%.0f°) diffère de celle calculée pour %s (%.1f°) ; on utilise l’indiquée."
+msgid ""
+"La altura indicada (%.0f°) difiere de la calculada para %s (%.1f°); se usa "
+"la indicada."
+msgstr ""
+"La hauteur indiquée (%.0f°) diffère de celle calculée pour %s (%.1f°) ; on "
+"utilise l’indiquée."
 
 #: core/seeing.c:1437
 #, c-format
-msgid "Escala calibrada con la deriva sidérea de %s (%.2f″/s, sin seguimiento): %.3f″/px en lugar de %.3f″/px (%+.0f %%)."
-msgstr "Échelle calibrée avec la dérive sidérale de %s (%.2f″/s, sans suivi) : %.3f″/px au lieu de %.3f″/px (%+.0f %%)."
+msgid ""
+"Escala calibrada con la deriva sidérea de %s (%.2f″/s, sin seguimiento): "
+"%.3f″/px en lugar de %.3f″/px (%+.0f %%)."
+msgstr ""
+"Échelle calibrée avec la dérive sidérale de %s (%.2f″/s, sans suivi) : "
+"%.3f″/px au lieu de %.3f″/px (%+.0f %%)."
 
 #: core/seeing.c:1442
 #, c-format
-msgid "La estrella derivó %.1f″/s, menos que la sidérea (%.1f″/s) pero no poco: el seguimiento funciona a medias. Se usa la escala nominal."
-msgstr "L’étoile a dérivé de %.1f″/s, moins que la sidérale (%.1f″/s) mais pas peu : le suivi fonctionne à moitié. On utilise l’échelle nominale."
+msgid ""
+"La estrella derivó %.1f″/s, menos que la sidérea (%.1f″/s) pero no poco: el "
+"seguimiento funciona a medias. Se usa la escala nominal."
+msgstr ""
+"L’étoile a dérivé de %.1f″/s, moins que la sidérale (%.1f″/s) mais pas peu :"
+" le suivi fonctionne à moitié. On utilise l’échelle nominale."
 
 #: core/seeing.c:1445
 #, c-format
-msgid "La estrella derivó %.1f″/s, más rápido que la sidérea (%.1f″/s): o la escala nominal está mal (revisá la focal y la cámara) o la montura se movió. Se usa la escala nominal."
-msgstr "L’étoile a dérivé de %.1f″/s, plus vite que la sidérale (%.1f″/s) : soit l’échelle nominale est fausse (vérifiez la focale et la caméra), soit la monture a bougé. On utilise l’échelle nominale."
+msgid ""
+"La estrella derivó %.1f″/s, más rápido que la sidérea (%.1f″/s): o la escala"
+" nominal está mal (revisá la focal y la cámara) o la montura se movió. Se "
+"usa la escala nominal."
+msgstr ""
+"L’étoile a dérivé de %.1f″/s, plus vite que la sidérale (%.1f″/s) : soit "
+"l’échelle nominale est fausse (vérifiez la focale et la caméra), soit la "
+"monture a bougé. On utilise l’échelle nominale."
 
 #: core/seeing.c:1458
 msgid "El pasa-altos necesita los fps o marcas de tiempo: se ignora."
@@ -202,13 +407,23 @@ msgstr "Le passe-haut a besoin des fps ou d’horodatages : il est ignoré."
 
 #: core/seeing.c:1516
 #, c-format
-msgid "Movimientos bruscos (golpes, viento, montura): con el rechazo a %g sigma se descartaron %d posiciones (%.1f %%; una distribución limpia daría %.1f %%); el seeing cambió %+.0f %%."
-msgstr "Mouvements brusques (chocs, vent, monture) : le rejet à %g sigma a écarté %d positions (%.1f %% ; une distribution propre donnerait %.1f %%) ; le seeing a changé de %+.0f %%."
+msgid ""
+"Movimientos bruscos (golpes, viento, montura): con el rechazo a %g sigma se "
+"descartaron %d posiciones (%.1f %%; una distribución limpia daría %.1f %%); "
+"el seeing cambió %+.0f %%."
+msgstr ""
+"Mouvements brusques (chocs, vent, monture) : le rejet à %g sigma a écarté %d"
+" positions (%.1f %% ; une distribution propre donnerait %.1f %%) ; le seeing"
+" a changé de %+.0f %%."
 
 #: core/seeing.c:1520
 #, c-format
-msgid "La distribución de posiciones tiene colas anchas (curtosis %+.1f): hubo golpes o viento. Probá el rechazo a 3 sigma."
-msgstr "La distribution des positions a des queues larges (kurtosis %+.1f) : chocs ou vent. Essayez le rejet à 3 sigma."
+msgid ""
+"La distribución de posiciones tiene colas anchas (curtosis %+.1f): hubo "
+"golpes o viento. Probá el rechazo a 3 sigma."
+msgstr ""
+"La distribution des positions a des queues larges (kurtosis %+.1f) : chocs "
+"ou vent. Essayez le rejet à 3 sigma."
 
 #: core/seeing.c:1521
 msgid "el promedio de x e y"
@@ -232,41 +447,88 @@ msgstr "seulement l’axe de moindre mouvement"
 
 #: core/seeing.c:1524
 #, c-format
-msgid "La estrella derivó %.1f″/s (%.1f px/s): sin seguimiento cruza muchos píxeles y en esa dirección el centroide suma los errores de la grilla de píxeles. Se usó %s. Con el seguimiento encendido se pueden usar las dos direcciones."
-msgstr "L’étoile a dérivé de %.1f″/s (%.1f px/s) : sans suivi elle traverse beaucoup de pixels et dans cette direction le centroïde accumule les erreurs de la grille. Utilisé : %s. Avec le suivi, les deux directions sont utilisables."
+msgid ""
+"La estrella derivó %.1f″/s (%.1f px/s): sin seguimiento cruza muchos píxeles"
+" y en esa dirección el centroide suma los errores de la grilla de píxeles. "
+"Se usó %s. Con el seguimiento encendido se pueden usar las dos direcciones."
+msgstr ""
+"L’étoile a dérivé de %.1f″/s (%.1f px/s) : sans suivi elle traverse beaucoup"
+" de pixels et dans cette direction le centroïde accumule les erreurs de la "
+"grille. Utilisé : %s. Avec le suivi, les deux directions sont utilisables."
 
 #: core/seeing.c:1529
 #, c-format
-msgid "Movimiento anisótropo (varianza máx./mín. = %.1f). La turbulencia mueve la imagen igual en todas las direcciones, así que el exceso viene de la montura (error periódico, viento, balanceo). Se usó %s (%.0f° desde x)."
-msgstr "Mouvement anisotrope (variance max./min. = %.1f). La turbulence déplace l’image pareil dans toutes les directions : l’excès vient de la monture (erreur périodique, vent, balancement). Utilisé : %s (%.0f° depuis x)."
+msgid ""
+"Movimiento anisótropo (varianza máx./mín. = %.1f). La turbulencia mueve la "
+"imagen igual en todas las direcciones, así que el exceso viene de la montura"
+" (error periódico, viento, balanceo). Se usó %s (%.0f° desde x)."
+msgstr ""
+"Mouvement anisotrope (variance max./min. = %.1f). La turbulence déplace "
+"l’image pareil dans toutes les directions : l’excès vient de la monture "
+"(erreur périodique, vent, balancement). Utilisé : %s (%.0f° depuis x)."
 
 #: core/seeing.c:1533
 #, c-format
-msgid "Movimiento anisótropo (varianza máx./mín. = %.1f): posible error de la montura; conviene el eje automático."
-msgstr "Mouvement anisotrope (variance max./min. = %.1f) : erreur possible de la monture ; l’axe automatique est conseillé."
+msgid ""
+"Movimiento anisótropo (varianza máx./mín. = %.1f): posible error de la "
+"montura; conviene el eje automático."
+msgstr ""
+"Mouvement anisotrope (variance max./min. = %.1f) : erreur possible de la "
+"monture ; l’axe automatique est conseillé."
 
 #: core/seeing.c:1542
 #, c-format
-msgid "Una dirección casi no se mueve (σ mínima = %.2f″, %.0f veces menos varianza que la otra). La turbulencia no puede producir eso: si los cuadros se recortaron o alinearon con otro programa (el centrado de PIPP u otro), el movimiento real se borró. Usá los cuadros originales sin recentrar."
-msgstr "Une direction ne bouge presque pas (σ minimale = %.2f″, %.0f fois moins de variance que l’autre). La turbulence ne peut pas produire cela : si les images ont été recadrées ou alignées par un autre logiciel (centrage de PIPP ou autre), le mouvement réel a été effacé. Utilisez les images originales non recentrées."
+msgid ""
+"Una dirección casi no se mueve (σ mínima = %.2f″, %.0f veces menos varianza "
+"que la otra). La turbulencia no puede producir eso: si los cuadros se "
+"recortaron o alinearon con otro programa (el centrado de PIPP u otro), el "
+"movimiento real se borró. Usá los cuadros originales sin recentrar."
+msgstr ""
+"Une direction ne bouge presque pas (σ minimale = %.2f″, %.0f fois moins de "
+"variance que l’autre). La turbulence ne peut pas produire cela : si les "
+"images ont été recadrées ou alignées par un autre logiciel (centrage de PIPP"
+" ou autre), le mouvement réel a été effacé. Utilisez les images originales "
+"non recentrées."
 
 #: core/seeing.c:1570
 #, c-format
-msgid "Con %.0f fps los cuadros son prácticamente independientes: el seeing (r0) se mide bien, pero V y τ0 no se pueden determinar con un solo video (hacen falta ≳ %.0f fps). El método B supone V = 10 m/s y da el rango para 4 a 25 m/s."
-msgstr "À %.0f fps les images sont pratiquement indépendantes : le seeing (r0) est bien mesuré, mais V et τ0 ne peuvent pas être déterminés avec une seule vidéo (il faut ≳ %.0f fps). La méthode B suppose V = 10 m/s et donne la plage pour 4 à 25 m/s."
+msgid ""
+"Con %.0f fps los cuadros son prácticamente independientes: el seeing (r0) se"
+" mide bien, pero V y τ0 no se pueden determinar con un solo video (hacen "
+"falta ≳ %.0f fps). El método B supone V = 10 m/s y da el rango para 4 a 25 "
+"m/s."
+msgstr ""
+"À %.0f fps les images sont pratiquement indépendantes : le seeing (r0) est "
+"bien mesuré, mais V et τ0 ne peuvent pas être déterminés avec une seule "
+"vidéo (il faut ≳ %.0f fps). La méthode B suppose V = 10 m/s et donne la "
+"plage pour 4 à 25 m/s."
 
 #: core/seeing.c:1628
-msgid "La frecuencia de cuadros es baja para la escala temporal de la turbulencia: V y τ0 no se pueden determinar con este video (para el método B se supone V = 10 m/s)."
-msgstr "La cadence est faible pour l’échelle de temps de la turbulence : V et τ0 ne peuvent pas être déterminés avec cette vidéo (la méthode B suppose V = 10 m/s)."
+msgid ""
+"La frecuencia de cuadros es baja para la escala temporal de la turbulencia: "
+"V y τ0 no se pueden determinar con este video (para el método B se supone V "
+"= 10 m/s)."
+msgstr ""
+"La cadence est faible pour l’échelle de temps de la turbulence : V et τ0 ne "
+"peuvent pas être déterminés avec cette vidéo (la méthode B suppose V = 10 "
+"m/s)."
 
 #: core/seeing.c:1777
-msgid "Sin la altura de la estrella no se corrige al cenit (el seeing crece como sec(z)^0,6)."
-msgstr "Sans la hauteur de l’étoile, pas de correction au zénith (le seeing croît comme sec(z)^0,6)."
+msgid ""
+"Sin la altura de la estrella no se corrige al cenit (el seeing crece como "
+"sec(z)^0,6)."
+msgstr ""
+"Sans la hauteur de l’étoile, pas de correction au zénith (le seeing croît "
+"comme sec(z)^0,6)."
 
 #: core/seeing.c:1779
 #, c-format
-msgid "Los métodos B y C difieren más de 30 %% (r0 %.1f contra %.1f cm): revisá las vibraciones en el espectro."
-msgstr "Les méthodes B et C diffèrent de plus de 30 %% (r0 %.1f contre %.1f cm) : vérifiez les vibrations dans le spectre."
+msgid ""
+"Los métodos B y C difieren más de 30 %% (r0 %.1f contra %.1f cm): revisá las"
+" vibraciones en el espectro."
+msgstr ""
+"Les méthodes B et C diffèrent de plus de 30 %% (r0 %.1f contre %.1f cm) : "
+"vérifiez les vibrations dans le spectre."
 
 #: core/seeing.c:1839
 #, c-format
@@ -417,29 +679,38 @@ msgstr "couleur minime"
 msgid "sin color apreciable"
 msgstr "pas de couleur notable"
 
-#: core/studies.c:20
+#: core/studies.c:21
 msgid "Simulaciones ópticas"
 msgstr "Simulations optiques"
 
-#: core/studies.c:20
+#: core/studies.c:21
 msgid "Star tests"
 msgstr "Star tests"
 
-#: core/studies.c:20
+#: core/studies.c:21
 msgid "Seeing"
 msgstr "Seeing"
 
-#: core/studies.c:21 src/cli.c:263 src/report.c:353
+#: core/studies.c:22
+msgid "Sistemas ópticos"
+msgstr "Systèmes optiques"
+
+#: core/studies.c:23 src/cli.c:276 src/report.c:353
 msgid "Simulación de difracción"
 msgstr "Simulation de diffraction"
 
-#: core/studies.c:21 src/cli.c:371 src/report.c:449
+#: core/studies.c:23 src/cli.c:384 src/report.c:449
 msgid "Prueba de star test"
 msgstr "Star test"
 
-#: core/studies.c:22 src/cli.c:522 src/report.c:626
+#: core/studies.c:24 src/cli.c:535 src/report.c:626
 msgid "Medición de seeing"
 msgstr "Mesure du seeing"
+
+#: core/studies.c:24 src/app.c:118 src/draw.c:1705 src/report.c:1042
+#: src/report.c:1043
+msgid "Sistema óptico"
+msgstr "Système optique"
 
 #: src/about.c:67
 #, c-format
@@ -464,8 +735,13 @@ msgid "Apoyá el desarrollo"
 msgstr "Soutenir le développement"
 
 #: src/about.c:107
-msgid "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
-msgstr "C'est un logiciel libre (GPL v3 ou ultérieure) : gratuit, et il le restera. S'il vous est utile, vous pouvez soutenir son développement par une contribution volontaire."
+msgid ""
+"Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te "
+"resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
+msgstr ""
+"C'est un logiciel libre (GPL v3 ou ultérieure) : gratuit, et il le restera. "
+"S'il vous est utile, vous pouvez soutenir son développement par une "
+"contribution volontaire."
 
 #: src/about.c:109
 msgid "Contribuir con PayPal"
@@ -477,534 +753,587 @@ msgid "Los programas de %s"
 msgstr "Les programmes de %s"
 
 #: src/app.c:116
+#, c-format
+msgid "<b>%s</b> · focal %.0f mm · f/%.2f · Strehl %.3f policromático"
+msgstr "<b>%s</b> · focale %.0f mm · f/%.2f · Strehl polychromatique %.3f"
+
+#: src/app.c:125
 msgid "Medición de seeing sin analizar"
 msgstr "Mesure de seeing pas encore analysée"
 
-#: src/app.c:123
+#: src/app.c:132
 msgid "Star test sin analizar"
 msgstr "Star test pas encore analysé"
 
-#: src/app.c:132
+#: src/app.c:141
 #, c-format
 msgid "   ·   %s %.2f µm: %.3f″/px, %.2f px por λ/D (Nyquist a f/%.1f)"
 msgstr "   ·   %s %.2f µm : %.3f″/px, %.2f px par λ/D (Nyquist à f/%.1f)"
 
-#: src/app.c:133
+#: src/app.c:142
 msgid "cámara"
 msgstr "caméra"
 
-#: src/app.c:139
+#: src/app.c:148
 #, c-format
-msgid "<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %s   ·   RMS %s   ·   λ/D %.3f″   ·   star test ±%.1f λ = ±%.2f mm%s"
-msgstr "<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %s   ·   RMS %s   ·   λ/D %.3f″   ·   star test ±%.1f λ = ±%.2f mm%s"
+msgid ""
+"<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %s   ·   RMS %s   ·   λ/D %.3f″"
+"   ·   star test ±%.1f λ = ±%.2f mm%s"
+msgstr ""
+"<b>Strehl %.3f</b> (Maréchal %.3f)   ·   P-V %s   ·   RMS %s   ·   λ/D %.3f″"
+"   ·   star test ±%.1f λ = ±%.2f mm%s"
 
-#: src/app.c:166
+#: src/app.c:175
 msgid "No hay memoria para la simulación."
 msgstr "Pas assez de mémoire pour la simulation."
 
-#: src/app.c:195
+#: src/app.c:204
 #, c-format
 msgid "%.3f RMS"
 msgstr "%.3f RMS"
 
-#: src/app.c:196
+#: src/app.c:205
 #, c-format
 msgid "%.3f P-V"
 msgstr "%.3f P-V"
 
-#: src/app.c:241
-msgid "Sin aberraciones: el telescopio perfecto, con su obstrucción y su araña."
-msgstr "Sans aberrations : le télescope parfait, avec son obstruction et son araignée."
+#: src/app.c:250
+msgid ""
+"Sin aberraciones: el telescopio perfecto, con su obstrucción y su araña."
+msgstr ""
+"Sans aberrations : le télescope parfait, avec son obstruction et son "
+"araignée."
 
-#: src/app.c:251
+#: src/app.c:260
 #, c-format
 msgid "= ±%.2f mm en el enfocador a f/%.1f"
 msgstr "= ±%.2f mm au porte-oculaire à f/%.1f"
 
-#: src/app.c:312
+#: src/app.c:321
 #, c-format
 msgid " · obstr. %.0f %%"
 msgstr " · obstr. %.0f %%"
 
-#: src/app.c:314
+#: src/app.c:323
 msgid " · ejemplo"
 msgstr " · exemple"
 
-#: src/app.c:378
+#: src/app.c:387
 #, c-format
 msgid "No se pudo guardar %s."
 msgstr "Impossible d’enregistrer %s."
 
-#: src/app.c:382
+#: src/app.c:391
 #, c-format
 msgid "Guardado «%s» (en el perfil compartido y en %s)."
 msgstr "« %s » enregistré (dans le profil partagé et dans %s)."
 
-#: src/app.c:389
+#: src/app.c:398
 msgid "Telescopio nuevo"
 msgstr "Nouveau télescope"
 
-#: src/app.c:390
+#: src/app.c:399
 msgid "Instrumento nuevo"
 msgstr "Nouvel instrument"
 
-#: src/app.c:397 src/report.c:378 src/report.c:476 src/report.c:672
+#: src/app.c:406 src/report.c:378 src/report.c:476 src/report.c:672
 msgid "Instrumento"
 msgstr "Instrument"
 
-#: src/app.c:405
+#: src/app.c:414
 #, c-format
 msgid "¿Sacar «%s» de la lista de Telescopium?"
 msgstr "Retirer « %s » de la liste de Telescopium ?"
 
-#: src/app.c:407
-msgid "Sigue en el perfil compartido, para las otras apps de Sculptor Astro Soft."
-msgstr "Il reste dans le profil partagé, pour les autres applications de Sculptor Astro Soft."
+#: src/app.c:416
+msgid ""
+"Sigue en el perfil compartido, para las otras apps de Sculptor Astro Soft."
+msgstr ""
+"Il reste dans le profil partagé, pour les autres applications de Sculptor "
+"Astro Soft."
 
-#: src/app.c:453
+#: src/app.c:466
 msgid "La comparación con las imágenes es de los star tests."
 msgstr "La comparaison avec les images concerne les star tests."
 
-#: src/app.c:548
+#: src/app.c:561
 msgid "Guardar la vista en PNG"
 msgstr "Enregistrer la vue en PNG"
 
-#: src/app.c:564
+#: src/app.c:577
 #, c-format
 msgid "Guardado %s"
 msgstr "%s enregistré"
 
-#: src/app.c:565 src/studies_ui.c:128
+#: src/app.c:578 src/studies_ui.c:129
 #, c-format
 msgid "No se pudo guardar %s"
 msgstr "Impossible d’enregistrer %s"
 
-#: src/app.c:593
+#: src/app.c:608
 msgid "_Archivo"
 msgstr "_Fichier"
 
-#: src/app.c:594
+#: src/app.c:609
 msgid "_Nuevo"
 msgstr "_Nouveau"
 
-#: src/app.c:595
+#: src/app.c:610
 msgid "_Estudio"
 msgstr "É_tude"
 
-#: src/app.c:596
+#: src/app.c:611
 msgid "_Instrumento"
 msgstr "_Instrument"
 
-#: src/app.c:597
+#: src/app.c:612
 msgid "_Simulación"
 msgstr "_Simulation"
 
-#: src/app.c:598
+#: src/app.c:613
 msgid "_Ver"
 msgstr "_Affichage"
 
-#: src/app.c:599
+#: src/app.c:614
 msgid "P_referencias"
 msgstr "P_références"
 
-#: src/app.c:600
+#: src/app.c:615
 msgid "Ay_uda"
 msgstr "_Aide"
 
-#: src/app.c:601
+#: src/app.c:616
 msgid "_Simulación de difracción"
 msgstr "_Simulation de diffraction"
 
-#: src/app.c:601
+#: src/app.c:616
 msgid "Una simulación nueva con el instrumento elegido (Ctrl+N)"
 msgstr "Une nouvelle simulation avec l’instrument choisi (Ctrl+N)"
 
-#: src/app.c:602
+#: src/app.c:617
 msgid "_Prueba de star test…"
 msgstr "_Star test…"
 
-#: src/app.c:602
+#: src/app.c:617
 msgid "Ajustar las aberraciones a imágenes intra y extrafocales reales"
 msgstr "Ajuster les aberrations à des images intra et extrafocales réelles"
 
-#: src/app.c:603
+#: src/app.c:618
 msgid "_Medición de seeing…"
 msgstr "_Mesure du seeing…"
 
-#: src/app.c:603
+#: src/app.c:618
 msgid "r0, seeing y τ0 con un video corto de una estrella"
 msgstr "r0, seeing et τ0 avec une courte vidéo d’une étoile"
 
-#: src/app.c:604
+#: src/app.c:619
+msgid "Sistema ó_ptico…"
+msgstr "Système o_ptique…"
+
+#: src/app.c:619
+msgid ""
+"Un sistema óptico con trazado de rayos: diagramas de puntos, aberraciones, "
+"color"
+msgstr ""
+"Un système optique avec tracé de rayons : diagrammes de points, aberrations,"
+" couleur"
+
+#: src/app.c:620
+msgid "Catálogo de _vidrios…"
+msgstr "Catalogue de _verres…"
+
+#: src/app.c:620
+msgid "Schott, Ohara, clásicos y los propios"
+msgstr "Schott, Ohara, classiques et les vôtres"
+
+#: src/app.c:621
 msgid "_Exportar el informe en PDF…"
 msgstr "_Exporter le rapport en PDF…"
 
-#: src/app.c:604
+#: src/app.c:621
 msgid "El informe del estudio, para imprimir o mandar (Ctrl+P)"
 msgstr "Le rapport de l’étude, à imprimer ou envoyer (Ctrl+P)"
 
-#: src/app.c:605
+#: src/app.c:622
 msgid "_Guardar la vista en PNG…"
 msgstr "_Enregistrer la vue en PNG…"
 
-#: src/app.c:605
+#: src/app.c:622
 msgid "La vista tal como se ve (Ctrl+S)"
 msgstr "La vue telle qu’elle s’affiche (Ctrl+S)"
 
-#: src/app.c:606
+#: src/app.c:623
 msgid "_Salir"
 msgstr "_Quitter"
 
-#: src/app.c:607
+#: src/app.c:624
 msgid "_Nombre y notas…"
 msgstr "_Nom et notes…"
 
-#: src/app.c:608
+#: src/app.c:625
 msgid "_Simular con las aberraciones medidas"
 msgstr "_Simuler avec les aberrations mesurées"
 
-#: src/app.c:608
+#: src/app.c:625
 msgid "Una simulación nueva con el resultado del star test"
 msgstr "Une nouvelle simulation avec le résultat du star test"
 
-#: src/app.c:609
+#: src/app.c:626
 msgid "_Duplicar"
 msgstr "_Dupliquer"
 
-#: src/app.c:609
+#: src/app.c:626
 msgid "Una copia del estudio, para probar cambios sin perder el original"
-msgstr "Une copie de l’étude, pour essayer des changements sans perdre l’original"
+msgstr ""
+"Une copie de l’étude, pour essayer des changements sans perdre l’original"
 
-#: src/app.c:610 src/studies_ui.c:458
+#: src/app.c:627 src/studies_ui.c:469
 msgid "_Borrar…"
 msgstr "_Supprimer…"
 
-#: src/app.c:611
+#: src/app.c:628
 msgid "Instrumento _nuevo…"
 msgstr "_Nouvel instrument…"
 
-#: src/app.c:611
+#: src/app.c:628
 msgid "Agregar un telescopio, también al perfil compartido (N)"
 msgstr "Ajouter un télescope, aussi au profil partagé (N)"
 
-#: src/app.c:612
+#: src/app.c:629
 msgid "_Editar el instrumento…"
 msgstr "_Modifier l’instrument…"
 
-#: src/app.c:612
+#: src/app.c:629
 msgid "Tipo, abertura, focal, obstrucción, araña y cámara (E)"
 msgstr "Type, ouverture, focale, obstruction, araignée et caméra (E)"
 
-#: src/app.c:613 src/app.c:932
+#: src/app.c:630 src/app.c:949
 msgid "_Características…"
 msgstr "_Caractéristiques…"
 
-#: src/app.c:613
+#: src/app.c:630
 msgid "Todo lo que se puede calcular del instrumento, con su ficha en PDF (C)"
 msgstr "Tout ce qu’on peut calculer de l’instrument, avec sa fiche en PDF (C)"
 
-#: src/app.c:614
+#: src/app.c:631
 msgid "_Sacar de la lista…"
 msgstr "_Retirer de la liste…"
 
-#: src/app.c:615
+#: src/app.c:632
 msgid "_Perfecto"
 msgstr "_Parfait"
 
-#: src/app.c:615
+#: src/app.c:632
 msgid "Todas las aberraciones a cero (Z)"
 msgstr "Toutes les aberrations à zéro (Z)"
 
-#: src/app.c:616
+#: src/app.c:633
 msgid "_Pantalla completa"
 msgstr "_Plein écran"
 
-#: src/app.c:616
+#: src/app.c:633
 msgid "P o F11; Esc para salir"
 msgstr "P ou F11 ; Échap pour sortir"
 
-#: src/app.c:617
+#: src/app.c:634
 msgid "_Preferencias…"
 msgstr "_Préférences…"
 
-#: src/app.c:617
+#: src/app.c:634
 msgid "Presentación, tema, idioma"
 msgstr "Écran de démarrage, thème, langue"
 
-#: src/app.c:618
+#: src/app.c:635
 msgid "_Teclas"
 msgstr "_Touches"
 
-#: src/app.c:619
+#: src/app.c:636
 msgid "_Acerca de Sculptor Telescopium"
 msgstr "_À propos de Sculptor Telescopium"
 
-#: src/app.c:623
+#: src/app.c:640
 msgid "Visión _nocturna"
 msgstr "Vision de _nuit"
 
-#: src/app.c:623
+#: src/app.c:640
 msgid "Rojo sobre negro (V o F12)"
 msgstr "Rouge sur noir (V ou F12)"
 
-#: src/app.c:627
+#: src/app.c:644
 msgid "En _foco"
 msgstr "Au _foyer"
 
-#: src/app.c:627
+#: src/app.c:644
 msgid "La estrella en foco y su perfil (1)"
 msgstr "L’étoile au foyer et son profil (1)"
 
-#: src/app.c:628
+#: src/app.c:645
 msgid "_Star test"
 msgstr "_Star test"
 
-#: src/app.c:628
+#: src/app.c:645
 msgid "Intrafocal, en foco y extrafocal, junto al telescopio perfecto (2)"
 msgstr "Intrafocale, au foyer et extrafocale, à côté du télescope parfait (2)"
 
-#: src/app.c:629
+#: src/app.c:646
 msgid "Frente de _onda"
 msgstr "_Front d’onde"
 
-#: src/app.c:629
+#: src/app.c:646
 msgid "El error del frente de onda, en colores o como interferograma (3)"
 msgstr "L’erreur du front d’onde, en couleurs ou en interférogramme (3)"
 
-#: src/app.c:630
+#: src/app.c:647
 msgid "_MTF"
 msgstr "_FTM"
 
-#: src/app.c:630
+#: src/app.c:647
 msgid "El contraste según el tamaño del detalle (4)"
 msgstr "Le contraste selon la taille du détail (4)"
 
-#: src/app.c:631
+#: src/app.c:648
 msgid "_Energía encerrada"
 msgstr "_Énergie encerclée"
 
-#: src/app.c:631
+#: src/app.c:648
 msgid "Cuánta luz cae dentro de cada radio (5)"
 msgstr "Quelle part de la lumière tombe dans chaque rayon (5)"
 
-#: src/app.c:632
+#: src/app.c:649
 msgid "_Ajuste del star test"
 msgstr "_Ajustement du star test"
 
-#: src/app.c:632
+#: src/app.c:649
 msgid "Las imágenes del star test, el modelo ajustado y la diferencia (6)"
 msgstr "Les images du star test, le modèle ajusté et la différence (6)"
 
-#: src/app.c:749
+#: src/app.c:766
 msgid "ondas RMS"
 msgstr "ondes RMS"
 
-#: src/app.c:750
+#: src/app.c:767
 msgid "ondas P-V"
 msgstr "ondes P-V"
 
-#: src/app.c:752
-msgid "RMS: el coeficiente de Zernike normalizado. P-V: el pico a valle de cada término (λ/4 P-V de esférica son 0,075 RMS)."
-msgstr "RMS : le coefficient de Zernike normalisé. P-V : le pic à creux de chaque terme (λ/4 P-V de sphérique font 0,075 RMS)."
+#: src/app.c:769
+msgid ""
+"RMS: el coeficiente de Zernike normalizado. P-V: el pico a valle de cada "
+"término (λ/4 P-V de esférica son 0,075 RMS)."
+msgstr ""
+"RMS : le coefficient de Zernike normalisé. P-V : le pic à creux de chaque "
+"terme (λ/4 P-V de sphérique font 0,075 RMS)."
 
-#: src/app.c:755
+#: src/app.c:772
 msgid "En:"
 msgstr "En :"
 
-#: src/app.c:757
+#: src/app.c:774
 msgid "Orientación, en grados"
 msgstr "Orientation, en degrés"
 
-#: src/app.c:775
+#: src/app.c:792
 msgid "Borde caído desde"
 msgstr "Bord rabattu depuis"
 
-#: src/app.c:777
+#: src/app.c:794
 msgid "Dónde empieza a caer el borde, en fracción del radio"
 msgstr "Où le bord commence à tomber, en fraction du rayon"
 
-#: src/app.c:780
+#: src/app.c:797
 msgid "del radio"
 msgstr "du rayon"
 
-#: src/app.c:781
+#: src/app.c:798
 msgid "_Perfecto (todo a cero)"
 msgstr "_Parfait (tout à zéro)"
 
-#: src/app.c:785
+#: src/app.c:802
 msgid "Aberraciones (Zernike)"
 msgstr "Aberrations (Zernike)"
 
-#: src/app.c:791
+#: src/app.c:808
 msgid "Desenfoque ±"
 msgstr "Défocalisation ±"
 
-#: src/app.c:793
+#: src/app.c:810
 msgid "Ondas P-V de desenfoque de las figuras intra y extrafocal ([ y ])"
-msgstr "Ondes P-V de défocalisation des figures intra et extrafocales ([ et ])"
+msgstr ""
+"Ondes P-V de défocalisation des figures intra et extrafocales ([ et ])"
 
-#: src/app.c:797 src/draw.c:399 src/report.c:536
+#: src/app.c:814 src/draw.c:400 src/report.c:536
 msgid "ondas"
 msgstr "ondes"
 
-#: src/app.c:801 src/report.c:384 src/seeing_ui.c:439 src/startest_ui.c:458
+#: src/app.c:818 src/report.c:384 src/seeing_ui.c:439 src/startest_ui.c:458
 msgid "Longitud de onda"
 msgstr "Longueur d’onde"
 
-#: src/app.c:803
-msgid "Las aberraciones están en ondas de esta longitud; cambia las escalas (λ/D, milímetros del enfocador)"
-msgstr "Les aberrations sont en ondes de cette longueur ; elle change les échelles (λ/D, millimètres du porte-oculaire)"
+#: src/app.c:820
+msgid ""
+"Las aberraciones están en ondas de esta longitud; cambia las escalas (λ/D, "
+"milímetros del enfocador)"
+msgstr ""
+"Les aberrations sont en ondes de cette longueur ; elle change les échelles "
+"(λ/D, millimètres du porte-oculaire)"
 
-#: src/app.c:810
+#: src/app.c:827
 msgid "<small>Cromatismo y turbulencia: en la versión 0.2.</small>"
 msgstr "<small>Chromatisme et turbulence : dans la version 0.2.</small>"
 
-#: src/app.c:812
+#: src/app.c:829
 msgid "Star test y luz"
 msgstr "Star test et lumière"
 
-#: src/app.c:818
+#: src/app.c:835
 msgid "Brillo"
 msgstr "Luminosité"
 
-#: src/app.c:820
+#: src/app.c:837
 msgid "lineal"
 msgstr "linéaire"
 
-#: src/app.c:821
+#: src/app.c:838
 msgid "gamma"
 msgstr "gamma"
 
-#: src/app.c:822
+#: src/app.c:839
 msgid "logarítmico"
 msgstr "logarithmique"
 
-#: src/app.c:823
+#: src/app.c:840
 msgid "Cómo se pasa la intensidad a brillo en pantalla (S)"
 msgstr "Comment l’intensité devient luminosité à l’écran (S)"
 
-#: src/app.c:832
+#: src/app.c:849
 msgid "En foco, ±"
 msgstr "Au foyer, ±"
 
-#: src/app.c:834
+#: src/app.c:851
 msgid "Medio campo de la imagen en foco (+ y −, o la rueda del ratón)"
 msgstr "Demi-champ de l’image au foyer (+ et −, ou la molette)"
 
-#: src/app.c:840
+#: src/app.c:857
 msgid "_Interferograma, con"
 msgstr "_Interférogramme, avec"
 
-#: src/app.c:841
+#: src/app.c:858
 msgid "El frente de onda como franjas (I)"
 msgstr "Le front d’onde en franges (I)"
 
-#: src/app.c:849
+#: src/app.c:866
 msgid "franjas"
 msgstr "franges"
 
-#: src/app.c:851
+#: src/app.c:868
 msgid "MTF también en _x y en y"
 msgstr "FTM aussi en _x et en y"
 
-#: src/app.c:854
+#: src/app.c:871
 msgid "Dibujo"
 msgstr "Dessin"
 
-#: src/app.c:882
+#: src/app.c:899
 msgid "Nueva"
 msgstr "Nouvelle"
 
-#: src/app.c:882
+#: src/app.c:899
 msgid "PDF"
 msgstr "PDF"
 
-#: src/app.c:882
+#: src/app.c:899
 msgid "Foco"
 msgstr "Foyer"
 
-#: src/app.c:882 src/report.c:386
+#: src/app.c:899 src/report.c:386
 msgid "Star test"
 msgstr "Star test"
 
-#: src/app.c:883
+#: src/app.c:900
 msgid "Onda"
 msgstr "Onde"
 
-#: src/app.c:883
+#: src/app.c:900
 msgid "MTF"
 msgstr "FTM"
 
-#: src/app.c:883
+#: src/app.c:900
 msgid "Energía"
 msgstr "Énergie"
 
-#: src/app.c:883 src/startest_ui.c:506
+#: src/app.c:900 src/startest_ui.c:506
 msgid "Ajuste"
 msgstr "Ajustement"
 
-#: src/app.c:884
+#: src/app.c:901
 msgid "Perfecto"
 msgstr "Parfait"
 
-#: src/app.c:884
+#: src/app.c:901
 msgid "PNG"
 msgstr "PNG"
 
-#: src/app.c:884
+#: src/app.c:901
 msgid "Noche"
 msgstr "Nuit"
 
-#: src/app.c:902
+#: src/app.c:919
 msgid "Estudios"
 msgstr "Études"
 
-#: src/app.c:924
+#: src/app.c:941
 msgid "_Nuevo…"
 msgstr "_Nouveau…"
 
-#: src/app.c:924
+#: src/app.c:941
 msgid "_Editar…"
 msgstr "_Modifier…"
 
-#: src/app.c:924
+#: src/app.c:941
 msgid "_Sacar…"
 msgstr "_Retirer…"
 
-#: src/app.c:934
-msgid "Resolución, luz, magnitudes límite, aumentos, detalle en la Luna y los planetas, difracción y MTF ideales (C)"
-msgstr "Résolution, lumière, magnitudes limites, grossissements, détail lunaire et planétaire, diffraction et FTM idéales (C)"
+#: src/app.c:951
+msgid ""
+"Resolución, luz, magnitudes límite, aumentos, detalle en la Luna y los "
+"planetas, difracción y MTF ideales (C)"
+msgstr ""
+"Résolution, lumière, magnitudes limites, grossissements, détail lunaire et "
+"planétaire, diffraction et FTM idéales (C)"
 
-#: src/app.c:938
-msgid "<small>Los telescopios salen del perfil compartido de Sculptor Astro Soft; lo que se agrega acá también va al perfil.</small>"
-msgstr "<small>Les télescopes viennent du profil partagé de Sculptor Astro Soft ; ce qu’on ajoute ici va aussi dans le profil.</small>"
+#: src/app.c:955
+msgid ""
+"<small>Los telescopios salen del perfil compartido de Sculptor Astro Soft; "
+"lo que se agrega acá también va al perfil.</small>"
+msgstr ""
+"<small>Les télescopes viennent du profil partagé de Sculptor Astro Soft ; ce"
+" qu’on ajoute ici va aussi dans le profil.</small>"
 
-#: src/app.c:941
+#: src/app.c:958
 msgid "Instrumentos"
 msgstr "Instruments"
 
-#: src/app.c:999
+#: src/app.c:1017
 msgid "Leyendo los instrumentos…"
 msgstr "Lecture des instruments…"
 
-#: src/app.c:1001
+#: src/app.c:1019
 msgid "Armando la ventana…"
 msgstr "Construction de la fenêtre…"
 
-#: src/app.c:1015
+#: src/app.c:1033
 msgid "Leyendo los estudios…"
 msgstr "Lecture des études…"
 
-#: src/app.c:1031
+#: src/app.c:1049
 msgid "Calculando la primera simulación…"
 msgstr "Calcul de la première simulation…"
 
-#: src/app.c:1040
+#: src/app.c:1058
 #, c-format
 msgid "Telescopium %s — F1 muestra las teclas"
 msgstr "Telescopium %s — F1 affiche les touches"
 
-#: src/cli.c:36
+#: src/cli.c:37
 #, c-format
 msgid ""
 "Uso:\n"
@@ -1015,6 +1344,7 @@ msgid ""
 "                                       analizar un star test: dos imágenes (PNG, JPG, TIFF, FITS) o videos SER\n"
 "  telescopium --seeing VIDEO [opciones] medir el seeing con un video SER (o una carpeta de cuadros) de una estrella\n"
 "  telescopium --sheet [opciones]       las características del instrumento (resolución, luz, magnitudes…)\n"
+"  telescopium --system [ARCHIVO] [opciones]   un sistema óptico con trazado de rayos (diagramas de puntos…)\n"
 "\n"
 "El telescopio (por defecto el último que se usó en la ventana):\n"
 "  --instrument NOMBRE   uno de la lista (o el principio de su nombre)\n"
@@ -1089,6 +1419,7 @@ msgstr ""
 "                                       analyser un star test : deux images (PNG, JPG, TIFF, FITS) ou vidéos SER\n"
 "  telescopium --seeing VIDÉO [options]  mesurer le seeing avec une vidéo SER (ou un dossier d’images) d’une étoile\n"
 "  telescopium --sheet [options]        les caractéristiques de l’instrument (résolution, lumière, magnitudes…)\n"
+"  telescopium --system [FICHIER] [options]   un système optique avec tracé de rayons (diagrammes de points…)\n"
 "\n"
 "Le télescope (par défaut le dernier utilisé dans la fenêtre) :\n"
 "  --instrument NOM      un de la liste (ou le début de son nom)\n"
@@ -1154,261 +1485,379 @@ msgstr ""
 "  --exposures A,B,C     secondes (1,30,300)\n"
 "  --diagonal D          none, dielectric, enhanced, aluminum ou prism (dielectric)\n"
 
-#: src/cli.c:122
+#: src/cli.c:105
+msgid ""
+"\n"
+"Un sistema óptico (--system ARCHIVO.json, o una plantilla):\n"
+"  --templates           las plantillas\n"
+"  --template T          singlet, doublet, doublet-air, ed-doublet, sphere, newtonian, cassegrain, rc,\n"
+"                        dall-kirkham, sct, maksutov o schmidt (doublet)\n"
+"  --aperture MM  --focal MM   para la plantilla (80 y 1200)\n"
+"  --glasses A,B         los vidrios de un doblete (N-BK7,F2; S-FPL53,S-BSM2 en el ED)\n"
+"  --field GRADOS        el semicampo\n"
+"  --obstruction E       la obstrucción central\n"
+"  --focus F             best, paraxial o fixed; --focus-shift MM lo corre\n"
+"  --view V              para --png: dashboard, spots, longitudinal, fans, wavefront o layout\n"
+"  --save ARCHIVO.json   guardar el sistema\n"
+msgstr ""
+"\n"
+"Un système optique (--system FICHIER.json, ou un modèle) :\n"
+"  --templates           les modèles\n"
+"  --template T          singlet, doublet, doublet-air, ed-doublet, sphere, newtonian, cassegrain, rc,\n"
+"                        dall-kirkham, sct, maksutov ou schmidt (doublet)\n"
+"  --aperture MM  --focal MM   pour le modèle (80 et 1200)\n"
+"  --glasses A,B         les verres d’un doublet (N-BK7,F2 ; S-FPL53,S-BSM2 pour l’ED)\n"
+"  --field DEGRÉS        le demi-champ\n"
+"  --obstruction E       l’obstruction centrale\n"
+"  --focus F             best, paraxial ou fixed ; --focus-shift MM le décale\n"
+"  --view V              pour --png : dashboard, spots, longitudinal, fans, wavefront ou layout\n"
+"  --save FICHIER.json   enregistrer le système\n"
+
+#: src/cli.c:135
 #, c-format
 msgid "  obstrucción %.0f %%"
 msgstr "  obstruction %.0f %%"
 
-#: src/cli.c:123
+#: src/cli.c:136
 #, c-format
 msgid "  araña %d × %.1f mm"
 msgstr "  araignée %d × %.1f mm"
 
-#: src/cli.c:124
+#: src/cli.c:137
 msgid "  (ejemplo)"
 msgstr "  (exemple)"
 
-#: src/cli.c:154 src/cli.c:374
+#: src/cli.c:167 src/cli.c:387
 msgid "(sin nombre)"
 msgstr "(sans nom)"
 
-#: src/cli.c:155
+#: src/cli.c:168
 #, c-format
 msgid "  %s, %.0f mm f/%.2f (focal %.0f mm)\n"
 msgstr "  %s, %.0f mm f/%.2f (focale %.0f mm)\n"
 
-#: src/cli.c:156
+#: src/cli.c:169
 #, c-format
 msgid "  obstrucción central %.0f %% del diámetro\n"
 msgstr "  obstruction centrale %.0f %% du diamètre\n"
 
-#: src/cli.c:157
+#: src/cli.c:170
 #, c-format
 msgid "  araña de %d brazos de %.1f mm\n"
 msgstr "  araignée de %d branches de %.1f mm\n"
 
-#: src/cli.c:158
+#: src/cli.c:171
 #, c-format
 msgid "  longitud de onda %.0f nm, λ/D = %.3f″\n"
 msgstr "  longueur d’onde %.0f nm, λ/D = %.3f″\n"
 
-#: src/cli.c:161
+#: src/cli.c:174
 #, c-format
 msgid "  %-22s %.4f ondas RMS  (%.4f P-V)"
 msgstr "  %-22s %.4f ondes RMS  (%.4f P-V)"
 
-#: src/cli.c:163
+#: src/cli.c:176
 #, c-format
 msgid "  a %.0f°"
 msgstr "  à %.0f°"
 
-#: src/cli.c:166
+#: src/cli.c:179
 #, c-format
 msgid "Frente de onda: P-V %.4f ondas (λ/%.1f), RMS %.4f ondas (λ/%.1f)\n"
 msgstr "Front d’onde : P-V %.4f ondes (λ/%.1f), RMS %.4f ondes (λ/%.1f)\n"
 
-#: src/cli.c:168
+#: src/cli.c:181
 #, c-format
 msgid "Strehl %.4f (Maréchal %.4f)\n"
 msgstr "Strehl %.4f (Maréchal %.4f)\n"
 
-#: src/cli.c:169
+#: src/cli.c:182
 #, c-format
-msgid "Energía encerrada: 50 %% en %.2f λ/D (%.3f″), 80 %% en %.2f λ/D (%.3f″)\n"
-msgstr "Énergie encerclée : 50 %% dans %.2f λ/D (%.3f″), 80 %% dans %.2f λ/D (%.3f″)\n"
+msgid ""
+"Energía encerrada: 50 %% en %.2f λ/D (%.3f″), 80 %% en %.2f λ/D (%.3f″)\n"
+msgstr ""
+"Énergie encerclée : 50 %% dans %.2f λ/D (%.3f″), 80 %% dans %.2f λ/D "
+"(%.3f″)\n"
 
-#: src/cli.c:171
+#: src/cli.c:184
 #, c-format
 msgid "Star test a ±%.1f ondas: ±%.3f mm en el enfocador\n"
 msgstr "Star test à ±%.1f ondes : ±%.3f mm au porte-oculaire\n"
 
-#: src/cli.c:173
+#: src/cli.c:186
 #, c-format
-msgid "Cámara %s, píxel de %.2f µm: %.3f″/px, %.2f px por λ/D (Nyquist pide 2: f/%.1f)\n"
-msgstr "Caméra %s, pixel de %.2f µm : %.3f″/px, %.2f px par λ/D (Nyquist en demande 2 : f/%.1f)\n"
+msgid ""
+"Cámara %s, píxel de %.2f µm: %.3f″/px, %.2f px por λ/D (Nyquist pide 2: "
+"f/%.1f)\n"
+msgstr ""
+"Caméra %s, pixel de %.2f µm : %.3f″/px, %.2f px par λ/D (Nyquist en demande "
+"2 : f/%.1f)\n"
 
-#: src/cli.c:207 src/cli.c:315 src/cli.c:465 src/cli.c:608
+#: src/cli.c:220 src/cli.c:328 src/cli.c:478 src/cli.c:703
 #, c-format
 msgid "telescopium: no hay un instrumento «%s» (telescopium --list)\n"
 msgstr "telescopium : il n’y a pas d’instrument « %s » (telescopium --list)\n"
 
-#: src/cli.c:240 src/cli.c:335 src/cli.c:495 src/cli.c:593 src/cli.c:598
-#: src/cli.c:603 src/cli.c:632
+#: src/cli.c:253 src/cli.c:348 src/cli.c:508 src/cli.c:611 src/cli.c:688
+#: src/cli.c:693 src/cli.c:698 src/cli.c:727
 #, c-format
 msgid "telescopium: no entiendo «%s» (telescopium --help)\n"
 msgstr "telescopium : je ne comprends pas « %s » (telescopium --help)\n"
 
-#: src/cli.c:248
+#: src/cli.c:261
 #, c-format
 msgid "telescopium: falta la abertura o la focal\n"
 msgstr "telescopium : il manque l’ouverture ou la focale\n"
 
-#: src/cli.c:249
+#: src/cli.c:262
 #, c-format
 msgid "telescopium: no hay memoria para la simulación\n"
 msgstr "telescopium : pas assez de mémoire pour la simulation\n"
 
-#: src/cli.c:339
+#: src/cli.c:352
 #, c-format
 msgid "telescopium: faltan las dos imágenes: --startest EXTRAFOCAL INTRAFOCAL\n"
-msgstr "telescopium : il manque les deux images : --startest EXTRAFOCALE INTRAFOCALE\n"
+msgstr ""
+"telescopium : il manque les deux images : --startest EXTRAFOCALE "
+"INTRAFOCALE\n"
 
-#: src/cli.c:340 src/cli.c:500 src/cli.c:636 src/cli.c:639 src/draw.c:175
+#: src/cli.c:353 src/cli.c:513 src/cli.c:731 src/cli.c:734 src/draw.c:176
 #: src/report.c:378 src/report.c:476 src/report.c:672 src/report.c:913
 #: src/seeing_ui.c:81 src/seeing_ui.c:93 src/sheet_ui.c:207
 msgid "sin nombre"
 msgstr "sans nom"
 
-#: src/cli.c:342
+#: src/cli.c:355
 #, c-format
 msgid "telescopium: falta el píxel de la cámara (--pixel)\n"
 msgstr "telescopium : il manque le pixel de la caméra (--pixel)\n"
 
-#: src/cli.c:373
+#: src/cli.c:386
 #, c-format
-msgid "%s, %.0f mm f/%.1f · %.0f nm · píxel %.3f µm (binning %d, λN/píxel %.2f)\n"
-msgstr "%s, %.0f mm f/%.1f · %.0f nm · pixel %.3f µm (binning %d, λN/pixel %.2f)\n"
+msgid ""
+"%s, %.0f mm f/%.1f · %.0f nm · píxel %.3f µm (binning %d, λN/píxel %.2f)\n"
+msgstr ""
+"%s, %.0f mm f/%.1f · %.0f nm · pixel %.3f µm (binning %d, λN/pixel %.2f)\n"
 
-#: src/cli.c:375
+#: src/cli.c:388
 #, c-format
-msgid "Discos de %.0f y %.0f px: desenfoque %.2f y %.2f mm; W20 ajustado %.3f y %.3f ondas\n"
-msgstr "Disques de %.0f et %.0f px : défocalisation %.2f et %.2f mm ; W20 ajusté %.3f et %.3f ondes\n"
+msgid ""
+"Discos de %.0f y %.0f px: desenfoque %.2f y %.2f mm; W20 ajustado %.3f y "
+"%.3f ondas\n"
+msgstr ""
+"Disques de %.0f et %.0f px : défocalisation %.2f et %.2f mm ; W20 ajusté "
+"%.3f et %.3f ondes\n"
 
-#: src/cli.c:378
+#: src/cli.c:391
 #, c-format
 msgid "Estrella artificial a %.4g m: focal efectiva %.1f mm (f/%.2f)"
 msgstr "Étoile artificielle à %.4g m : focale effective %.1f mm (f/%.2f)"
 
-#: src/cli.c:379
+#: src/cli.c:392
 #, c-format
 msgid "; esférica por la distancia %+.1f nm RMS, quitada de Z11\n"
 msgstr "; sphérique due à la distance %+.1f nm RMS, retirée de Z11\n"
 
-#: src/cli.c:380
+#: src/cli.c:393
 #, c-format
 msgid "; la esférica por la distancia no se calcula para este tipo\n"
 msgstr "; la sphérique due à la distance n’est pas calculée pour ce type\n"
 
-#: src/cli.c:385
+#: src/cli.c:398
 #, c-format
-msgid "Desenfoque gaussiano %.2f px, gamma %.3f, residuo %.4f (%d evaluaciones)\n"
+msgid ""
+"Desenfoque gaussiano %.2f px, gamma %.3f, residuo %.4f (%d evaluaciones)\n"
 msgstr "Flou gaussien %.2f px, gamma %.3f, résidu %.4f (%d évaluations)\n"
 
-#: src/cli.c:386
+#: src/cli.c:399
 #, c-format
 msgid "Con coma:            Strehl %.3f  RMS %.4f (λ/%.0f)  P-V %.3f\n"
 msgstr "Avec coma :          Strehl %.3f  RMS %.4f (λ/%.0f)  P-V %.3f\n"
 
-#: src/cli.c:387
+#: src/cli.c:400
 #, c-format
 msgid "Sin coma:            Strehl %.3f  RMS %.4f (λ/%.0f)  P-V %.3f\n"
 msgstr "Sans coma :          Strehl %.3f  RMS %.4f (λ/%.0f)  P-V %.3f\n"
 
-#: src/cli.c:388
+#: src/cli.c:401
 #, c-format
 msgid "Sin coma ni astig.:  Strehl %.3f  RMS %.4f (λ/%.0f)  P-V %.3f\n"
 msgstr "Sans coma ni astig. : Strehl %.3f  RMS %.4f (λ/%.0f)  P-V %.3f\n"
 
-#: src/cli.c:390
+#: src/cli.c:403
 #, c-format
 msgid "Intervalo del 68 %%: RMS %.4f – %.4f, Strehl (Maréchal) %.3f – %.3f\n"
 msgstr "Intervalle à 68 %% : RMS %.4f – %.4f, Strehl (Maréchal) %.3f – %.3f\n"
 
-#: src/cli.c:394 src/cli.c:537
+#: src/cli.c:407 src/cli.c:550
 #, c-format
 msgid "Aviso: %s\n"
 msgstr "Avertissement : %s\n"
 
-#: src/cli.c:428 src/cli.c:560
+#: src/cli.c:441 src/cli.c:573
 #, c-format
 msgid "Guardado como estudio: %s\n"
 msgstr "Enregistré comme étude : %s\n"
 
-#: src/cli.c:429 src/cli.c:561
+#: src/cli.c:442 src/cli.c:574
 #, c-format
 msgid "telescopium: no se pudo guardar el estudio\n"
 msgstr "telescopium : impossible d’enregistrer l’étude\n"
 
-#: src/cli.c:499
+#: src/cli.c:512
 #, c-format
 msgid "telescopium: falta el video: --seeing VIDEO.ser\n"
 msgstr "telescopium : il manque la vidéo : --seeing VIDEO.ser\n"
 
-#: src/cli.c:502
+#: src/cli.c:515
 #, c-format
 msgid "telescopium: falta la escala (--pixel con la focal, o --scale)\n"
-msgstr "telescopium : il manque l’échelle (--pixel avec la focale, ou --scale)\n"
+msgstr ""
+"telescopium : il manque l’échelle (--pixel avec la focale, ou --scale)\n"
 
-#: src/cli.c:526
+#: src/cli.c:539
 #, c-format
 msgid "%s · %d de %d cuadros%s · %.3f″/px · λ/D %.2f px\n"
 msgstr "%s · %d images sur %d%s · %.3f″/px · λ/D %.2f px\n"
 
-#: src/cli.c:527
+#: src/cli.c:540
 msgid " (sin fps)"
 msgstr " (sans fps)"
 
-#: src/cli.c:528
+#: src/cli.c:541
 #, c-format
-msgid "σ usada %.3f″ (x %.3f″, y %.3f″) · ruido del centroide %.3f″ · %d rechazadas\n"
-msgstr "σ utilisée %.3f″ (x %.3f″, y %.3f″) · bruit du centroïde %.3f″ · %d rejetées\n"
+msgid ""
+"σ usada %.3f″ (x %.3f″, y %.3f″) · ruido del centroide %.3f″ · %d "
+"rechazadas\n"
+msgstr ""
+"σ utilisée %.3f″ (x %.3f″, y %.3f″) · bruit du centroïde %.3f″ · %d "
+"rejetées\n"
 
-#: src/cli.c:530
+#: src/cli.c:543
 #, c-format
-msgid "r0 a %.0f nm: A %.2f · B %.2f · C %.2f · D larga %.2f · D corta %.2f cm\n"
-msgstr "r0 à %.0f nm : A %.2f · B %.2f · C %.2f · D longue %.2f · D courte %.2f cm\n"
+msgid ""
+"r0 a %.0f nm: A %.2f · B %.2f · C %.2f · D larga %.2f · D corta %.2f cm\n"
+msgstr ""
+"r0 à %.0f nm : A %.2f · B %.2f · C %.2f · D longue %.2f · D courte %.2f cm\n"
 
-#: src/cli.c:532
+#: src/cli.c:545
 #, c-format
 msgid "r0 a 500 nm: %.2f cm · seeing %.2f″ a 500 nm"
 msgstr "r0 à 500 nm : %.2f cm · seeing %.2f″ à 500 nm"
 
-#: src/cli.c:533 src/sttext.c:113
+#: src/cli.c:546 src/sttext.c:113
 #, c-format
 msgid " (%.2f″ al cenit)"
 msgstr " (%.2f″ au zénith)"
 
-#: src/cli.c:534
+#: src/cli.c:547
 #, c-format
 msgid " · Antoniadi %s (%s) · Pickering %d\n"
 msgstr " · Antoniadi %s (%s) · Pickering %d\n"
 
-#: src/cli.c:535
+#: src/cli.c:548
 #, c-format
 msgid "Viento V %.1f m/s · τ0 a 500 nm %.2f ms\n"
 msgstr "Vent V %.1f m/s · τ0 à 500 nm %.2f ms\n"
 
-#: src/cli.c:536
+#: src/cli.c:549
 #, c-format
 msgid "Strehl instantáneo: mediana %.2f, p90 %.2f\n"
 msgstr "Strehl instantané : médiane %.2f, p90 %.2f\n"
 
-#: src/cli.c:640
+#: src/cli.c:624
 #, c-format
-msgid "Resolución: Rayleigh %.2f″, Dawes %.2f″, Sparrow %.2f″ · disco de Airy %.2f″ (%.1f µm) · %.0f %% de la energía\n"
-msgstr "Résolution : Rayleigh %.2f″, Dawes %.2f″, Sparrow %.2f″ · disque d’Airy %.2f″ (%.1f µm) · %.0f %% de l’énergie\n"
+msgid ""
+"telescopium: no hay una plantilla «%s» (telescopium --system --templates)\n"
+msgstr "telescopium : pas de modèle « %s » (telescopium --system --templates)\n"
+
+#: src/cli.c:635
+#, c-format
+msgid ""
+"Focal %.2f mm, f/%.2f, tiraje %.2f mm; plano imagen a %+.4f mm del foco "
+"paraxial\n"
+msgstr ""
+"Focale %.2f mm, f/%.2f, tirage %.2f mm ; plan image à %+.4f mm du foyer "
+"paraxial\n"
+
+#: src/cli.c:637
+#, c-format
+msgid ""
+"   superficie  radio          cónica      a4           a6           espesor"
+"    vidrio\n"
+msgstr ""
+"   surface     rayon          conique     a4           a6           "
+"épaisseur  verre\n"
+
+#: src/cli.c:640 src/report.c:996
+msgid "aire"
+msgstr "air"
 
 #: src/cli.c:642
 #, c-format
-msgid "Luz: %.0f× el ojo (%+.1f mag) · transmisión %.0f %% (visual %.0f %%) · equivale a %.0f mm libres\n"
-msgstr "Lumière : %.0f× l’œil (%+.1f mag) · transmission %.0f %% (visuel %.0f %%) · équivaut à %.0f mm libres\n"
+msgid "   %.1f nm: Strehl %.3f  RMS %.4f λ  puntos RMS %.2f µm  foco %+.4f mm\n"
+msgstr ""
+"   %.1f nm : Strehl %.3f  RMS %.4f λ  points RMS %.2f µm  foyer %+.4f mm\n"
 
 #: src/cli.c:644
 #, c-format
-msgid "Magnitud límite: visual %.1f (ojo entrenado %.1f) · cámara %.1f / %.1f / %.1f en %.0f / %.0f / %.0f s\n"
-msgstr "Magnitude limite : visuelle %.1f (œil entraîné %.1f) · caméra %.1f / %.1f / %.1f en %.0f / %.0f / %.0f s\n"
+msgid "Strehl policromático %.3f · espectro secundario %.4f mm · Airy %.2f µm\n"
+msgstr ""
+"Strehl polychromatique %.3f · spectre secondaire %.4f mm · Airy %.2f µm\n"
 
-#: src/cli.c:646
+#: src/cli.c:645
 #, c-format
-msgid "Aumentos: mínimo %.0f×, resolutivo %.0f×–%.0f×, máximo útil %.0f×\n"
-msgstr "Grossissement : minimum %.0f×, résolvant %.0f×–%.0f×, maximum utile %.0f×\n"
+msgid "En el eje: Z11 %+.4f  Z22 %+.4f  Z37 %+.4f ondas\n"
+msgstr "Sur l’axe : Z11 %+.4f  Z22 %+.4f  Z37 %+.4f ondes\n"
 
 #: src/cli.c:647
 #, c-format
-msgid "Cámara: %.3f″/px, %.2f px por λ/D, Nyquist a f/%.1f · Luna: %.1f km (%.1f km con el seeing)\n"
-msgstr "Caméra : %.3f″/px, %.2f px par λ/D, Nyquist à f/%.1f · Lune : %.1f km (%.1f km avec le seeing)\n"
+msgid "A %.2f°: Strehl %.3f · coma %.4f λ · astigmatismo %.4f λ\n"
+msgstr "À %.2f° : Strehl %.3f · coma %.4f λ · astigmatisme %.4f λ\n"
 
-#: src/cli.c:656
+#: src/cli.c:735
+#, c-format
+msgid ""
+"Resolución: Rayleigh %.2f″, Dawes %.2f″, Sparrow %.2f″ · disco de Airy %.2f″"
+" (%.1f µm) · %.0f %% de la energía\n"
+msgstr ""
+"Résolution : Rayleigh %.2f″, Dawes %.2f″, Sparrow %.2f″ · disque d’Airy "
+"%.2f″ (%.1f µm) · %.0f %% de l’énergie\n"
+
+#: src/cli.c:737
+#, c-format
+msgid ""
+"Luz: %.0f× el ojo (%+.1f mag) · transmisión %.0f %% (visual %.0f %%) · "
+"equivale a %.0f mm libres\n"
+msgstr ""
+"Lumière : %.0f× l’œil (%+.1f mag) · transmission %.0f %% (visuel %.0f %%) · "
+"équivaut à %.0f mm libres\n"
+
+#: src/cli.c:739
+#, c-format
+msgid ""
+"Magnitud límite: visual %.1f (ojo entrenado %.1f) · cámara %.1f / %.1f / "
+"%.1f en %.0f / %.0f / %.0f s\n"
+msgstr ""
+"Magnitude limite : visuelle %.1f (œil entraîné %.1f) · caméra %.1f / %.1f / "
+"%.1f en %.0f / %.0f / %.0f s\n"
+
+#: src/cli.c:741
+#, c-format
+msgid "Aumentos: mínimo %.0f×, resolutivo %.0f×–%.0f×, máximo útil %.0f×\n"
+msgstr ""
+"Grossissement : minimum %.0f×, résolvant %.0f×–%.0f×, maximum utile %.0f×\n"
+
+#: src/cli.c:742
+#, c-format
+msgid ""
+"Cámara: %.3f″/px, %.2f px por λ/D, Nyquist a f/%.1f · Luna: %.1f km (%.1f km"
+" con el seeing)\n"
+msgstr ""
+"Caméra : %.3f″/px, %.2f px par λ/D, Nyquist à f/%.1f · Lune : %.1f km (%.1f "
+"km avec le seeing)\n"
+
+#: src/cli.c:751
 #, c-format
 msgid "telescopium: no se pudo simular\n"
 msgstr "telescopium : impossible de simuler\n"
@@ -1516,8 +1965,13 @@ msgid "_Píxel (µm, 0 sin cámara):"
 msgstr "_Pixel (µm, 0 sans caméra) :"
 
 #: src/dialogs.c:233
-msgid "<small>El nombre, la abertura y la focal se guardan también en el perfil compartido de Sculptor Astro Soft; lo demás, solo en Telescopium.</small>"
-msgstr "<small>Le nom, l’ouverture et la focale sont aussi enregistrés dans le profil partagé de Sculptor Astro Soft ; le reste, seulement dans Telescopium.</small>"
+msgid ""
+"<small>El nombre, la abertura y la focal se guardan también en el perfil "
+"compartido de Sculptor Astro Soft; lo demás, solo en Telescopium.</small>"
+msgstr ""
+"<small>Le nom, l’ouverture et la focale sont aussi enregistrés dans le "
+"profil partagé de Sculptor Astro Soft ; le reste, seulement dans "
+"Telescopium.</small>"
 
 #: src/dialogs.c:273
 msgid "Estudio"
@@ -1553,8 +2007,12 @@ msgid "_Idioma:"
 msgstr "_Langue :"
 
 #: src/dialogs.c:337
-msgid "<small>El idioma es el mismo para todas las apps de Sculptor Astro Soft.</small>"
-msgstr "<small>La langue est la même pour toutes les applications de Sculptor Astro Soft.</small>"
+msgid ""
+"<small>El idioma es el mismo para todas las apps de Sculptor Astro "
+"Soft.</small>"
+msgstr ""
+"<small>La langue est la même pour toutes les applications de Sculptor Astro "
+"Soft.</small>"
 
 #: src/dialogs.c:356
 msgid "en foco, star test, frente de onda, MTF, energía encerrada"
@@ -1654,147 +2112,155 @@ msgstr ""
 "\n"
 "L'image de l'étoile est calculée par diffraction de Fraunhofer (FFT de la pupille), avec les polynômes de Zernike normalisés de Noll."
 
-#: src/draw.c:175
+#: src/draw.c:176
 #, c-format
 msgid "%s · %.0f mm f/%.1f · %.0f nm"
 msgstr "%s · %.0f mm f/%.1f · %.0f nm"
 
-#: src/draw.c:188
+#: src/draw.c:189
 #, c-format
 msgid "<b>La estrella en foco</b>   Strehl %.3f   ·   %s"
 msgstr "<b>L’étoile au foyer</b>   Strehl %.3f   ·   %s"
 
-#: src/draw.c:203
+#: src/draw.c:204
 #, c-format
 msgid "λ/D  (1 λ/D = %.3f″)"
 msgstr "λ/D  (1 λ/D = %.3f″)"
 
-#: src/draw.c:210
+#: src/draw.c:211
 msgid "Perfil por el centro"
 msgstr "Profil par le centre"
 
-#: src/draw.c:261 src/draw.c:524
+#: src/draw.c:262 src/draw.c:525
 msgid "este telescopio"
 msgstr "ce télescope"
 
-#: src/draw.c:267 src/draw.c:491 src/draw.c:525
+#: src/draw.c:268 src/draw.c:492 src/draw.c:526
 msgid "perfecto, con la misma pupila"
 msgstr "parfait, avec la même pupille"
 
-#: src/draw.c:275
+#: src/draw.c:276
 #, c-format
 msgid "<b>Star test</b>   %s"
 msgstr "<b>Star test</b>   %s"
 
-#: src/draw.c:284
+#: src/draw.c:285
 msgid "Este telescopio"
 msgstr "Ce télescope"
 
-#: src/draw.c:284
+#: src/draw.c:285
 msgid "Perfecto, con la misma pupila"
 msgstr "Parfait, avec la même pupille"
 
-#: src/draw.c:297
+#: src/draw.c:298
 #, c-format
 msgid "intra −%.1f λ (−%.2f mm)"
 msgstr "intra −%.1f λ (−%.2f mm)"
 
-#: src/draw.c:298
+#: src/draw.c:299
 msgid "en foco"
 msgstr "au foyer"
 
-#: src/draw.c:299
+#: src/draw.c:300
 #, c-format
 msgid "extra +%.1f λ (+%.2f mm)"
 msgstr "extra +%.1f λ (+%.2f mm)"
 
-#: src/draw.c:300
+#: src/draw.c:301
 #, c-format
 msgid "intrafocal: −%.1f ondas  (−%.2f mm)"
 msgstr "intrafocale : −%.1f ondes  (−%.2f mm)"
 
-#: src/draw.c:301
+#: src/draw.c:302
 #, c-format
 msgid "en foco  (±%.0f λ/D)"
 msgstr "au foyer  (±%.0f λ/D)"
 
-#: src/draw.c:302
+#: src/draw.c:303
 #, c-format
 msgid "extrafocal: +%.1f ondas  (+%.2f mm)"
 msgstr "extrafocale : +%.1f ondes  (+%.2f mm)"
 
-#: src/draw.c:321
+#: src/draw.c:322
 #, c-format
-msgid "<b>Frente de onda</b>   P-V λ/%.1f (%.3f λ)  ·  RMS λ/%.0f (%.3f λ)  ·  Strehl %.3f (Maréchal %.3f)"
-msgstr "<b>Front d’onde</b>   P-V λ/%.1f (%.3f λ)  ·  RMS λ/%.0f (%.3f λ)  ·  Strehl %.3f (Maréchal %.3f)"
+msgid ""
+"<b>Frente de onda</b>   P-V λ/%.1f (%.3f λ)  ·  RMS λ/%.0f (%.3f λ)  ·  "
+"Strehl %.3f (Maréchal %.3f)"
+msgstr ""
+"<b>Front d’onde</b>   P-V λ/%.1f (%.3f λ)  ·  RMS λ/%.0f (%.3f λ)  ·  Strehl"
+" %.3f (Maréchal %.3f)"
 
-#: src/draw.c:325
+#: src/draw.c:326
 #, c-format
 msgid "<b>Frente de onda</b>   perfecto: sin aberraciones"
 msgstr "<b>Front d’onde</b>   parfait : sans aberrations"
 
-#: src/draw.c:376
+#: src/draw.c:377
 #, c-format
 msgid "interferograma: %.0f franjas de inclinación, una franja = una onda"
 msgstr "interférogramme : %.0f franges d’inclinaison, une frange = une onde"
 
-#: src/draw.c:462
+#: src/draw.c:463
 #, c-format
 msgid "<b>MTF</b>   corte D/λ: %.2f ciclos/″ (%.0f líneas/mm en el foco)"
 msgstr "<b>FTM</b>   coupure D/λ : %.2f cycles/″ (%.0f traits/mm au foyer)"
 
-#: src/draw.c:466
+#: src/draw.c:467
 msgid "frecuencia espacial, en fracciones del corte D/λ"
 msgstr "fréquence spatiale, en fraction de la coupure D/λ"
 
-#: src/draw.c:466 src/draw.c:1202
+#: src/draw.c:467 src/draw.c:1203
 msgid "contraste"
 msgstr "contraste"
 
-#: src/draw.c:485
+#: src/draw.c:486
 msgid "este telescopio (promedio)"
 msgstr "ce télescope (moyenne)"
 
-#: src/draw.c:487
+#: src/draw.c:488
 msgid "en x (horizontal)"
 msgstr "en x (horizontal)"
 
-#: src/draw.c:488
+#: src/draw.c:489
 msgid "en y (vertical)"
 msgstr "en y (vertical)"
 
-#: src/draw.c:492
+#: src/draw.c:493
 msgid "perfecto, sin obstrucción"
 msgstr "parfait, sans obstruction"
 
-#: src/draw.c:501
+#: src/draw.c:502
 #, c-format
 msgid "<b>Energía encerrada</b>   50 %% en %.2f″, 80 %% en %.2f″"
 msgstr "<b>Énergie encerclée</b>   50 %% dans %.2f″, 80 %% dans %.2f″"
 
-#: src/draw.c:503
+#: src/draw.c:504
 #, c-format
-msgid "<b>Energía encerrada</b>   50 %% en un radio de %.2f λ/D (%.2f″), 80 %% en %.2f λ/D (%.2f″)"
-msgstr "<b>Énergie encerclée</b>   50 %% dans un rayon de %.2f λ/D (%.2f″), 80 %% dans %.2f λ/D (%.2f″)"
+msgid ""
+"<b>Energía encerrada</b>   50 %% en un radio de %.2f λ/D (%.2f″), 80 %% en "
+"%.2f λ/D (%.2f″)"
+msgstr ""
+"<b>Énergie encerclée</b>   50 %% dans un rayon de %.2f λ/D (%.2f″), 80 %% "
+"dans %.2f λ/D (%.2f″)"
 
-#: src/draw.c:508
+#: src/draw.c:509
 #, c-format
 msgid "radio, en λ/D  (1 λ/D = %.3f″)"
 msgstr "rayon, en λ/D  (1 λ/D = %.3f″)"
 
-#: src/draw.c:509
+#: src/draw.c:510
 msgid "fracción de la luz"
 msgstr "fraction de la lumière"
 
-#: src/draw.c:522
+#: src/draw.c:523
 msgid "disco de Airy"
 msgstr "disque d’Airy"
 
-#: src/draw.c:536
+#: src/draw.c:537
 msgid "Calculando…"
 msgstr "Calcul…"
 
-#: src/draw.c:690
+#: src/draw.c:691
 msgid ""
 "Todavía no hay ajuste.\n"
 "Elegí la imagen extrafocal y la intrafocal (o dos videos SER) a la derecha y apretá <b>Analizar</b>."
@@ -1802,176 +2268,184 @@ msgstr ""
 "Pas encore d’ajustement.\n"
 "Choisissez l’image extrafocale et l’intrafocale (ou deux vidéos SER) à droite et appuyez sur <b>Analyser</b>."
 
-#: src/draw.c:704 src/report.c:484 src/startest_ui.c:408
+#: src/draw.c:705 src/report.c:484 src/startest_ui.c:408
 msgid "Extrafocal"
 msgstr "Extrafocale"
 
-#: src/draw.c:704 src/report.c:485 src/startest_ui.c:408
+#: src/draw.c:705 src/report.c:485 src/startest_ui.c:408
 msgid "Intrafocal"
 msgstr "Intrafocale"
 
-#: src/draw.c:733
+#: src/draw.c:734
 #, c-format
 msgid "%s: W20 %.2f ondas"
 msgstr "%s : W20 %.2f ondes"
 
-#: src/draw.c:735
+#: src/draw.c:736
 msgid "la imagen"
 msgstr "l’image"
 
-#: src/draw.c:735 src/draw.c:780
+#: src/draw.c:736 src/draw.c:781
 msgid "imagen"
 msgstr "image"
 
-#: src/draw.c:735
+#: src/draw.c:736
 msgid "el modelo ajustado"
 msgstr "le modèle ajusté"
 
-#: src/draw.c:735 src/draw.c:781
+#: src/draw.c:736 src/draw.c:782
 msgid "modelo"
 msgstr "modèle"
 
-#: src/draw.c:744
+#: src/draw.c:745
 #, c-format
 msgid "imagen − modelo (±%.0f %% del pico)"
 msgstr "image − modèle (±%.0f %% du pic)"
 
-#: src/draw.c:744
+#: src/draw.c:745
 #, c-format
 msgid "diferencia (±%.0f %%)"
 msgstr "différence (±%.0f %%)"
 
-#: src/draw.c:752
+#: src/draw.c:753
 #, c-format
-msgid "recorte de %d × %d (binning %d: 1 px = %.2f µm en el foco primario)   ·   residuo %.4f"
-msgstr "recadrage %d × %d (binning %d : 1 px = %.2f µm au foyer primaire)   ·   résidu %.4f"
+msgid ""
+"recorte de %d × %d (binning %d: 1 px = %.2f µm en el foco primario)   ·   "
+"residuo %.4f"
+msgstr ""
+"recadrage %d × %d (binning %d : 1 px = %.2f µm au foyer primaire)   ·   "
+"résidu %.4f"
 
-#: src/draw.c:763
+#: src/draw.c:764
 msgid "radio, px de la cámara"
 msgstr "rayon, px de la caméra"
 
-#: src/draw.c:777
+#: src/draw.c:778
 msgid "Perfil radial"
 msgstr "Profil radial"
 
-#: src/draw.c:877
+#: src/draw.c:878
 msgid "Posición medida y deriva ajustada"
 msgstr "Position mesurée et dérive ajustée"
 
-#: src/draw.c:877
+#: src/draw.c:878
 msgid "El movimiento sin la deriva (la turbulencia)"
 msgstr "Le mouvement sans la dérive (la turbulence)"
 
-#: src/draw.c:900 src/draw.c:1111
+#: src/draw.c:901 src/draw.c:1112
 msgid "tiempo (s)"
 msgstr "temps (s)"
 
-#: src/draw.c:900 src/draw.c:1111
+#: src/draw.c:901 src/draw.c:1112
 msgid "cuadro"
 msgstr "image"
 
-#: src/draw.c:900
+#: src/draw.c:901
 msgid "″"
 msgstr "″"
 
-#: src/draw.c:930
+#: src/draw.c:931
 msgid "deriva"
 msgstr "dérive"
 
-#: src/draw.c:943
+#: src/draw.c:944
 #, c-format
 msgid "Dispersión  σx %.2f″  σy %.2f″"
 msgstr "Dispersion  σx %.2f″  σy %.2f″"
 
-#: src/draw.c:951
+#: src/draw.c:952
 msgid "Δx (″)"
 msgstr "Δx (″)"
 
-#: src/draw.c:981
+#: src/draw.c:982
 msgid "Función de estructura temporal"
 msgstr "Fonction de structure temporelle"
 
-#: src/draw.c:985
+#: src/draw.c:986
 #, c-format
-msgid "Con %.0f fps los cuadros consecutivos son casi independientes: no hay función de estructura (ni V ni τ0)."
-msgstr "À %.0f fps les images consécutives sont presque indépendantes : pas de fonction de structure (ni V ni τ0)."
+msgid ""
+"Con %.0f fps los cuadros consecutivos son casi independientes: no hay "
+"función de estructura (ni V ni τ0)."
+msgstr ""
+"À %.0f fps les images consécutives sont presque indépendantes : pas de "
+"fonction de structure (ni V ni τ0)."
 
-#: src/draw.c:987
+#: src/draw.c:988
 msgid "Sin fps ni marcas de tiempo no hay análisis temporal."
 msgstr "Sans fps ni horodatage, pas d’analyse temporelle."
 
-#: src/draw.c:1000
+#: src/draw.c:1001
 msgid "desfase τ (ms)"
 msgstr "décalage τ (ms)"
 
-#: src/draw.c:1000
+#: src/draw.c:1001
 msgid "D(τ) por eje (″²)"
 msgstr "D(τ) par axe (″²)"
 
-#: src/draw.c:1015
+#: src/draw.c:1016
 #, c-format
 msgid "modelo: r0 %.1f cm, V %.1f m/s"
 msgstr "modèle : r0 %.1f cm, V %.1f m/s"
 
-#: src/draw.c:1016
+#: src/draw.c:1017
 msgid "modelo (V no determinado)"
 msgstr "modèle (V non déterminé)"
 
-#: src/draw.c:1023
+#: src/draw.c:1024
 msgid "Espectro del movimiento"
 msgstr "Spectre du mouvement"
 
-#: src/draw.c:1024
+#: src/draw.c:1025
 msgid "Sin fps ni marcas de tiempo no hay espectro."
 msgstr "Sans fps ni horodatage, pas de spectre."
 
-#: src/draw.c:1029
+#: src/draw.c:1030
 msgid "frecuencia (Hz)"
 msgstr "fréquence (Hz)"
 
-#: src/draw.c:1029
+#: src/draw.c:1030
 msgid "″²/Hz"
 msgstr "″²/Hz"
 
-#: src/draw.c:1055
+#: src/draw.c:1056
 msgid "Apilados"
 msgstr "Empilements"
 
-#: src/draw.c:1065
+#: src/draw.c:1066
 msgid "exposición corta (cuadros centrados)"
 msgstr "pose courte (images centrées)"
 
-#: src/draw.c:1065
+#: src/draw.c:1066
 msgid "exp. corta"
 msgstr "pose courte"
 
-#: src/draw.c:1066
+#: src/draw.c:1067
 msgid "exposición larga (sin la deriva)"
 msgstr "pose longue (sans la dérive)"
 
-#: src/draw.c:1066
+#: src/draw.c:1067
 msgid "exp. larga"
 msgstr "pose longue"
 
-#: src/draw.c:1091
+#: src/draw.c:1092
 #, c-format
 msgid "MTF: r0 %.1f cm"
 msgstr "FTM : r0 %.1f cm"
 
-#: src/draw.c:1101
+#: src/draw.c:1102
 #, c-format
 msgid "Strehl instantáneo  mediana %.2f, p90 %.2f"
 msgstr "Strehl instantané  médiane %.2f, p90 %.2f"
 
-#: src/draw.c:1129 src/report.c:361 src/report.c:499
+#: src/draw.c:1130 src/report.c:361 src/report.c:499
 msgid "Strehl"
 msgstr "Strehl"
 
-#: src/draw.c:1130
+#: src/draw.c:1131
 msgid "flujo / promedio"
 msgstr "flux / moyenne"
 
-#: src/draw.c:1139
+#: src/draw.c:1140
 msgid ""
 "Todavía no hay medición.\n"
 "Elegí un video SER (o una carpeta de cuadros) de una estrella brillante, grabado con exposiciones de pocos milisegundos, y apretá <b>Analizar</b>."
@@ -1979,39 +2453,255 @@ msgstr ""
 "Pas encore de mesure.\n"
 "Choisissez une vidéo SER (ou un dossier d’images) d’une étoile brillante, enregistrée avec des poses de quelques millisecondes, et appuyez sur <b>Analyser</b>."
 
-#: src/draw.c:1197
+#: src/draw.c:1198
 #, c-format
 msgid "<b>MTF ideal</b>   con la obstrucción del %.0f %% y sin obstrucción"
 msgstr "<b>FTM idéale</b>   avec l’obstruction de %.0f %% et sans obstruction"
 
-#: src/draw.c:1198
+#: src/draw.c:1199
 msgid "<b>MTF ideal</b>   abertura libre"
 msgstr "<b>FTM idéale</b>   ouverture libre"
 
-#: src/draw.c:1202
+#: src/draw.c:1203
 msgid "frecuencia (fracción del corte D/λ)"
 msgstr "fréquence (fraction de la coupure D/λ)"
 
-#: src/draw.c:1218
+#: src/draw.c:1219
 #, c-format
 msgid "con obstrucción (%.0f %%)"
 msgstr "avec obstruction (%.0f %%)"
 
-#: src/draw.c:1220
+#: src/draw.c:1221
 msgid "abertura libre"
 msgstr "ouverture libre"
+
+#: src/draw.c:1354
+#, c-format
+msgid "escala vertical × %.1f"
+msgstr "échelle verticale × %.1f"
+
+#: src/draw.c:1366
+msgid "Diagramas de puntos: a través del foco y en el campo"
+msgstr "Diagrammes de points : à travers le foyer et dans le champ"
+
+#: src/draw.c:1412
+msgid "foco"
+msgstr "foyer"
+
+#: src/draw.c:1421
+#, c-format
+msgid "%.2f° · RMS %.1f µm"
+msgstr "%.2f° · RMS %.1f µm"
+
+#: src/draw.c:1428
+#, c-format
+msgid "lado del cuadro %.0f µm · círculo: disco de Airy (%.1f µm)"
+msgstr "côté du cadre %.0f µm · cercle : disque d’Airy (%.1f µm)"
+
+#: src/draw.c:1450
+msgid "Aberración longitudinal"
+msgstr "Aberration longitudinale"
+
+#: src/draw.c:1460
+msgid "distancia al foco paraxial (mm)"
+msgstr "distance au foyer paraxial (mm)"
+
+#: src/draw.c:1460
+msgid "altura en la pupila"
+msgstr "hauteur dans la pupille"
+
+#: src/draw.c:1493
+#, c-format
+msgid "Foco contra λ (espectro secundario %.3f mm)"
+msgstr "Foyer selon λ (spectre secondaire %.3f mm)"
+
+#: src/draw.c:1503
+msgid "longitud de onda (nm)"
+msgstr "longueur d’onde (nm)"
+
+#: src/draw.c:1503
+msgid "foco respecto de la principal (mm)"
+msgstr "foyer par rapport à la principale (mm)"
+
+#: src/draw.c:1518
+msgid "franja: profundidad de foco ±2 λN²"
+msgstr "bande : profondeur de foyer ±2 λN²"
+
+#: src/draw.c:1526
+msgid "Abanicos de rayos (error transversal en el plano imagen)"
+msgstr "Éventails de rayons (erreur transversale dans le plan image)"
+
+#: src/draw.c:1543
+#, c-format
+msgid "%.2f°: error en µm"
+msgstr "%.2f° : erreur en µm"
+
+#: src/draw.c:1544
+msgid "pupila (y llena, x de trazos)"
+msgstr "pupille (y plein, x tirets)"
+
+#: src/draw.c:1572
+#, c-format
+msgid ""
+"Frente de onda en el eje (%.0f nm): P-V λ/%.1f · RMS λ/%.0f · Strehl %.3f"
+msgstr ""
+"Front d’onde sur l’axe (%.0f nm) : P-V λ/%.1f · RMS λ/%.0f · Strehl %.3f"
+
+#: src/draw.c:1600
+#, c-format
+msgid "escala ±%.3f λ"
+msgstr "échelle ±%.3f λ"
+
+#: src/draw.c:1605
+msgid "Zernike (Noll, ondas RMS)"
+msgstr "Zernike (Noll, ondes RMS)"
+
+#: src/draw.c:1607
+msgid "desenfoque"
+msgstr "défocalisation"
+
+#: src/draw.c:1607 src/sttext.c:13
+msgid "astigmatismo 45°"
+msgstr "astigmatisme 45°"
+
+#: src/draw.c:1607 src/sttext.c:14
+msgid "astigmatismo 0°"
+msgstr "astigmatisme 0°"
+
+#: src/draw.c:1608 src/sttext.c:15
+msgid "coma en y"
+msgstr "coma en y"
+
+#: src/draw.c:1608 src/sttext.c:16
+msgid "coma en x"
+msgstr "coma en x"
+
+#: src/draw.c:1608 src/sttext.c:17
+msgid "trébol en y"
+msgstr "trèfle en y"
+
+#: src/draw.c:1608 src/sttext.c:18
+msgid "trébol en x"
+msgstr "trèfle en x"
+
+#: src/draw.c:1608 src/sttext.c:19
+msgid "esférica"
+msgstr "sphérique"
+
+#: src/draw.c:1609 src/sttext.c:20
+msgid "astigmatismo 2.º 0°"
+msgstr "astigmatisme secondaire 0°"
+
+#: src/draw.c:1609 src/sttext.c:21
+msgid "astigmatismo 2.º 45°"
+msgstr "astigmatisme secondaire 45°"
+
+#: src/draw.c:1609 src/sttext.c:22
+msgid "cuadrifolio 0°"
+msgstr "quadrifolium 0°"
+
+#: src/draw.c:1610 src/sttext.c:23
+msgid "cuadrifolio 22,5°"
+msgstr "quadrifolium 22,5°"
+
+#: src/draw.c:1610 src/sttext.c:24
+msgid "coma 2.ª en x"
+msgstr "coma secondaire en x"
+
+#: src/draw.c:1610 src/sttext.c:25
+msgid "coma 2.ª en y"
+msgstr "coma secondaire en y"
+
+#: src/draw.c:1620
+msgid "esférica 2.ª"
+msgstr "sphérique secondaire"
+
+#: src/draw.c:1620 src/sttext.c:27
+msgid "esférica 3.ª"
+msgstr "sphérique 3ᵉ"
+
+#: src/draw.c:1631
+#, c-format
+msgid "%s: RMS %.3f λ, Strehl %.3f"
+msgstr "%s : RMS %.3f λ, Strehl %.3f"
+
+#: src/draw.c:1643
+msgid "Resumen"
+msgstr "Résumé"
+
+#: src/draw.c:1647
+#, c-format
+msgid "Focal %.1f mm · f/%.2f · abertura %.0f mm"
+msgstr "Focale %.1f mm · f/%.2f · ouverture %.0f mm"
+
+#: src/draw.c:1648
+#, c-format
+msgid "Tiraje %.1f mm detrás de la última superficie"
+msgstr "Tirage %.1f mm derrière la dernière surface"
+
+#: src/draw.c:1649
+#, c-format
+msgid "Obstrucción %.0f %%"
+msgstr "Obstruction %.0f %%"
+
+#: src/draw.c:1650
+#, c-format
+msgid "Strehl policromático %.3f (pesos del ojo)"
+msgstr "Strehl polychromatique %.3f (poids de l’œil)"
+
+#: src/draw.c:1654
+#, c-format
+msgid "  %s: Strehl %.3f, RMS λ/%.0f, puntos %.1f µm"
+msgstr "  %s : Strehl %.3f, RMS λ/%.0f, points %.1f µm"
+
+#: src/draw.c:1657
+#, c-format
+msgid "Espectro secundario %.3f mm (F/%.0f)"
+msgstr "Spectre secondaire %.3f mm (F/%.0f)"
+
+#: src/draw.c:1658
+#, c-format
+msgid "Disco de Airy: radio %.1f µm"
+msgstr "Disque d’Airy : rayon %.1f µm"
+
+#: src/draw.c:1660
+#, c-format
+msgid "En el borde del campo (%.2f°): Strehl %.3f"
+msgstr "Au bord du champ (%.2f°) : Strehl %.3f"
+
+#: src/draw.c:1661
+#, c-format
+msgid "  coma %.3f λ, astigmatismo %.3f λ RMS"
+msgstr "  coma %.3f λ, astigmatisme %.3f λ RMS"
+
+#: src/draw.c:1701
+msgid "Elegí una plantilla a la derecha y apretá Armar."
+msgstr "Choisissez un modèle à droite et appuyez sur Construire."
+
+#: src/draw.c:1705
+#, c-format
+msgid "<b>%s</b>   focal %.0f mm · f/%.2f · Strehl %.3f (policromático)"
+msgstr "<b>%s</b>   focale %.0f mm · f/%.2f · Strehl %.3f (polychromatique)"
 
 #: src/i18n.c:95
 msgid "Automático (el del sistema)"
 msgstr "Automatique (celle du système)"
 
 #: src/i18n.c:98
-msgid "El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al volver a abrirlas."
-msgstr "La langue de toutes les applications de Sculptor Astro Soft. Elle s'applique à leur prochaine ouverture."
+msgid ""
+"El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
+"volver a abrirlas."
+msgstr ""
+"La langue de toutes les applications de Sculptor Astro Soft. Elle s'applique"
+" à leur prochaine ouverture."
 
 #: src/i18n.c:105
-msgid "El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro Soft."
-msgstr "La nouvelle langue apparaîtra à la prochaine ouverture des applications de Sculptor Astro Soft."
+msgid ""
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
+" Soft."
+msgstr ""
+"La nouvelle langue apparaîtra à la prochaine ouverture des applications de "
+"Sculptor Astro Soft."
 
 #: src/i18n.c:123
 msgid "Idioma"
@@ -2165,8 +2855,18 @@ msgid "borde caído desde el %.0f %% del radio"
 msgstr "bord rabattu depuis %.0f %% du rayon"
 
 #: src/report.c:434
-msgid "La imagen de la estrella se calcula por difracción de Fraunhofer (FFT de la pupila) con las aberraciones como polinomios de Zernike normalizados de Noll; cada imagen se normaliza al pico de la imagen perfecta de la misma pupila, así que el máximo en foco es la razón de Strehl. El desenfoque del star test es W020 en ondas P-V: Δz = 8·N²·λ·W020."
-msgstr "L’image de l’étoile est calculée par diffraction de Fraunhofer (FFT de la pupille) avec les aberrations en polynômes de Zernike normalisés de Noll ; chaque image est normalisée au pic de l’image parfaite de la même pupille, donc le maximum au foyer est le rapport de Strehl. La défocalisation du star test est W020 en ondes P-V : Δz = 8·N²·λ·W020."
+msgid ""
+"La imagen de la estrella se calcula por difracción de Fraunhofer (FFT de la "
+"pupila) con las aberraciones como polinomios de Zernike normalizados de "
+"Noll; cada imagen se normaliza al pico de la imagen perfecta de la misma "
+"pupila, así que el máximo en foco es la razón de Strehl. El desenfoque del "
+"star test es W020 en ondas P-V: Δz = 8·N²·λ·W020."
+msgstr ""
+"L’image de l’étoile est calculée par diffraction de Fraunhofer (FFT de la "
+"pupille) avec les aberrations en polynômes de Zernike normalisés de Noll ; "
+"chaque image est normalisée au pic de l’image parfaite de la même pupille, "
+"donc le maximum au foyer est le rapport de Strehl. La défocalisation du star"
+" test est W020 en ondes P-V : Δz = 8·N²·λ·W020."
 
 #: src/report.c:460
 msgid "Strehl, sin coma"
@@ -2326,8 +3026,26 @@ msgid "Avisos"
 msgstr "Avertissements"
 
 #: src/report.c:584
-msgid "Recuperación de fase con diversidad de foco: las dos imágenes se ajustan juntas con un modelo de difracción (PSF = |FFT{P·exp(i2πW)}|², Zernike de Noll) con las mismas aberraciones, el desenfoque y el centrado de cada una, un desenfoque gaussiano común (seeing y cámara) y una gamma. El Strehl es el pico de la imagen en el mejor foco sobre el de la pupila perfecta. Las incertidumbres son formales e indicativas, y el P-V depende de pocos puntos del borde: usá el RMS y el Strehl como indicadores principales. La coma suele ser de colimación, por eso las cifras principales van sin ella salvo que se pida."
-msgstr "Reconstruction de phase par diversité de foyer : les deux images sont ajustées ensemble avec un modèle de diffraction (PSF = |FFT{P·exp(i2πW)}|², Zernike de Noll) avec les mêmes aberrations, la défocalisation et le centrage de chacune, un flou gaussien commun (seeing et caméra) et un gamma. Le Strehl est le pic de l’image au meilleur foyer rapporté à celui de la pupille parfaite. Les incertitudes sont formelles et indicatives, et le P-V dépend de quelques points du bord : utilisez le RMS et le Strehl comme indicateurs principaux. La coma vient en général de la collimation, d’où des chiffres principaux sans elle sauf demande."
+msgid ""
+"Recuperación de fase con diversidad de foco: las dos imágenes se ajustan "
+"juntas con un modelo de difracción (PSF = |FFT{P·exp(i2πW)}|², Zernike de "
+"Noll) con las mismas aberraciones, el desenfoque y el centrado de cada una, "
+"un desenfoque gaussiano común (seeing y cámara) y una gamma. El Strehl es el"
+" pico de la imagen en el mejor foco sobre el de la pupila perfecta. Las "
+"incertidumbres son formales e indicativas, y el P-V depende de pocos puntos "
+"del borde: usá el RMS y el Strehl como indicadores principales. La coma "
+"suele ser de colimación, por eso las cifras principales van sin ella salvo "
+"que se pida."
+msgstr ""
+"Reconstruction de phase par diversité de foyer : les deux images sont "
+"ajustées ensemble avec un modèle de diffraction (PSF = |FFT{P·exp(i2πW)}|², "
+"Zernike de Noll) avec les mêmes aberrations, la défocalisation et le "
+"centrage de chacune, un flou gaussien commun (seeing et caméra) et un gamma."
+" Le Strehl est le pic de l’image au meilleur foyer rapporté à celui de la "
+"pupille parfaite. Les incertitudes sont formelles et indicatives, et le P-V "
+"dépend de quelques points du bord : utilisez le RMS et le Strehl comme "
+"indicateurs principaux. La coma vient en général de la collimation, d’où des"
+" chiffres principaux sans elle sauf demande."
 
 #: src/report.c:635
 msgid "Seeing a 500 nm"
@@ -2526,8 +3244,22 @@ msgid "D · MTF del apilado de exposición corta"
 msgstr "D · FTM de l’empilement en pose courte"
 
 #: src/report.c:729
-msgid "El seeing se mide con el movimiento de la imagen (tip-tilt) cuadro a cuadro, sin la deriva, comparado con un modelo de la turbulencia (G-tilt, von Kármán con escala externa L0, flujo congelado) que tiene en cuenta la exposición, la deriva quitada y el pasa-altos, con el mismo tratamiento que los datos (método B). Seeing = 0,98 λ/r0; r0 escala como λ^1,2 y, al cenit, como cos(z)^0,6. τ0 = 0,314 r0/V. Antoniadi y Pickering son equivalencias aproximadas. Es el análisis de seeing-android (seeing_tau0.py 2.5)."
-msgstr "Le seeing est mesuré par le mouvement de l’image (tip-tilt) image par image, sans la dérive, comparé à un modèle de turbulence (G-tilt, von Kármán avec échelle externe L0, écoulement figé) qui tient compte de la pose, de la dérive retirée et du passe-haut, avec le même traitement que les données (méthode B). Seeing = 0,98 λ/r0 ; r0 varie comme λ^1,2 et, au zénith, comme cos(z)^0,6. τ0 = 0,314 r0/V. Antoniadi et Pickering sont des équivalences approximatives. C’est l’analyse de seeing-android (seeing_tau0.py 2.5)."
+msgid ""
+"El seeing se mide con el movimiento de la imagen (tip-tilt) cuadro a cuadro,"
+" sin la deriva, comparado con un modelo de la turbulencia (G-tilt, von "
+"Kármán con escala externa L0, flujo congelado) que tiene en cuenta la "
+"exposición, la deriva quitada y el pasa-altos, con el mismo tratamiento que "
+"los datos (método B). Seeing = 0,98 λ/r0; r0 escala como λ^1,2 y, al cenit, "
+"como cos(z)^0,6. τ0 = 0,314 r0/V. Antoniadi y Pickering son equivalencias "
+"aproximadas. Es el análisis de seeing-android (seeing_tau0.py 2.5)."
+msgstr ""
+"Le seeing est mesuré par le mouvement de l’image (tip-tilt) image par image,"
+" sans la dérive, comparé à un modèle de turbulence (G-tilt, von Kármán avec "
+"échelle externe L0, écoulement figé) qui tient compte de la pose, de la "
+"dérive retirée et du passe-haut, avec le même traitement que les données "
+"(méthode B). Seeing = 0,98 λ/r0 ; r0 varie comme λ^1,2 et, au zénith, comme "
+"cos(z)^0,6. τ0 = 0,314 r0/V. Antoniadi et Pickering sont des équivalences "
+"approximatives. C’est l’analyse de seeing-android (seeing_tau0.py 2.5)."
 
 #: src/report.c:790
 msgid "Resolución (Dawes)"
@@ -2820,6 +3552,85 @@ msgstr "%.1f km (%.1f avec seeing)"
 msgid "Características del instrumento"
 msgstr "Caractéristiques de l’instrument"
 
+#: src/report.c:963
+msgid "Focal"
+msgstr "Focale"
+
+#: src/report.c:965
+#, c-format
+msgid "f/%.2f, abertura %.0f mm"
+msgstr "f/%.2f, ouverture %.0f mm"
+
+#: src/report.c:966
+msgid "Strehl policromático"
+msgstr "Strehl polychromatique"
+
+#: src/report.c:968
+#, c-format
+msgid "%.3f a %.0f nm"
+msgstr "%.3f à %.0f nm"
+
+#: src/report.c:969
+msgid "Espectro secundario"
+msgstr "Spectre secondaire"
+
+#: src/report.c:975
+msgid "sin color (espejos)"
+msgstr "sans couleur (miroirs)"
+
+#: src/report.c:977
+msgid "Puntos en foco (RMS)"
+msgstr "Points au foyer (RMS)"
+
+#: src/report.c:979
+#, c-format
+msgid "Airy %.1f µm de radio"
+msgstr "Airy, rayon %.1f µm"
+
+#: src/report.c:982
+msgid "Superficies"
+msgstr "Surfaces"
+
+#: src/report.c:983
+msgid "radio"
+msgstr "rayon"
+
+#: src/report.c:983
+msgid "cónica"
+msgstr "conique"
+
+#: src/report.c:984
+msgid "espesor"
+msgstr "épaisseur"
+
+#: src/report.c:984
+msgid "vidrio"
+msgstr "verre"
+
+#: src/report.c:991
+msgid "plana"
+msgstr "plan"
+
+#: src/report.c:1002
+msgid "Por longitud de onda (en el eje, en el plano imagen)"
+msgstr "Par longueur d’onde (sur l’axe, dans le plan image)"
+
+#: src/report.c:1003 src/system_ui.c:684
+msgid "foco paraxial"
+msgstr "foyer paraxial"
+
+#: src/report.c:1003
+msgid "RMS del frente de onda"
+msgstr "RMS du front d’onde"
+
+#: src/report.c:1004
+msgid "puntos RMS"
+msgstr "points RMS"
+
+#: src/report.c:1004
+msgid "peso"
+msgstr "poids"
+
 #: src/seeing_ui.c:79
 #, c-format
 msgid "<small>%.3f″/px (%s) · λ/D = %.2f px · %s %.0f mm f/%.1f</small>"
@@ -2834,17 +3645,28 @@ msgid "de la cámara y la focal"
 msgstr "de la caméra et de la focale"
 
 #: src/seeing_ui.c:82
-msgid "<small>Falta la escala: el píxel de la cámara o la escala en ″/px.</small>"
-msgstr "<small>Il manque l’échelle : le pixel de la caméra ou l’échelle en ″/px.</small>"
+msgid ""
+"<small>Falta la escala: el píxel de la cámara o la escala en ″/px.</small>"
+msgstr ""
+"<small>Il manque l’échelle : le pixel de la caméra ou l’échelle en "
+"″/px.</small>"
 
 #: src/seeing_ui.c:92
 #, c-format
-msgid "<small>Lugar: %s (%.2f°, %.2f°). Con la estrella y la hora del video se calcula la altura.</small>"
-msgstr "<small>Lieu : %s (%.2f°, %.2f°). Avec l’étoile et l’heure de la vidéo, la hauteur est calculée.</small>"
+msgid ""
+"<small>Lugar: %s (%.2f°, %.2f°). Con la estrella y la hora del video se "
+"calcula la altura.</small>"
+msgstr ""
+"<small>Lieu : %s (%.2f°, %.2f°). Avec l’étoile et l’heure de la vidéo, la "
+"hauteur est calculée.</small>"
 
 #: src/seeing_ui.c:94
-msgid "<small>Sin lugar en el perfil compartido: la altura hay que darla a mano.</small>"
-msgstr "<small>Pas de lieu dans le profil partagé : la hauteur doit être saisie à la main.</small>"
+msgid ""
+"<small>Sin lugar en el perfil compartido: la altura hay que darla a "
+"mano.</small>"
+msgstr ""
+"<small>Pas de lieu dans le profil partagé : la hauteur doit être saisie à la"
+" main.</small>"
 
 #: src/seeing_ui.c:102
 msgid "<small>Sin video todavía.</small>"
@@ -2888,8 +3710,10 @@ msgstr "V et τ0 indéterminés (peu de fps)"
 
 #: src/seeing_ui.c:135
 #, c-format
-msgid "<small>σ %.3f″ (%s) · Strehl instantáneo %.2f · %d de %d cuadros</small>"
-msgstr "<small>σ %.3f″ (%s) · Strehl instantané %.2f · %d images sur %d</small>"
+msgid ""
+"<small>σ %.3f″ (%s) · Strehl instantáneo %.2f · %d de %d cuadros</small>"
+msgstr ""
+"<small>σ %.3f″ (%s) · Strehl instantané %.2f · %d images sur %d</small>"
 
 #: src/seeing_ui.c:136
 msgid "un eje"
@@ -2977,8 +3801,14 @@ msgid "El canal de las imágenes en color y de las matrices de Bayer"
 msgstr "Le canal des images couleur et des matrices de Bayer"
 
 #: src/seeing_ui.c:417
-msgid "<small>Un video corto (1 a 2 minutos, 3000 a 6000 cuadros) de una estrella brillante, con exposiciones de pocos milisegundos, sin recortar ni recentrar. Mejor con seguimiento.</small>"
-msgstr "<small>Une courte vidéo (1 à 2 minutes, 3000 à 6000 images) d’une étoile brillante, avec des poses de quelques millisecondes, sans recadrage ni recentrage. Mieux avec suivi.</small>"
+msgid ""
+"<small>Un video corto (1 a 2 minutos, 3000 a 6000 cuadros) de una estrella "
+"brillante, con exposiciones de pocos milisegundos, sin recortar ni "
+"recentrar. Mejor con seguimiento.</small>"
+msgstr ""
+"<small>Une courte vidéo (1 à 2 minutes, 3000 à 6000 images) d’une étoile "
+"brillante, avec des poses de quelques millisecondes, sans recadrage ni "
+"recentrage. Mieux avec suivi.</small>"
 
 #: src/seeing_ui.c:428 src/startest_ui.c:453
 msgid "Barlow"
@@ -2989,16 +3819,24 @@ msgid "O la escala"
 msgstr "Ou l’échelle"
 
 #: src/seeing_ui.c:434
-msgid "″ por píxel, si se conoce (con un celular al ocular, por ejemplo); 0 = de la cámara"
-msgstr "″ par pixel, si on la connaît (un téléphone à l’oculaire, par exemple) ; 0 = de la caméra"
+msgid ""
+"″ por píxel, si se conoce (con un celular al ocular, por ejemplo); 0 = de la"
+" cámara"
+msgstr ""
+"″ par pixel, si on la connaît (un téléphone à l’oculaire, par exemple) ; 0 ="
+" de la caméra"
 
 #: src/seeing_ui.c:445
 msgid "El tiempo de exposición de cada cuadro; el modelo corrige su efecto"
 msgstr "Le temps de pose de chaque image ; le modèle corrige son effet"
 
 #: src/seeing_ui.c:455
-msgid "Con la estrella, el lugar y la hora se calcula la altura; sin seguimiento, también se calibra la escala con su deriva"
-msgstr "Avec l’étoile, le lieu et l’heure on calcule la hauteur ; sans suivi, l’échelle est aussi calibrée par sa dérive"
+msgid ""
+"Con la estrella, el lugar y la hora se calcula la altura; sin seguimiento, "
+"también se calibra la escala con su deriva"
+msgstr ""
+"Avec l’étoile, le lieu et l’heure on calcule la hauteur ; sans suivi, "
+"l’échelle est aussi calibrée par sa dérive"
 
 #: src/seeing_ui.c:461
 msgid "La altura de la estrella; 0 = calcularla"
@@ -3009,8 +3847,12 @@ msgid "fps"
 msgstr "fps"
 
 #: src/seeing_ui.c:472
-msgid "Cuadros por segundo, si el video no trae marcas de tiempo (los SER sí); 0 = del video"
-msgstr "Images par seconde, si la vidéo n’a pas d’horodatage (les SER en ont) ; 0 = de la vidéo"
+msgid ""
+"Cuadros por segundo, si el video no trae marcas de tiempo (los SER sí); 0 = "
+"del video"
+msgstr ""
+"Images par seconde, si la vidéo n’a pas d’horodatage (les SER en ont) ; 0 = "
+"de la vidéo"
 
 #: src/seeing_ui.c:475
 msgid "Escala externa L0"
@@ -3037,16 +3879,22 @@ msgid "a 3 sigma"
 msgstr "à 3 sigma"
 
 #: src/seeing_ui.c:482
-msgid "Posiciones descartadas por golpes o viento, con la corrección por el recorte"
-msgstr "Positions écartées pour chocs ou vent, avec la correction de la troncature"
+msgid ""
+"Posiciones descartadas por golpes o viento, con la corrección por el recorte"
+msgstr ""
+"Positions écartées pour chocs ou vent, avec la correction de la troncature"
 
 #: src/seeing_ui.c:485
 msgid "Pasa-altos"
 msgstr "Passe-haut"
 
 #: src/seeing_ui.c:487
-msgid "Quitar además lo más lento que N segundos (errores de la montura); 0 = no. El modelo corrige la parte atmosférica que también se quita."
-msgstr "Retirer aussi ce qui est plus lent que N secondes (erreurs de la monture) ; 0 = non. Le modèle corrige la partie atmosphérique retirée aussi."
+msgid ""
+"Quitar además lo más lento que N segundos (errores de la montura); 0 = no. "
+"El modelo corrige la parte atmosférica que también se quita."
+msgstr ""
+"Retirer aussi ce qui est plus lent que N secondes (erreurs de la monture) ; "
+"0 = non. Le modèle corrige la partie atmosphérique retirée aussi."
 
 #: src/seeing_ui.c:491
 msgid "Grado de la deriva"
@@ -3065,8 +3913,12 @@ msgid "el de menor movimiento"
 msgstr "celui de moindre mouvement"
 
 #: src/seeing_ui.c:497
-msgid "Automático: solo el eje de menor movimiento si es anisótropo (la montura), o el perpendicular a la deriva sin seguimiento"
-msgstr "Automatique : seulement l’axe de moindre mouvement s’il est anisotrope (la monture), ou celui perpendiculaire à la dérive sans suivi"
+msgid ""
+"Automático: solo el eje de menor movimiento si es anisótropo (la montura), o"
+" el perpendicular a la deriva sin seguimiento"
+msgstr ""
+"Automatique : seulement l’axe de moindre mouvement s’il est anisotrope (la "
+"monture), ou celui perpendiculaire à la dérive sans suivi"
 
 #: src/seeing_ui.c:501
 msgid "Escala por la deriva"
@@ -3085,7 +3937,8 @@ msgid "no"
 msgstr "non"
 
 #: src/seeing_ui.c:503
-msgid "Sin seguimiento, calibrar la escala con la deriva sidérea de la estrella"
+msgid ""
+"Sin seguimiento, calibrar la escala con la deriva sidérea de la estrella"
 msgstr "Sans suivi, calibrer l’échelle par la dérive sidérale de l’étoile"
 
 #: src/seeing_ui.c:506
@@ -3104,7 +3957,7 @@ msgstr "_Options"
 msgid "_Analizar"
 msgstr "_Analyser"
 
-#: src/seeing_ui.c:541 src/startest_ui.c:519
+#: src/seeing_ui.c:541 src/startest_ui.c:519 src/system_ui.c:736
 msgid "Resultado"
 msgstr "Résultat"
 
@@ -3155,12 +4008,12 @@ msgstr "Exporter les caractéristiques en PDF"
 msgid "características"
 msgstr "caractéristiques"
 
-#: src/sheet_ui.c:185 src/studies_ui.c:369
+#: src/sheet_ui.c:185 src/studies_ui.c:380
 #, c-format
 msgid "Informe guardado en %s"
 msgstr "Rapport enregistré dans %s"
 
-#: src/sheet_ui.c:186 src/studies_ui.c:370
+#: src/sheet_ui.c:186 src/studies_ui.c:381 src/system_ui.c:536
 #, c-format
 msgid "No se pudo escribir %s"
 msgstr "Impossible d’écrire %s"
@@ -3227,8 +4080,14 @@ msgid "Exposición %d:"
 msgstr "Pose %d :"
 
 #: src/sheet_ui.c:256
-msgid "<small>Los espejos, las superficies de vidrio y sus tratamientos se cambian en el instrumento (Editar…). Cómo se calcula cada cosa está en Ayuda.</small>"
-msgstr "<small>Les miroirs, les surfaces de verre et leurs traitements se modifient dans l’instrument (Modifier…). Le calcul de chaque valeur est dans Aide.</small>"
+msgid ""
+"<small>Los espejos, las superficies de vidrio y sus tratamientos se cambian "
+"en el instrumento (Editar…). Cómo se calcula cada cosa está en "
+"Ayuda.</small>"
+msgstr ""
+"<small>Les miroirs, les surfaces de verre et leurs traitements se modifient "
+"dans l’instrument (Modifier…). Le calcul de chaque valeur est dans "
+"Aide.</small>"
 
 #: src/splash.c:166
 #, c-format
@@ -3255,18 +4114,30 @@ msgstr ""
 
 #: src/startest_ui.c:108
 #, c-format
-msgid "<small>Strehl con coma %.3f (68 %%: %.3f – %.3f) · sin coma %.3f · sin coma ni astigmatismo %.3f</small>\n"
-msgstr "<small>Strehl avec coma %.3f (68 %% : %.3f – %.3f) · sans coma %.3f · sans coma ni astigmatisme %.3f</small>\n"
+msgid ""
+"<small>Strehl con coma %.3f (68 %%: %.3f – %.3f) · sin coma %.3f · sin coma "
+"ni astigmatismo %.3f</small>\n"
+msgstr ""
+"<small>Strehl avec coma %.3f (68 %% : %.3f – %.3f) · sans coma %.3f · sans "
+"coma ni astigmatisme %.3f</small>\n"
 
 #: src/startest_ui.c:114
 #, c-format
-msgid "<small>W20 %.2f / %.2f ondas · desenfoque gaussiano %.2f px · gamma %.2f · residuo %.4f</small>"
-msgstr "<small>W20 %.2f / %.2f ondes · flou gaussien %.2f px · gamma %.2f · résidu %.4f</small>"
+msgid ""
+"<small>W20 %.2f / %.2f ondas · desenfoque gaussiano %.2f px · gamma %.2f · "
+"residuo %.4f</small>"
+msgstr ""
+"<small>W20 %.2f / %.2f ondes · flou gaussien %.2f px · gamma %.2f · résidu "
+"%.4f</small>"
 
 #: src/startest_ui.c:135
 #, c-format
-msgid "<small>Píxel en el foco primario %.3f µm · f/%.1f · λN/píxel %.2f%s · binning %d</small>"
-msgstr "<small>Pixel au foyer primaire %.3f µm · f/%.1f · λN/pixel %.2f%s · binning %d</small>"
+msgid ""
+"<small>Píxel en el foco primario %.3f µm · f/%.1f · λN/píxel %.2f%s · "
+"binning %d</small>"
+msgstr ""
+"<small>Pixel au foyer primaire %.3f µm · f/%.1f · λN/pixel %.2f%s · binning "
+"%d</small>"
 
 #: src/startest_ui.c:136
 msgid " (bajo)"
@@ -3306,8 +4177,10 @@ msgstr "Empilement de la vidéo extrafocale…"
 
 #: src/startest_ui.c:288
 #, c-format
-msgid "Star test analizado: Strehl %.3f, RMS λ/%.0f (%d evaluaciones del modelo)."
-msgstr "Star test analysé : Strehl %.3f, RMS λ/%.0f (%d évaluations du modèle)."
+msgid ""
+"Star test analizado: Strehl %.3f, RMS λ/%.0f (%d evaluaciones del modelo)."
+msgstr ""
+"Star test analysé : Strehl %.3f, RMS λ/%.0f (%d évaluations du modèle)."
 
 #: src/startest_ui.c:339
 #, c-format
@@ -3323,12 +4196,22 @@ msgid "Todos los archivos"
 msgstr "Tous les fichiers"
 
 #: src/startest_ui.c:433
-msgid "El canal de las imágenes en color (y de las matrices de Bayer). El verde es el más nítido en un acromático."
-msgstr "Le canal des images couleur (et des matrices de Bayer). Le vert est le plus net dans un achromatique."
+msgid ""
+"El canal de las imágenes en color (y de las matrices de Bayer). El verde es "
+"el más nítido en un acromático."
+msgstr ""
+"Le canal des images couleur (et des matrices de Bayer). Le vert est le plus "
+"net dans un achromatique."
 
 #: src/startest_ui.c:438
-msgid "<small>PNG (8 o 16 bits), JPG, TIFF, FITS, o un video SER corto de cada lado, que se apila como en la app Star Test. La estrella cerca del centro, el disco entero y sin saturar.</small>"
-msgstr "<small>PNG (8 ou 16 bits), JPG, TIFF, FITS, ou une courte vidéo SER de chaque côté, empilée comme dans l’app Star Test. L’étoile près du centre, le disque entier et sans saturation.</small>"
+msgid ""
+"<small>PNG (8 o 16 bits), JPG, TIFF, FITS, o un video SER corto de cada "
+"lado, que se apila como en la app Star Test. La estrella cerca del centro, "
+"el disco entero y sin saturar.</small>"
+msgstr ""
+"<small>PNG (8 ou 16 bits), JPG, TIFF, FITS, ou une courte vidéo SER de "
+"chaque côté, empilée comme dans l’app Star Test. L’étoile près du centre, le"
+" disque entier et sans saturation.</small>"
 
 #: src/startest_ui.c:442
 msgid "Imágenes"
@@ -3336,11 +4219,16 @@ msgstr "Images"
 
 #: src/startest_ui.c:450
 msgid "El tamaño del píxel de la cámara (sale del instrumento si lo tiene)"
-msgstr "La taille du pixel de la caméra (reprise de l’instrument s’il en a une)"
+msgstr ""
+"La taille du pixel de la caméra (reprise de l’instrument s’il en a une)"
 
 #: src/startest_ui.c:455
-msgid "La amplificación delante de la cámara (Barlow, Powermate, reductor); 1 en foco primario"
-msgstr "L’amplification devant la caméra (Barlow, Powermate, réducteur) ; 1 au foyer primaire"
+msgid ""
+"La amplificación delante de la cámara (Barlow, Powermate, reductor); 1 en "
+"foco primario"
+msgstr ""
+"L’amplification devant la caméra (Barlow, Powermate, réducteur) ; 1 au foyer"
+" primaire"
 
 #: src/startest_ui.c:460
 msgid "La del filtro, o 540 nm para el verde de una cámara color"
@@ -3359,16 +4247,26 @@ msgid "Desenfoque intra"
 msgstr "Défocalisation intra"
 
 #: src/startest_ui.c:475
-msgid "Lo que se movió el enfocador desde el foco, si se midió (0: se deduce del disco). Solo se usa para comprobar."
-msgstr "Le déplacement du porte-oculaire depuis le foyer, s’il a été mesuré (0 : déduit du disque). Sert seulement de vérification."
+msgid ""
+"Lo que se movió el enfocador desde el foco, si se midió (0: se deduce del "
+"disco). Solo se usa para comprobar."
+msgstr ""
+"Le déplacement du porte-oculaire depuis le foyer, s’il a été mesuré (0 : "
+"déduit du disque). Sert seulement de vérification."
 
 #: src/startest_ui.c:480
 msgid "Estrella artificial a"
 msgstr "Étoile artificielle à"
 
 #: src/startest_ui.c:482
-msgid "La distancia de una estrella artificial (0: una estrella del cielo). Se usa la focal efectiva y, en un newtoniano, se quita la esférica que agrega la distancia."
-msgstr "La distance d’une étoile artificielle (0 : une étoile du ciel). La focale effective est utilisée et, pour un newtonien, la sphérique ajoutée par la distance est retirée."
+msgid ""
+"La distancia de una estrella artificial (0: una estrella del cielo). Se usa "
+"la focal efectiva y, en un newtoniano, se quita la esférica que agrega la "
+"distancia."
+msgstr ""
+"La distance d’une étoile artificielle (0 : une étoile du ciel). La focale "
+"effective est utilisée et, pour un newtonien, la sphérique ajoutée par la "
+"distance est retirée."
 
 #: src/startest_ui.c:486
 msgid "El _mismo desenfoque en las dos"
@@ -3387,68 +4285,16 @@ msgid "_Simular con estas aberraciones"
 msgstr "_Simuler avec ces aberrations"
 
 #: src/startest_ui.c:515
-msgid "Una simulación de difracción nueva con el telescopio y las aberraciones medidas, para mover cada una y ver qué cambia"
-msgstr "Une nouvelle simulation de diffraction avec le télescope et les aberrations mesurées, pour faire varier chacune et voir ce qui change"
-
-#: src/sttext.c:13
-msgid "astigmatismo 45°"
-msgstr "astigmatisme 45°"
-
-#: src/sttext.c:14
-msgid "astigmatismo 0°"
-msgstr "astigmatisme 0°"
-
-#: src/sttext.c:15
-msgid "coma en y"
-msgstr "coma en y"
-
-#: src/sttext.c:16
-msgid "coma en x"
-msgstr "coma en x"
-
-#: src/sttext.c:17
-msgid "trébol en y"
-msgstr "trèfle en y"
-
-#: src/sttext.c:18
-msgid "trébol en x"
-msgstr "trèfle en x"
-
-#: src/sttext.c:19
-msgid "esférica"
-msgstr "sphérique"
-
-#: src/sttext.c:20
-msgid "astigmatismo 2.º 0°"
-msgstr "astigmatisme secondaire 0°"
-
-#: src/sttext.c:21
-msgid "astigmatismo 2.º 45°"
-msgstr "astigmatisme secondaire 45°"
-
-#: src/sttext.c:22
-msgid "cuadrifolio 0°"
-msgstr "quadrifolium 0°"
-
-#: src/sttext.c:23
-msgid "cuadrifolio 22,5°"
-msgstr "quadrifolium 22,5°"
-
-#: src/sttext.c:24
-msgid "coma 2.ª en x"
-msgstr "coma secondaire en x"
-
-#: src/sttext.c:25
-msgid "coma 2.ª en y"
-msgstr "coma secondaire en y"
+msgid ""
+"Una simulación de difracción nueva con el telescopio y las aberraciones "
+"medidas, para mover cada una y ver qué cambia"
+msgstr ""
+"Une nouvelle simulation de diffraction avec le télescope et les aberrations "
+"mesurées, pour faire varier chacune et voir ce qui change"
 
 #: src/sttext.c:26
 msgid "esférica 2.ª (zonas)"
 msgstr "sphérique 2ᵉ (zones)"
-
-#: src/sttext.c:27
-msgid "esférica 3.ª"
-msgstr "sphérique 3ᵉ"
 
 #: src/sttext.c:34
 msgid "extrafocal"
@@ -3460,13 +4306,21 @@ msgstr "intrafocale"
 
 #: src/sttext.c:41
 #, c-format
-msgid "Parámetros del ajuste en el límite de sus cotas (%s): el ajuste no es fiable."
-msgstr "Paramètres de l’ajustement à leurs bornes (%s) : l’ajustement n’est pas fiable."
+msgid ""
+"Parámetros del ajuste en el límite de sus cotas (%s): el ajuste no es "
+"fiable."
+msgstr ""
+"Paramètres de l’ajustement à leurs bornes (%s) : l’ajustement n’est pas "
+"fiable."
 
 #: src/sttext.c:44
 #, c-format
-msgid "Residuo alto (%.3f): no te fíes del Strehl hasta mejorar la escala, el desenfoque o la fotometría."
-msgstr "Résidu élevé (%.3f) : ne vous fiez pas au Strehl avant d’améliorer l’échelle, la défocalisation ou la photométrie."
+msgid ""
+"Residuo alto (%.3f): no te fíes del Strehl hasta mejorar la escala, el "
+"desenfoque o la fotometría."
+msgstr ""
+"Résidu élevé (%.3f) : ne vous fiez pas au Strehl avant d’améliorer "
+"l’échelle, la défocalisation ou la photométrie."
 
 #: src/sttext.c:47
 #, c-format
@@ -3475,48 +4329,92 @@ msgstr "L’image %s semble saturée : baissez le gain ou l’exposition."
 
 #: src/sttext.c:50
 #, c-format
-msgid "%s: el desenfoque medido (%.2f mm) no coincide con el tamaño del disco (%.2f mm, %.2f×); el ajuste partió del disco. Revisá el píxel, la Barlow o la lectura del enfocador."
-msgstr "%s : la défocalisation mesurée (%.2f mm) ne correspond pas à la taille du disque (%.2f mm, %.2f×) ; l’ajustement est parti du disque. Vérifiez le pixel, la Barlow ou la lecture du porte-oculaire."
+msgid ""
+"%s: el desenfoque medido (%.2f mm) no coincide con el tamaño del disco (%.2f"
+" mm, %.2f×); el ajuste partió del disco. Revisá el píxel, la Barlow o la "
+"lectura del enfocador."
+msgstr ""
+"%s : la défocalisation mesurée (%.2f mm) ne correspond pas à la taille du "
+"disque (%.2f mm, %.2f×) ; l’ajustement est parti du disque. Vérifiez le "
+"pixel, la Barlow ou la lecture du porte-oculaire."
 
 #: src/sttext.c:55
 #, c-format
 msgid "%s: la imagen es casi del tamaño del disco; dejá margen alrededor."
-msgstr "%s : l’image a presque la taille du disque ; laissez de la marge autour."
+msgstr ""
+"%s : l’image a presque la taille du disque ; laissez de la marge autour."
 
 #: src/sttext.c:58
 #, c-format
-msgid "El desenfoque extra e intrafocal difiere en %.0f %% (%.2f mm contra %.2f mm): tomá las dos imágenes a la misma distancia del foco y llegá al foco siempre desde el mismo lado (holgura)."
-msgstr "Les défocalisations extra et intrafocale diffèrent de %.0f %% (%.2f mm contre %.2f mm) : prenez les deux images à la même distance du foyer et arrivez au foyer toujours du même côté (jeu)."
+msgid ""
+"El desenfoque extra e intrafocal difiere en %.0f %% (%.2f mm contra %.2f "
+"mm): tomá las dos imágenes a la misma distancia del foco y llegá al foco "
+"siempre desde el mismo lado (holgura)."
+msgstr ""
+"Les défocalisations extra et intrafocale diffèrent de %.0f %% (%.2f mm "
+"contre %.2f mm) : prenez les deux images à la même distance du foyer et "
+"arrivez au foyer toujours du même côté (jeu)."
 
 #: src/sttext.c:62
 #, c-format
-msgid "Muestreo bajo (λN/píxel = %.2f < 1): el RMS puede salir ~10 %% mayor; usá más amplificación (Barlow) si podés."
-msgstr "Échantillonnage faible (λN/pixel = %.2f < 1) : le RMS peut être ~10 %% plus élevé ; utilisez plus d’amplification (Barlow) si possible."
+msgid ""
+"Muestreo bajo (λN/píxel = %.2f < 1): el RMS puede salir ~10 %% mayor; usá "
+"más amplificación (Barlow) si podés."
+msgstr ""
+"Échantillonnage faible (λN/pixel = %.2f < 1) : le RMS peut être ~10 %% plus "
+"élevé ; utilisez plus d’amplification (Barlow) si possible."
 
 #: src/sttext.c:65
 #, c-format
-msgid "Muestreo justo (λN/píxel = %.2f): suele andar, pero con ruido real conviene más amplificación."
-msgstr "Échantillonnage juste (λN/pixel = %.2f) : en général ça va, mais avec du bruit réel mieux vaut plus d’amplification."
+msgid ""
+"Muestreo justo (λN/píxel = %.2f): suele andar, pero con ruido real conviene "
+"más amplificación."
+msgstr ""
+"Échantillonnage juste (λN/pixel = %.2f) : en général ça va, mais avec du "
+"bruit réel mieux vaut plus d’amplification."
 
 #: src/sttext.c:68
 #, c-format
-msgid "Desenfoque de %.1f ondas (%s) fuera del rango útil (1 a 40 ondas): con menos el patrón no se separa bien y con más el disco es enorme y débil."
-msgstr "Défocalisation de %.1f ondes (%s) hors de la plage utile (1 à 40 ondes) : en dessous la figure se sépare mal et au-dessus le disque est énorme et faible."
+msgid ""
+"Desenfoque de %.1f ondas (%s) fuera del rango útil (1 a 40 ondas): con menos"
+" el patrón no se separa bien y con más el disco es enorme y débil."
+msgstr ""
+"Défocalisation de %.1f ondes (%s) hors de la plage utile (1 à 40 ondes) : en"
+" dessous la figure se sépare mal et au-dessus le disque est énorme et "
+"faible."
 
 #: src/sttext.c:72
 #, c-format
-msgid "Estrella artificial a %.4g m: la esférica que agrega la distancia no se calcula para este tipo de telescopio (unos %.0f nm RMS en un espejo parabólico de la misma focal) y queda en la medida. Alejala o medí a dos distancias."
-msgstr "Étoile artificielle à %.4g m : la sphérique ajoutée par la distance n’est pas calculée pour ce type de télescope (environ %.0f nm RMS pour un miroir parabolique de même focale) et reste dans la mesure. Éloignez-la ou mesurez à deux distances."
+msgid ""
+"Estrella artificial a %.4g m: la esférica que agrega la distancia no se "
+"calcula para este tipo de telescopio (unos %.0f nm RMS en un espejo "
+"parabólico de la misma focal) y queda en la medida. Alejala o medí a dos "
+"distancias."
+msgstr ""
+"Étoile artificielle à %.4g m : la sphérique ajoutée par la distance n’est "
+"pas calculée pour ce type de télescope (environ %.0f nm RMS pour un miroir "
+"parabolique de même focale) et reste dans la mesure. Éloignez-la ou mesurez "
+"à deux distances."
 
 #: src/sttext.c:78
 #, c-format
-msgid "La coma es grande (%.0f nm RMS, λ/%.0f): el telescopio puede estar descolimado o con flexión. Eso no implica mala óptica: colimá y repetí la prueba antes de juzgarla."
-msgstr "La coma est forte (%.0f nm RMS, λ/%.0f) : le télescope est peut-être décollimaté ou fléchit. Cela n’implique pas une mauvaise optique : collimatez et refaites le test avant de juger."
+msgid ""
+"La coma es grande (%.0f nm RMS, λ/%.0f): el telescopio puede estar "
+"descolimado o con flexión. Eso no implica mala óptica: colimá y repetí la "
+"prueba antes de juzgarla."
+msgstr ""
+"La coma est forte (%.0f nm RMS, λ/%.0f) : le télescope est peut-être "
+"décollimaté ou fléchit. Cela n’implique pas une mauvaise optique : "
+"collimatez et refaites le test avant de juger."
 
 #: src/sttext.c:90
 #, c-format
-msgid "<b>Strehl %.3f</b> sin coma (%.3f con coma)   ·   RMS λ/%.0f   ·   P-V λ/%.1f   ·   residuo %.4f"
-msgstr "<b>Strehl %.3f</b> sans coma (%.3f avec coma)   ·   RMS λ/%.0f   ·   P-V λ/%.1f   ·   résidu %.4f"
+msgid ""
+"<b>Strehl %.3f</b> sin coma (%.3f con coma)   ·   RMS λ/%.0f   ·   P-V "
+"λ/%.1f   ·   residuo %.4f"
+msgstr ""
+"<b>Strehl %.3f</b> sans coma (%.3f avec coma)   ·   RMS λ/%.0f   ·   P-V "
+"λ/%.1f   ·   résidu %.4f"
 
 #: src/sttext.c:114
 #, c-format
@@ -3525,10 +4423,14 @@ msgstr "   ·   V %.1f m/s, τ0 %.1f ms"
 
 #: src/sttext.c:115
 #, c-format
-msgid "<b>Seeing %.2f″</b> a 500 nm%s   ·   r0 %.1f cm   ·   Antoniadi %s   ·   Pickering %d%s"
-msgstr "<b>Seeing %.2f″</b> à 500 nm%s   ·   r0 %.1f cm   ·   Antoniadi %s   ·   Pickering %d%s"
+msgid ""
+"<b>Seeing %.2f″</b> a 500 nm%s   ·   r0 %.1f cm   ·   Antoniadi %s   ·   "
+"Pickering %d%s"
+msgstr ""
+"<b>Seeing %.2f″</b> à 500 nm%s   ·   r0 %.1f cm   ·   Antoniadi %s   ·   "
+"Pickering %d%s"
 
-#: src/studies_ui.c:41 src/studies_ui.c:231 src/studies_ui.c:234
+#: src/studies_ui.c:41 src/studies_ui.c:241 src/studies_ui.c:244
 msgid "sin instrumento"
 msgstr "sans instrument"
 
@@ -3542,56 +4444,357 @@ msgstr " · seeing %.2f″"
 msgid " · Strehl %.3f"
 msgstr " · Strehl %.3f"
 
-#: src/studies_ui.c:189 src/studies_ui.c:196
+#: src/studies_ui.c:191 src/studies_ui.c:198
 #, c-format
-msgid "Otro instrumento para «%s»: volvé a analizar para que el resultado sea con él."
-msgstr "Autre instrument pour « %s » : relancez l’analyse pour que le résultat en tienne compte."
+msgid ""
+"Otro instrumento para «%s»: volvé a analizar para que el resultado sea con "
+"él."
+msgstr ""
+"Autre instrument pour « %s » : relancez l’analyse pour que le résultat en "
+"tienne compte."
 
-#: src/studies_ui.c:230
+#: src/studies_ui.c:240
 #, c-format
-msgid "Medición de seeing nueva con %s: elegí el video a la derecha y apretá Analizar."
-msgstr "Nouvelle mesure de seeing avec %s : choisissez la vidéo à droite et appuyez sur Analyser."
+msgid ""
+"Medición de seeing nueva con %s: elegí el video a la derecha y apretá "
+"Analizar."
+msgstr ""
+"Nouvelle mesure de seeing avec %s : choisissez la vidéo à droite et appuyez "
+"sur Analyser."
 
-#: src/studies_ui.c:233
+#: src/studies_ui.c:243
 #, c-format
-msgid "Star test nuevo con %s: elegí las dos imágenes a la derecha y apretá Analizar."
-msgstr "Nouveau star test avec %s : choisissez les deux images à droite et appuyez sur Analyser."
+msgid ""
+"Star test nuevo con %s: elegí las dos imágenes a la derecha y apretá "
+"Analizar."
+msgstr ""
+"Nouveau star test avec %s : choisissez les deux images à droite et appuyez "
+"sur Analyser."
 
-#: src/studies_ui.c:235
+#: src/studies_ui.c:245
 #, c-format
 msgid "Estudio nuevo: %s. Se guarda solo; F2 para cambiarle el nombre."
-msgstr "Nouvelle étude : %s. Elle s’enregistre toute seule ; F2 pour la renommer."
+msgstr ""
+"Nouvelle étude : %s. Elle s’enregistre toute seule ; F2 pour la renommer."
 
-#: src/studies_ui.c:269
+#: src/studies_ui.c:279
 #, c-format
 msgid "%s (copia)"
 msgstr "%s (copie)"
 
-#: src/studies_ui.c:309
+#: src/studies_ui.c:319
 #, c-format
 msgid "¿Borrar el estudio «%s»?"
 msgstr "Supprimer l’étude « %s » ?"
 
-#: src/studies_ui.c:310
-msgid "Se borran sus datos y sus resultados guardados. Los archivos originales (imágenes, videos) no se tocan."
-msgstr "Ses données et ses résultats enregistrés sont supprimés. Les fichiers originaux (images, vidéos) ne sont pas touchés."
+#: src/studies_ui.c:320
+msgid ""
+"Se borran sus datos y sus resultados guardados. Los archivos originales "
+"(imágenes, videos) no se tocan."
+msgstr ""
+"Ses données et ses résultats enregistrés sont supprimés. Les fichiers "
+"originaux (images, vidéos) ne sont pas touchés."
 
-#: src/studies_ui.c:337
+#: src/studies_ui.c:347
 msgid "Primero hay que analizar el star test."
 msgstr "Il faut d’abord analyser le star test."
 
-#: src/studies_ui.c:341
+#: src/studies_ui.c:351
 msgid "Primero hay que analizar el video."
 msgstr "Il faut d’abord analyser la vidéo."
 
-#: src/studies_ui.c:345
+#: src/studies_ui.c:355
 msgid "Exportar el informe en PDF"
 msgstr "Exporter le rapport en PDF"
 
-#: src/studies_ui.c:458
+#: src/studies_ui.c:469
 msgid "_Nuevo ▾"
 msgstr "_Nouveau ▾"
 
-#: src/studies_ui.c:458
+#: src/studies_ui.c:469
 msgid "_Renombrar…"
 msgstr "_Renommer…"
+
+#: src/system_ui.c:19
+msgid "Visual: e, F, C y g"
+msgstr "Visuel : e, F, C et g"
+
+#: src/system_ui.c:20
+msgid "Visual: e, F y C"
+msgstr "Visuel : e, F et C"
+
+#: src/system_ui.c:21
+msgid "Fotográfico (cámara color): e, F, C, g"
+msgstr "Photographique (caméra couleur) : e, F, C, g"
+
+#: src/system_ui.c:22
+msgid "Una sola: e (546 nm)"
+msgstr "Une seule : e (546 nm)"
+
+#: src/system_ui.c:23
+msgid "Una sola: d (588 nm)"
+msgstr "Une seule : d (588 nm)"
+
+#: src/system_ui.c:43
+msgid "Sin sistema todavía."
+msgstr "Pas encore de système."
+
+#: src/system_ui.c:53
+#, c-format
+msgid ""
+"<b>Focal %.1f mm · f/%.2f</b>\n"
+"Strehl policromático <b>%.3f</b>\n"
+msgstr ""
+"<b>Focale %.1f mm · f/%.2f</b>\n"
+"Strehl polychromatique <b>%.3f</b>\n"
+
+#: src/system_ui.c:56
+#, c-format
+msgid "<small>%.1f nm: Strehl %.3f · RMS λ/%.0f · puntos %.1f µm</small>\n"
+msgstr "<small>%.1f nm : Strehl %.3f · RMS λ/%.0f · points %.1f µm</small>\n"
+
+#: src/system_ui.c:59
+#, c-format
+msgid "<small>Espectro secundario %.3f mm (F/%.0f)</small>\n"
+msgstr "<small>Spectre secondaire %.3f mm (F/%.0f)</small>\n"
+
+#: src/system_ui.c:62
+#, c-format
+msgid "<small>A %.2f°: Strehl %.3f</small>"
+msgstr "<small>À %.2f° : Strehl %.3f</small>"
+
+#: src/system_ui.c:215
+#, c-format
+msgid ""
+"Armado: %s. La tabla de superficies se puede editar con «Superficies…»."
+msgstr "Construit : %s. La table des surfaces se modifie avec « Surfaces… »."
+
+#: src/system_ui.c:336
+msgid "Superficies del sistema óptico"
+msgstr "Surfaces du système optique"
+
+#: src/system_ui.c:349
+msgid "Nota"
+msgstr "Note"
+
+#: src/system_ui.c:349
+msgid "Radio (mm)"
+msgstr "Rayon (mm)"
+
+#: src/system_ui.c:349
+msgid "Cónica"
+msgstr "Conique"
+
+#: src/system_ui.c:349
+msgid "Espesor (mm)"
+msgstr "Épaisseur (mm)"
+
+#: src/system_ui.c:350 src/system_ui.c:453
+msgid "Vidrio"
+msgstr "Verre"
+
+#: src/system_ui.c:350
+msgid "Semidiámetro"
+msgstr "Demi-diamètre"
+
+#: src/system_ui.c:368
+msgid ""
+"<small>Desde el cielo. Radio positivo: el centro hacia donde va la luz al "
+"entrar (un espejo cóncavo que recibe la luz es negativo); 0 es plana. "
+"Espesor: hasta la superficie siguiente, negativo después de un espejo; el de"
+" la última llega al plano imagen. Vidrio: el medio que sigue (vacío = aire, "
+"MIRROR = espejo, o un nombre del catálogo). Cónica: 0 esfera, −1 "
+"paraboloide.</small>"
+msgstr ""
+"<small>Depuis le ciel. Rayon positif : le centre du côté où va la lumière en"
+" entrant (un miroir concave qui reçoit la lumière est négatif) ; 0 est plan."
+" Épaisseur : jusqu’à la surface suivante, négative après un miroir ; celle "
+"de la dernière atteint le plan image. Verre : le milieu qui suit (vide = "
+"air, MIRROR = miroir, ou un nom du catalogue). Conique : 0 sphère, −1 "
+"paraboloïde.</small>"
+
+#: src/system_ui.c:378
+msgid "_Agregar"
+msgstr "_Ajouter"
+
+#: src/system_ui.c:379
+msgid "_Quitar"
+msgstr "_Retirer"
+
+#: src/system_ui.c:380
+msgid "_Subir"
+msgstr "_Monter"
+
+#: src/system_ui.c:381
+msgid "_Bajar"
+msgstr "_Descendre"
+
+#: src/system_ui.c:382
+msgid "_Vidrio del catálogo…"
+msgstr "_Verre du catalogue…"
+
+#: src/system_ui.c:436
+msgid "Catálogo de vidrios"
+msgstr "Catalogue de verres"
+
+#: src/system_ui.c:453
+msgid "Catálogo"
+msgstr "Catalogue"
+
+#: src/system_ui.c:465
+msgid "Buscar:"
+msgstr "Rechercher :"
+
+#: src/system_ui.c:469
+#, c-format
+msgid ""
+"<small>Schott y Ohara (refractiveindex.info, CC0), la fluorita y clásicos "
+"por nd y Vd. Los propios van en %s, una línea por vidrio: «NOMBRE nd Vd» o "
+"«NOMBRE sellmeier B1 C1 B2 C2 B3 C3».</small>"
+msgstr ""
+"<small>Schott et Ohara (refractiveindex.info, CC0), la fluorine et des "
+"classiques par nd et Vd. Les vôtres vont dans %s, une ligne par verre : « "
+"NOM nd Vd » ou « NOM sellmeier B1 C1 B2 C2 B3 C3 ».</small>"
+
+#: src/system_ui.c:509
+msgid "Abrir un sistema óptico"
+msgstr "Ouvrir un système optique"
+
+#: src/system_ui.c:529
+msgid "Guardar el sistema óptico"
+msgstr "Enregistrer le système optique"
+
+#: src/system_ui.c:535
+#, c-format
+msgid "Sistema guardado en %s"
+msgstr "Système enregistré dans %s"
+
+#: src/system_ui.c:575
+#, c-format
+msgid "%.100s, borde del campo"
+msgstr "%.100s, bord du champ"
+
+#: src/system_ui.c:578
+#, c-format
+msgid ""
+"Simulación de difracción con el frente de onda del sistema (%.0f nm%s): "
+"esférica %+.3f, coma %.3f, astigmatismo %.3f λ RMS."
+msgstr ""
+"Simulation de diffraction avec le front d’onde du système (%.0f nm%s) : "
+"sphérique %+.3f, coma %.3f, astigmatisme %.3f λ RMS."
+
+#: src/system_ui.c:580
+msgid ", borde del campo"
+msgstr ", bord du champ"
+
+#: src/system_ui.c:645
+msgid "Abertura (mm)"
+msgstr "Ouverture (mm)"
+
+#: src/system_ui.c:649
+msgid "Focal (mm)"
+msgstr "Focale (mm)"
+
+#: src/system_ui.c:653
+msgid "Vidrio 1 (crown)"
+msgstr "Verre 1 (crown)"
+
+#: src/system_ui.c:655
+msgid "Vacío: N-BK7 (S-FPL53 en el doblete ED)"
+msgstr "Vide : N-BK7 (S-FPL53 pour le doublet ED)"
+
+#: src/system_ui.c:658
+msgid "Vidrio 2 (flint)"
+msgstr "Verre 2 (flint)"
+
+#: src/system_ui.c:660
+msgid "Vacío: F2 (S-BSM2 en el doblete ED)"
+msgstr "Vide : F2 (S-BSM2 pour le doublet ED)"
+
+#: src/system_ui.c:664
+msgid "_Armar"
+msgstr "_Construire"
+
+#: src/system_ui.c:665
+msgid ""
+"Arma el sistema con la plantilla y lo resuelve: la focal, la esférica, el "
+"color y, donde se puede, la coma. Reemplaza la tabla de superficies."
+msgstr ""
+"Construit le système à partir du modèle et le résout : focale, sphérique, "
+"couleur et, si possible, coma. Remplace la table des surfaces."
+
+#: src/system_ui.c:670
+msgid "Plantilla"
+msgstr "Modèle"
+
+#: src/system_ui.c:673
+msgid "Obstrucción (%)"
+msgstr "Obstruction (%)"
+
+#: src/system_ui.c:677
+msgid "Campo (°, semiángulo)"
+msgstr "Champ (°, demi-angle)"
+
+#: src/system_ui.c:681
+msgid "Plano imagen"
+msgstr "Plan image"
+
+#: src/system_ui.c:683
+msgid "mejor foco"
+msgstr "meilleur foyer"
+
+#: src/system_ui.c:685
+msgid "el de la tabla"
+msgstr "celui de la table"
+
+#: src/system_ui.c:688
+msgid "Corrimiento (mm)"
+msgstr "Décalage (mm)"
+
+#: src/system_ui.c:692
+msgid "Colores"
+msgstr "Couleurs"
+
+#: src/system_ui.c:695
+msgid "los del archivo"
+msgstr "ceux du fichier"
+
+#: src/system_ui.c:699
+msgid "_Superficies…"
+msgstr "_Surfaces…"
+
+#: src/system_ui.c:701
+msgid "_Vidrios…"
+msgstr "_Verres…"
+
+#: src/system_ui.c:707
+msgid "_Abrir…"
+msgstr "_Ouvrir…"
+
+#: src/system_ui.c:709
+msgid "_Guardar…"
+msgstr "_Enregistrer…"
+
+#: src/system_ui.c:714
+msgid "Sistema"
+msgstr "Système"
+
+#: src/system_ui.c:721
+msgid "Ver"
+msgstr "Afficher"
+
+#: src/system_ui.c:729
+msgid "En el _borde del campo"
+msgstr "Au _bord du champ"
+
+#: src/system_ui.c:731
+msgid "Simular _difracción"
+msgstr "Simuler la _diffraction"
+
+#: src/system_ui.c:732
+msgid ""
+"Una simulación nueva con el frente de onda de este sistema (la λ principal):"
+" la estrella, el star test, la MTF…"
+msgstr ""
+"Une nouvelle simulation avec le front d’onde de ce système (λ principale) : "
+"l’étoile, le star test, la FTM…"

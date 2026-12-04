@@ -10,6 +10,10 @@
 #include "../core/stfit.h"
 #include "../core/seeing.h"
 #include "../core/sheet.h"
+#include "../core/glass.h"
+#include "../core/raytrace.h"
+#include "../core/rtio.h"
+#include "../core/rtplot.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -307,6 +311,94 @@ static void test_studies(void)
     snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
     if (system(cmd)) {}
     unsetenv("XDG_DATA_HOME");
+}
+
+/* El catálogo de vidrios y el trazado de rayos contra valores de libro. */
+static void test_raytrace(void)
+{
+    const TsGlass *bk7 = ts_glass_find("n-bk7"), *f2 = ts_glass_find("F2"), *fpl = ts_glass_find("S-FPL53"),
+                  *caf = ts_glass_find("CaF2"), *k5 = ts_glass_find("K5");
+    CHECK(bk7 && f2 && fpl && caf && k5, "vidrios del catálogo");
+    if (!bk7 || !f2 || !fpl || !caf || !k5) return;
+    NEAR(ts_glass_n(bk7, TS_LINE_d), 1.5168, 2e-5, "nd del N-BK7");
+    NEAR(bk7->vd, 64.17, 0.03, "Vd del N-BK7");
+    NEAR(ts_glass_n(f2, TS_LINE_d), 1.62004, 2e-5, "nd del F2");
+    NEAR(fpl->vd, 94.94, 0.05, "Vd del S-FPL53");
+    NEAR(ts_glass_n(caf, TS_LINE_d), 1.43385, 1e-4, "nd de la fluorita");
+    NEAR(ts_glass_n(k5, TS_LINE_d), 1.52249, 1e-9, "nd de un clásico");
+    NEAR((ts_glass_n(k5, TS_LINE_d) - 1) / (ts_glass_n(k5, TS_LINE_F) - ts_glass_n(k5, TS_LINE_C)), 59.48, 1e-6, "Vd de un clásico");
+
+    char err[200];
+    RtSystem s;
+    double lam = TS_LINE_e, lmm = lam * 1e-3;
+    /* espejo esférico 80/1200: W040 = y⁴/(4R³), Z11 = W040/(6√5) */
+    rt_template(&s, RT_T_SPHERE, 80, 1200, "", "", err, sizeof err);
+    RtWave w;
+    RtParax P;
+    rt_paraxial(&s, lam, &P);
+    NEAR(P.efl, 1200, 1e-3, "focal del espejo");
+    rt_wavefront(&s, 0, lam, P.focus_z, &w);
+    NEAR(w.z[11], pow(40, 4) / (4 * pow(2400, 3)) / (6 * sqrt(5.0)) / lmm, 2e-4, "esférica del espejo esférico");
+    /* paraboloide: sin esférica; la coma a 0,25°: W131 = θ y³/(4 f²) (tangencial), Z7 = W131/(3√8) */
+    rt_template(&s, RT_T_NEWTON, 80, 1200, "", "", err, sizeof err);
+    s.obstruction = 0;
+    rt_paraxial(&s, lam, &P);
+    rt_wavefront(&s, 0, lam, P.focus_z, &w);
+    NEAR(w.z[11], 0, 2e-5, "el paraboloide no tiene esférica");
+    double th = 0.25 * M_PI / 180, coma = th * pow(40, 3) / (4 * 1200.0 * 1200) / (3 * sqrt(8.0)) / lmm;
+    rt_wavefront(&s, 1, lam, P.focus_z, &w);
+    NEAR(fabs(w.z[7]), coma, 0.03 * coma, "coma del paraboloide");
+    /* Cassegrain clásico: la coma de un paraboloide de la misma focal; Ritchey-Chrétien: sin coma */
+    rt_template(&s, RT_T_CASS, 80, 1200, "", "", err, sizeof err);
+    s.obstruction = 0;
+    rt_paraxial(&s, lam, &P);
+    NEAR(P.efl, 1200, 0.01, "focal del Cassegrain");
+    rt_wavefront(&s, 1, lam, P.focus_z, &w);
+    NEAR(fabs(w.z[7]), coma, 0.04 * coma, "coma del Cassegrain clásico");
+    rt_template(&s, RT_T_RC, 80, 1200, "", "", err, sizeof err);
+    s.obstruction = 0;
+    rt_paraxial(&s, lam, &P);
+    rt_wavefront(&s, 1, lam, P.focus_z, &w);
+    CHECK(fabs(w.z[7]) < 2e-4 && fabs(w.z[11]) < 2e-4, "el Ritchey-Chrétien sin coma ni esférica");
+    /* doblete acromático: focal, esférica, F y C juntos, espectro secundario de F/1800 aprox. */
+    rt_template(&s, RT_T_DOUBLET, 80, 1200, "", "", err, sizeof err);
+    RtSummary u;
+    rt_summary(&s, &u);
+    NEAR(u.par.efl, 1200, 0.05, "focal del doblete");
+    rt_wavefront(&s, 0, lam, u.par.focus_z, &w);
+    NEAR(w.z[11], 0, 1e-3, "doblete sin esférica");
+    RtParax a, b;
+    rt_paraxial(&s, TS_LINE_F, &a);
+    rt_paraxial(&s, TS_LINE_C, &b);
+    NEAR(a.focus_z, b.focus_z, 0.01, "F y C en el mismo foco");
+    CHECK(u.sec_spectrum > 0.5 && u.sec_spectrum < 0.8, "espectro secundario del doblete (%.3f mm)", u.sec_spectrum);
+    CHECK(u.strehl[0] > 0.99, "el doblete en verde");
+    /* lente gruesa: la focal paraxial contra la fórmula del fabricante de lentes */
+    rt_system_init(&s);
+    s.aperture = 10;
+    s.n = 2;
+    memset(s.s, 0, sizeof s.s);
+    s.s[0].r = 100; s.s[0].t = 5; snprintf(s.s[0].glass, sizeof s.s[0].glass, "N-BK7");
+    s.s[1].r = -150; s.s[1].t = 100;
+    rt_paraxial(&s, lam, &P);
+    double n = ts_glass_n(bk7, lam), ph = (n - 1) * (1 / 100.0 + 1 / 150.0 + (n - 1) * 5 / (n * 100 * -150));
+    NEAR(P.efl, 1 / ph, 1e-3, "focal de una lente gruesa");
+    /* corrector Schmidt: a4 = 1/(4 (n − 1) R³) */
+    rt_template(&s, RT_T_SCHMIDT, 200, 400, "", "", err, sizeof err);
+    NEAR(s.s[1].a[0], 1 / (4 * (n - 1) * pow(800, 3)), 0.03 / (4 * (n - 1) * pow(800, 3)), "el asférico del corrector Schmidt");
+    /* ida y vuelta por JSON */
+    rt_template(&s, RT_T_SCT, 203, 2032, "", "", err, sizeof err);
+    const char *tmp = "/tmp/telescopium-test-system.json";
+    RtSystem r;
+    CHECK(rt_system_save_file(tmp, &s) && rt_system_load_file(tmp, &r, err, sizeof err), "guardar y leer un sistema");
+    CHECK(r.n == s.n && fabs(r.s[1].a[0] - s.s[1].a[0]) < 1e-18 && !strcmp(r.s[2].glass, "MIRROR") &&
+          fabs(r.s[3].r - s.s[3].r) < 1e-6, "el sistema leído es el mismo");
+    remove(tmp);
+    static RtPlot pl;
+    CHECK(rt_plot_compute(&pl, &s), "lo que se dibuja");
+    NEAR(pl.sum.par.efl, 2032, 0.5, "focal del SCT");
+    CHECK(pl.sum.strehl_poly > 0.95, "SCT corregido");
+    rt_plot_free(&pl);
 }
 
 /* Los estudios de la versión 1 (la malla orientada como la imagen extrafocal) se leen en la convención nueva: espejo
@@ -628,6 +720,7 @@ int main(void)
     test_scopes();
     test_studies();
     test_orientation_v1();
+    test_raytrace();
     test_ser();
     test_startest(quick);
     test_seeing();

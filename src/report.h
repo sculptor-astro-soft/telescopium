@@ -25,4 +25,10 @@ void ts_sheet_page(cairo_t *cr, const TsScope *sc, const TsSheetIn *in, const Ts
 int  ts_report_sheet(const char *path, const TsScope *sc, const TsSheetIn *in, const TsSheet *sh, const Sim *perfect,
                      const DrawOpts *base);
 
+/* El informe de un sistema óptico: 2 páginas (el sistema y sus números; los puntos, los abanicos y el frente de onda). */
+#include "../core/rtplot.h"
+void ts_system_page(cairo_t *cr, int page, const RtPlot *p, const char *notes);
+int  ts_report_system(const char *path, const RtPlot *p, const char *notes);
+#define TS_SYSTEM_PAGES 2
+
 #endif

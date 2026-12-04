@@ -942,3 +942,133 @@ int ts_report_sheet(const char *path, const TsScope *sc, const TsSheetIn *in, co
     cairo_surface_destroy(sf);
     return ok;
 }
+
+/* ---------- el informe de un sistema óptico ---------- */
+
+static void sys_body(Doc *d, int page, const RtPlot *P, const char *notes)
+{
+    cairo_t *cr = d->cr;
+    const RtSystem *s = &P->sys;
+    const RtSummary *u = &P->sum;
+    DrawOpts o;
+    draw_opts_default(&o);
+    o.print = 1;
+    o.night = 0;
+    const char *rf = RF;
+    double rh = RH;
+    RF = "Sans 7.5";
+    RH = 11.2;
+    if (page == 0) {
+        Card c[4];
+        c[0].label = _("Focal");
+        snprintf(c[0].value, sizeof c[0].value, "%.0f mm", u->par.efl);
+        snprintf(c[0].note, sizeof c[0].note, _("f/%.2f, abertura %.0f mm"), u->par.f_number, s->aperture);
+        c[1].label = _("Strehl policromático");
+        snprintf(c[1].value, sizeof c[1].value, "%.3f", u->strehl_poly);
+        snprintf(c[1].note, sizeof c[1].note, _("%.3f a %.0f nm"), u->strehl[0], s->wl[0] * 1000);
+        c[2].label = _("Espectro secundario");
+        if (u->sec_spectrum > 1e-6) {
+            snprintf(c[2].value, sizeof c[2].value, "%.2f mm", u->sec_spectrum);
+            snprintf(c[2].note, sizeof c[2].note, "F/%.0f", u->par.efl / u->sec_spectrum);
+        } else {
+            snprintf(c[2].value, sizeof c[2].value, "—");
+            snprintf(c[2].note, sizeof c[2].note, "%s", _("sin color (espejos)"));
+        }
+        c[3].label = _("Puntos en foco (RMS)");
+        snprintf(c[3].value, sizeof c[3].value, "%.1f µm", u->spot_rms[0] * 1000);
+        snprintf(c[3].note, sizeof c[3].note, _("Airy %.1f µm de radio"), u->airy_um);
+        double y = cards(cr, TOP - 4, c, 4) + 16;
+        /* la tabla de superficies */
+        y = section(cr, M, y, CW, _("Superficies"));
+        Col sc[8] = { { "#", 4, 0, 0 }, { "", 22, 0, 90 }, { _("radio"), 200, 2, 0 }, { _("cónica"), 262, 2, 0 },
+                      { "a4", 326, 2, 0 }, { "a6", 392, 2, 0 }, { _("espesor"), 450, 2, 0 }, { _("vidrio"), 462, 0, 70 } };
+        y = grid_head(cr, M, y, CW, sc, 8);
+        for (int i = 0; i < s->n && i < 16; i++) {
+            const RtSurf *f = &s->s[i];
+            char cells[8][64];
+            snprintf(cells[0], 64, "%d", i + 1);
+            snprintf(cells[1], 64, "%s", f->note[0] ? _(f->note) : "");
+            if (f->r == 0 || fabs(f->r) > 1e5) snprintf(cells[2], 64, "%s", _("plana")); else snprintf(cells[2], 64, "%.3f", f->r);
+            snprintf(cells[3], 64, f->k ? "%.5f" : "0", f->k);
+            snprintf(cells[4], 64, f->a[0] ? "%.3e" : "0", f->a[0]);
+            snprintf(cells[5], 64, f->a[1] ? "%.3e" : "0", f->a[1]);
+            snprintf(cells[6], 64, "%.3f", f->t);
+            snprintf(cells[7], 64, "%s", !strcasecmp(f->glass, "MIRROR") ? _("espejo") : f->glass[0] ? f->glass : _("aire"));
+            grid_row(cr, M, y, CW, i, sc, 8, cells);
+            y += RH;
+        }
+        y += 6;
+        /* los números por λ */
+        y = section(cr, M, y, CW, _("Por longitud de onda (en el eje, en el plano imagen)"));
+        Col lc[6] = { { "λ", 4, 0, 0 }, { _("foco paraxial"), 150, 2, 0 }, { _("RMS del frente de onda"), 270, 2, 0 },
+                      { "Strehl", 340, 2, 0 }, { _("puntos RMS"), 430, 2, 0 }, { _("peso"), CW - 4, 2, 0 } };
+        y = grid_head(cr, M, y, CW, lc, 6);
+        for (int k = 0; k < s->nw; k++) {
+            char cells[6][64];
+            snprintf(cells[0], 64, "%.1f nm", s->wl[k] * 1000);
+            snprintf(cells[1], 64, "%+.4f mm", u->focus_lam[k]);
+            snprintf(cells[2], 64, "%.4f λ (λ/%.0f)", u->rms_w[k], u->rms_w[k] > 1e-6 ? 1 / u->rms_w[k] : 0);
+            snprintf(cells[3], 64, "%.3f", u->strehl[k]);
+            snprintf(cells[4], 64, "%.2f µm", u->spot_rms[k] * 1000);
+            snprintf(cells[5], 64, "%.2f", s->wt[k]);
+            grid_row(cr, M, y, CW, k, lc, 6, cells);
+            y += RH;
+        }
+        y += 8;
+        double hl = 150;
+        draw_rt_layout(cr, M, y, CW, hl, P, &o);
+        y += hl + 6;
+        double hg = BOTTOM - y - (notes && notes[0] ? 40 : 4);
+        draw_rt_la(cr, M, y, (CW - 10) / 2, hg, P, &o);
+        draw_rt_focus(cr, M + (CW + 10) / 2, y, (CW - 10) / 2, hg, P, &o);
+        if (notes && notes[0]) { dim(cr); para(cr, M, BOTTOM - 34, CW, "Sans 7.5", notes); }
+    } else {
+        double h1 = 320;
+        draw_rt_spots(cr, M, TOP - 6, CW, h1, P, &o, 1);
+        double y = TOP - 6 + h1 + 6, h2 = 190;
+        draw_rt_fans(cr, M, y, CW, h2, P, &o);
+        draw_rt_wave(cr, M, y + h2 + 6, CW, BOTTOM - (y + h2 + 6), P, &o);
+    }
+    RF = rf;
+    RH = rh;
+}
+
+void ts_system_page(cairo_t *cr, int page, const RtPlot *P, const char *notes)
+{
+    Doc d;
+    memset(&d, 0, sizeof d);
+    d.cr = cr;
+    d.page = page + 1;
+    d.title = P->sys.name[0] ? P->sys.name : _("Sistema óptico");
+    d.kind = _("Sistema óptico");
+    time_t now = time(NULL);
+    struct tm tm;
+    localtime_r(&now, &tm);
+    strftime(d.stamp, sizeof d.stamp, "%Y-%m-%d %H:%M", &tm);
+    cairo_save(cr);
+    cairo_set_source_rgb(cr, 1, 1, 1);
+    cairo_rectangle(cr, 0, 0, PW, PH);
+    cairo_fill(cr);
+    header(&d);
+    sys_body(&d, page, P, notes);
+    footer(&d);
+    cairo_restore(cr);
+}
+
+int ts_report_system(const char *path, const RtPlot *P, const char *notes)
+{
+    cairo_surface_t *sf = cairo_pdf_surface_create(path, PW, PH);
+    if (cairo_surface_status(sf) != CAIRO_STATUS_SUCCESS) { cairo_surface_destroy(sf); return 0; }
+    cairo_pdf_surface_set_metadata(sf, CAIRO_PDF_METADATA_TITLE, P->sys.name);
+    cairo_pdf_surface_set_metadata(sf, CAIRO_PDF_METADATA_CREATOR, "Sculptor Telescopium " TS_VERSION);
+    cairo_t *cr = cairo_create(sf);
+    for (int p = 0; p < TS_SYSTEM_PAGES; p++) {
+        ts_system_page(cr, p, P, notes);
+        cairo_show_page(cr);
+    }
+    cairo_destroy(cr);
+    cairo_surface_finish(sf);
+    int ok = cairo_surface_status(sf) == CAIRO_STATUS_SUCCESS;
+    cairo_surface_destroy(sf);
+    return ok;
+}

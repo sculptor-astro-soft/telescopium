@@ -8,6 +8,7 @@
 #include "sim.h"
 #include "../core/scopes.h"
 #include "../core/studies.h"
+#include "../core/rtplot.h"
 
 typedef struct {
     Settings st;
@@ -43,6 +44,11 @@ typedef struct {
     GtkWidget *se_run, *se_cancel, *se_progress, *se_result;
     struct SeJob *se_job;
     guint se_timer;
+    /* los sistemas ópticos (system_ui.c) */
+    RtPlot *rt;                      /* lo que se dibuja del sistema abierto */
+    GtkWidget *sy_tmpl, *sy_D, *sy_F, *sy_g1, *sy_g2, *sy_build, *sy_obs, *sy_field, *sy_focus, *sy_shift, *sy_wl;
+    GtkWidget *sy_view, *sy_result, *sy_edge, *sy_sim;
+    guint sy_pending;
     guint pending;                   /* el cálculo pendiente (para no recalcular a cada tecla) */
     int filling, full;
     char rc_default[8][512];
@@ -83,6 +89,14 @@ int  startest_busy(const App *a);
 void startest_cancel_for(App *a, const char *id);   /* id NULL: cualquiera */
 void startest_finish(App *a);        /* al salir: cancelar y esperar el análisis que esté andando */
 void startest_new_sim(App *a);       /* una simulación nueva con las aberraciones del ajuste */
+
+/* system_ui.c: el panel de la derecha de los sistemas ópticos */
+GtkWidget *system_panel_new(App *a);
+void system_open(App *a);
+void system_recompute(App *a);
+void system_edit_surfaces(App *a);
+void system_glass_catalog(App *a);
+void system_to_sim(App *a, int field_edge);
 
 /* seeing_ui.c: el panel de la derecha de las mediciones de seeing */
 GtkWidget *seeing_panel_new(App *a);

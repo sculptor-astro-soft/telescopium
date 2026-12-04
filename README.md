@@ -88,6 +88,21 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
 
 ![La ficha de un refractor de 80 mm f/15](docs/captura-ficha.png)
 
+- **Sistemas ópticos con trazado de rayos** (Estudio → Nuevo → *Sistema óptico*): se arranca de una plantilla —
+  lente simple, doblete cementado, doblete con aire (Fraunhofer), doblete ED, espejo esférico, Newton, Cassegrain
+  clásico, Ritchey-Chrétien, Dall-Kirkham, Schmidt-Cassegrain, Maksutov-Cassegrain (Gregory) o cámara Schmidt— que
+  se arma y **se resuelve** para la abertura y la focal pedidas (la esférica, el color y, donde se puede, la coma; la
+  zona neutra de los correctores Schmidt), y queda una **tabla de superficies editable**: radio, cónica, asféricos,
+  espesor, vidrio y semidiámetro. Se ven **el corte con los rayos**, los **diagramas de puntos a través del foco y en
+  el campo** con el disco de Airy y cada color, la **aberración longitudinal** por zona, **el foco contra la longitud
+  de onda** (el espectro secundario), los **abanicos de rayos** y **el frente de onda** con sus Zernike, el RMS y el
+  Strehl por color y policromático (con la sensibilidad del ojo). Un botón pasa ese frente de onda al simulador
+  (**Simular difracción**). El **catálogo de vidrios** trae Schott y Ohara con sus fórmulas de dispersión (de
+  refractiveindex.info, CC0), la fluorita, clásicos con plomo por nd y Vd, y los vidrios propios
+  (`~/.config/telescopium/vidrios.txt`). Informe en PDF de dos páginas y `telescopium --system`.
+
+![Un doblete 80/1200: el corte, los puntos, la longitudinal y el foco contra λ](docs/captura-sistema.png)
+
 - **Números:** razón de **Strehl** (y la estimación de Maréchal), P-V y RMS del frente de onda, λ/D en segundos de
   arco, escala de placa de la cámara y muestreo (píxeles por λ/D, el f/ que pide Nyquist).
 - **Línea de comandos** sin ventana: el informe, cualquier vista en PNG y las curvas en CSV.
@@ -121,6 +136,10 @@ telescopium --seeing achernar.ser --instrument Refractor --pixel 1.45 --exp 4 --
                                                     # el seeing (la altura, con el lugar del perfil y la hora del SER)
 telescopium --sheet --instrument Refractor --pixel 1.45 --pdf ficha.pdf
                                                     # las características del instrumento
+telescopium --system --template ed-doublet --aperture 102 --focal 714 --pdf ed102.pdf
+                                                    # un sistema óptico (trazado de rayos): el informe
+telescopium --system --template rc --aperture 200 --focal 1600 --field 0.3 --view spots --png puntos.png
+telescopium --system --template doublet --glasses K5,F4 --save doblete.json   # y después: --system doblete.json
 telescopium --startest extra.ser intra.ser --pixel 2.9 --barlow 2 --channel green --png ajuste.png
 telescopium --startest extra.ser intra.ser --type newtonian --star-distance 25 --pdf banco.pdf
                                                     # con una estrella artificial a 25 m
@@ -145,6 +164,7 @@ telescopium --startest extra.ser intra.ser --type newtonian --star-distance 25 -
 ~/.config/telescopium/instruments.json       lo que solo usa Telescopium: tipo, obstrucción, araña, cámara,
                                              espejos y superficies de vidrio con su tratamiento
 ~/.config/telescopium/desktop.ini            preferencias, la vista y el último estudio abierto
+~/.config/telescopium/vidrios.txt            los vidrios propios: «NOMBRE nd Vd» o «NOMBRE sellmeier B1 C1 B2 C2 B3 C3»
 ~/.local/share/telescopium/estudios/         los estudios: <id>.json, su miniatura <id>.png y, si hace falta,
                                              una carpeta <id>/ con lo que produce
 ```
@@ -195,6 +215,10 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
   207 (1976). Criterio de Maréchal y razón de Strehl según Born y Wolf, *Principles of Optics*, cap. 9. El star test
   como lo cuenta H. R. Suiter, *Star Testing Astronomical Telescopes* (Willmann-Bell, 1994). La idea de la
   simulación, de *Aberrator* de Cor Berrevoets.
+- Los vidrios de Schott y Ohara (catálogos Zemax de los fabricantes) y la fluorita (Malitson 1963), de la base de
+  datos de refractiveindex.info (M. Polyanskiy, dominio público CC0); `tools/vidrios/generar.py` arma
+  `core/glass_data.c`. Las convenciones del trazado de rayos, las de OSLO y Zemax; los ejemplos de diagramas de
+  puntos, de V. Sacek, *Notes on amateur telescope optics* (telescope-optics.net).
 - FFT 2D de Photometria (por Planetographia); lector de JSON de Uranographia; perfil del observador compartido de
   Ephemerides.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
