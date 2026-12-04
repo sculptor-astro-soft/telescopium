@@ -9,6 +9,7 @@
 #include "../core/ststack.h"
 #include "../core/stfit.h"
 #include "../core/seeing.h"
+#include "../core/sheet.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -564,6 +565,53 @@ static void test_seeing(void)
     unlink(path);
 }
 
+/* La ficha: los valores de libro de un refractor de 80 mm y de un newtoniano obstruido. */
+static void test_sheet(void)
+{
+    TsScope r;
+    ts_scope_init(&r);
+    ts_scope_type_defaults(&r, TS_ACHRO);
+    r.aperture = 80; r.focal = 1200; r.pixel_um = 1.45;
+    TsSheetIn in;
+    ts_sheet_in_default(&in);
+    TsSheet o;
+    ts_sheet_compute(&r, &in, &o);
+    NEAR(o.dawes, 1.45, 0.001, "Dawes 80 mm");
+    NEAR(o.rayleigh, 1.73, 0.01, "Rayleigh 80 mm a 550 nm");
+    NEAR(o.first_zero, 1.2197, 0.002, "primer cero de Airy (λ/D)");
+    NEAR(o.ee_core, 0.838, 0.003, "energía en el disco de Airy");
+    NEAR(o.ring1, 0.0175, 0.0005, "brillo del primer anillo");
+    NEAR(o.airy_um, 1.2197 * 0.55 * 15, 0.05, "radio del disco de Airy en el foco (µm)");
+    NEAR(o.T, pow(0.995, 4), 1e-9, "transmisión del doblete totalmente multicapa");
+    NEAR(o.mlim_vis, 6 + 5 * log10(80 / 7.0) + 2.5 * log10(pow(0.995, 4) * 0.99), 1e-6, "magnitud límite visual");
+    NEAR(o.ca_index, 15 / (80 / 25.4), 1e-6, "índice CA");
+    CHECK(o.ca_grade == 4, "un 80 mm f/15 cumple Conrady");
+    CHECK(ts_ca_grade(3.2) == 3 && ts_ca_grade(3.05) == 2 && ts_ca_grade(2.8) == 1 && ts_ca_grade(1.6) == 0,
+          "los criterios de color");
+    CHECK(o.mag_max == 160 && o.mag_doubles == 240 && o.mag_extreme == 320, "aumentos máximos");
+    CHECK(ts_coat_find(TS_LENS_COATS, TS_NLENSCOAT, 0.998) == 5 && ts_coat_find(TS_LENS_COATS, TS_NLENSCOAT, 0.97) == -1,
+          "los tratamientos por el valor");
+    NEAR(o.cam_scale, 1.45e-3 * 206264.806 / 1200, 1e-6, "escala con la SV205");
+    NEAR(o.moon_km, 1.45 / 206264.806 * 384400, 0.01, "detalle lunar (km)");
+    CHECK(o.mlim_ccd[0] < o.mlim_ccd[1] && o.mlim_ccd[1] < o.mlim_ccd[2], "más exposición, más magnitud");
+    CHECK(o.mlim_ccd[2] > 15 && o.mlim_ccd[2] < 21, "magnitud límite a 300 s: %.1f", o.mlim_ccd[2]);
+    NEAR(ts_mtf_annular(0.3, 0), 2 / M_PI * (acos(0.3) - 0.3 * sqrt(1 - 0.09)), 1e-9, "MTF de una abertura libre");
+    NEAR(ts_mtf_annular(0.0, 0.33), 1.0, 1e-9, "MTF en 0");
+    NEAR(ts_mtf_annular(1.0, 0.33), 0.0, 1e-9, "MTF en el corte");
+    TsScope n;
+    ts_scope_init(&n);
+    ts_scope_type_defaults(&n, TS_NEWTON);
+    n.aperture = 200; n.focal = 1000; n.obstruction = 0.33; n.vanes = 4; n.vane_mm = 1.5;
+    TsSheet q;
+    ts_sheet_compute(&n, &in, &q);
+    CHECK(q.ee_core < 0.75 && q.ring1 > 0.04 && q.first_zero < 1.2, "la obstrucción: EE %.3f, anillo %.3f, cero %.3f",
+          q.ee_core, q.ring1, q.first_zero);
+    CHECK(ts_mtf_annular(0.3, 0.33) < ts_mtf_annular(0.3, 0) && ts_mtf_annular(0.8, 0.33) > ts_mtf_annular(0.8, 0),
+          "la obstrucción baja la MTF en frecuencias medias y la sube en las altas");
+    NEAR(q.T, 0.89 * 0.89, 1e-9, "dos espejos de aluminio");
+    NEAR(q.coma_field_mm, 125 / 90.0, 1e-9, "campo sin coma de un f/5");
+}
+
 int main(void)
 {
     int quick = getenv("TS_QUICK") != NULL;
@@ -579,6 +627,7 @@ int main(void)
     test_ser();
     test_startest(quick);
     test_seeing();
+    test_sheet();
     printf("%d pruebas, %d fallas\n", total, fails);
     return fails != 0;
 }
