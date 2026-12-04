@@ -122,6 +122,8 @@ telescopium --seeing achernar.ser --instrument Refractor --pixel 1.45 --exp 4 --
 telescopium --sheet --instrument Refractor --pixel 1.45 --pdf ficha.pdf
                                                     # las características del instrumento
 telescopium --startest extra.ser intra.ser --pixel 2.9 --barlow 2 --channel green --png ajuste.png
+telescopium --startest extra.ser intra.ser --type newtonian --star-distance 25 --pdf banco.pdf
+                                                    # con una estrella artificial a 25 m
 ```
 
 `telescopium --help` muestra todas las opciones.

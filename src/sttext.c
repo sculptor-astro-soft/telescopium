@@ -68,6 +68,11 @@ void st_warning_text(const TsStWarn *w, double lambda_nm, char *out, size_t n)
         snprintf(out, n, _("Desenfoque de %.1f ondas (%s) fuera del rango útil (1 a 40 ondas): con menos el patrón no se separa "
                            "bien y con más el disco es enorme y débil."), w->a, which(w->what));
         break;
+    case STW_DISTANCE_SA:
+        snprintf(out, n, _("Estrella artificial a %.4g m: la esférica que agrega la distancia no se calcula para este tipo de "
+                           "telescopio (unos %.0f nm RMS en un espejo parabólico de la misma focal) y queda en la medida. "
+                           "Alejala o medí a dos distancias."), w->b, w->a);
+        break;
     case STW_COMA: {
         double nm = w->a;
         snprintf(out, n, _("La coma es grande (%.0f nm RMS, λ/%.0f): el telescopio puede estar descolimado o con flexión. Eso no "

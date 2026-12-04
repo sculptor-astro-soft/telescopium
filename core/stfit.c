@@ -57,6 +57,17 @@ int ts_st_choose_bin(double pixel_um, double lambda_nm, double N)
     return b < 1 ? 1 : b > 8 ? 8 : b;
 }
 
+double ts_st_distance_sa_nm(double D, double f, double s_m)
+{
+    /* W040 de un espejo de focal f con el objeto a s (la cónica se cancela entre el infinito y s): y⁴/(4R³)·
+     * [((m+1)/(m−1))² − 1], con R = 2f, y = D/2 y m el aumento; negativo = sobrecorrección. Z11 = W040/(6√5) */
+    double s = s_m * 1000;
+    if (!(s > f) || !(f > 0)) return 0;
+    double Rm = 2 * f, v = f * s / (s - f), mag = -v / s;
+    double w040 = pow(D / 2, 4) / (4 * Rm * Rm * Rm) * (-1 + pow((mag + 1) / (mag - 1), 2));
+    return w040 / (6 * sqrt(5.0)) * 1e6;
+}
+
 double ts_st_z(const TsStResult *r, int noll)
 {
     int k = zindex(noll);
@@ -773,7 +784,24 @@ int ts_st_fit(const TsImage *extra, const TsImage *intra, const TsStOpts *o, TsS
     if (!extra || !intra || !extra->px || !intra->px) { snprintf(r->err, sizeof r->err, "faltan las imágenes"); return -1; }
     if (!(o->pixel_um > 0) || !(o->aperture > 0) || !(o->focal > 0)) { snprintf(r->err, sizeof r->err, "faltan el píxel, la abertura o la focal"); return -1; }
     double lam = o->lambda_nm * 1e-3;                     /* µm */
-    double N = o->focal / o->aperture;
+    /* estrella artificial a una distancia s: la imagen se forma F²/(s − F) detrás del foco y el haz llega con la focal
+     * efectiva F + F²/(s − F); además agrega esférica (Roddier Test 2.14, F. Mauri, manual técnico 2.15) */
+    double Fo = o->focal;
+    r->focal_eff = Fo;
+    if (o->star_distance_m > 0) {
+        double s = o->star_distance_m * 1000;
+        if (s <= 3 * Fo) {
+            snprintf(r->err, sizeof r->err, "la estrella artificial a %.4g m está demasiado cerca para una focal de %.0f mm",
+                     o->star_distance_m, Fo);
+            return -1;
+        }
+        r->focal_eff = Fo + Fo * Fo / (s - Fo);
+        double f = o->mirror_focal_mm > 0 ? o->mirror_focal_mm : Fo;
+        r->sa_distance = ts_st_distance_sa_nm(o->aperture, f, o->star_distance_m) / o->lambda_nm;
+        r->sa_removed = o->mirror_focal_mm > 0;
+        if (!r->sa_removed) warn(r, STW_DISTANCE_SA, fabs(r->sa_distance) * o->lambda_nm, o->star_distance_m, 0, NULL);
+    }
+    double N = r->focal_eff / o->aperture;
     r->N = N;
     r->q = lam * N / o->pixel_um;
     if (r->q < 1) warn(r, STW_SAMPLING_LOW, r->q, 0, 0, NULL);
@@ -969,6 +997,9 @@ int ts_st_fit(const TsImage *extra, const TsImage *intra, const TsStOpts *o, TsS
         double s2 = sumsq(res, mres) / (double)(mres > (size_t)n ? mres - n : 1);
         double infl = 4 * M_PI * (r->p[P_BLUR] * r->p[P_BLUR] + 1);
         for (int i = 0; i < n; i++) r->sig[F.free_[i]] = sqrt(fabs(A[i * n + i] * s2 * infl));
+        /* la esférica de la distancia de la estrella artificial, fuera: todo lo que sigue es para una estrella en el
+         * infinito (las imágenes del ajuste ya se dibujaron con lo medido) */
+        if (r->sa_removed) r->p[ZI(11)] -= r->sa_distance;
         /* Monte Carlo del RMS y del Strehl (Maréchal) con la covarianza de los Zernike */
         int zi[ST_NZ], nz = 0;
         for (int i = 0; i < n; i++) if (F.free_[i] >= P_Z) zi[nz++] = i;

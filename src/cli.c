@@ -65,12 +65,13 @@ static void usage(void)
              "  --pdf ARCHIVO.pdf     el informe en PDF (con --title TÍTULO)\n"
              "  --mtf ARCHIVO.csv     la MTF\n"
              "  --ee ARCHIVO.csv      la energía encerrada\n"
-             "\nEl star test (además de --instrument, --aperture, --focal, --obstruction, --png, --pdf y --title):\n"
+             "\nEl star test (además de --instrument, --type, --aperture, --focal, --obstruction, --png, --pdf y --title):\n"
              "  --pixel UM            el píxel de la cámara (el del instrumento si lo tiene)\n"
              "  --barlow X            la amplificación delante de la cámara (1)\n"
              "  --lambda NM           (540)\n"
              "  --channel C           red, green, blue o mean (green)\n"
              "  --dz-extra MM  --dz-intra MM   el desenfoque medido en el enfocador, para comprobar\n"
+             "  --star-distance M     estrella artificial a M metros (la focal efectiva y, en un newtoniano, la esférica)\n"
              "  --symmetric           el mismo desenfoque en las dos\n"
              "  --no-gamma  --no-z37  sin ajustar la gamma o la esférica 3.ª\n"
              "  --save                guardarlo también como estudio, para verlo en la ventana\n"
@@ -315,6 +316,7 @@ static int cmd_startest(int argc, char **argv)
             st.scope = l.s[j];
             named = 1;
         }
+        else if (OPT("--type")) { ts_scope_type_defaults(&st.scope, ts_type_from_key(v)); custom = 1; }
         else if (OPT("--aperture")) { st.scope.aperture = num(v); custom = 1; }
         else if (OPT("--focal")) { st.scope.focal = num(v); custom = 1; }
         else if (OPT("--obstruction")) { double e = num(v); st.scope.obstruction = e > 1 ? e / 100 : e; }
@@ -324,6 +326,7 @@ static int cmd_startest(int argc, char **argv)
         else if (OPT("--channel")) st.st.channel = !strcmp(v, "red") ? TS_CH_R : !strcmp(v, "blue") ? TS_CH_B : !strcmp(v, "mean") ? TS_CH_MEAN : TS_CH_G;
         else if (OPT("--dz-extra")) st.st.dz_extra_mm = num(v);
         else if (OPT("--dz-intra")) st.st.dz_intra_mm = num(v);
+        else if (OPT("--star-distance")) st.st.star_distance_m = num(v);
         else if (OPT("--png")) png = v;
         else if (OPT("--pdf")) pdf = v;
         else if (OPT("--title")) title = v;
@@ -371,6 +374,11 @@ static int cmd_startest(int argc, char **argv)
            st.scope.name[0] ? st.scope.name : _("(sin nombre)"), st.scope.aperture, r.N, st.lambda_nm, ts_startest_pixel(&st), r.bin, r.q);
     printf(_("Discos de %.0f y %.0f px: desenfoque %.2f y %.2f mm; W20 ajustado %.3f y %.3f ondas\n"), r.disk_extra, r.disk_intra,
            r.dz_extra, r.dz_intra, r.p[0], r.p[1]);
+    if (st.st.star_distance_m > 0) {
+        printf(_("Estrella artificial a %.4g m: focal efectiva %.1f mm (f/%.2f)"), st.st.star_distance_m, r.focal_eff, r.N);
+        if (r.sa_removed) printf(_("; esférica por la distancia %+.1f nm RMS, quitada de Z11\n"), r.sa_distance * st.lambda_nm);
+        else printf(_("; la esférica por la distancia no se calcula para este tipo\n"));
+    }
     for (int i = 0; i < ST_NZ; i++)
         printf("  Z%-3d %+.4f ± %.4f  (%+.1f nm)  %s\n", ST_ZKEYS[i], r.p[9 + i], r.sig[9 + i], r.p[9 + i] * st.lambda_nm,
                st_zname(ST_ZKEYS[i]));

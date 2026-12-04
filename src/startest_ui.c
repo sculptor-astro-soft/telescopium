@@ -189,6 +189,7 @@ void startest_open(App *a)
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(a->st_barlow), s->st.barlow);
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(a->st_dz[0]), s->st.dz_extra_mm);
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(a->st_dz[1]), s->st.dz_intra_mm);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(a->st_dist), s->st.star_distance_m);
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(a->st_lambda), s->lambda_nm);
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->st_sym), s->st.sym_defocus);
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->st_gamma), s->st.fit_gamma);
@@ -229,6 +230,7 @@ static void on_param(GtkWidget *w, App *a)
     s->st.barlow = gtk_spin_button_get_value(GTK_SPIN_BUTTON(a->st_barlow));
     s->st.dz_extra_mm = gtk_spin_button_get_value(GTK_SPIN_BUTTON(a->st_dz[0]));
     s->st.dz_intra_mm = gtk_spin_button_get_value(GTK_SPIN_BUTTON(a->st_dz[1]));
+    s->st.star_distance_m = gtk_spin_button_get_value(GTK_SPIN_BUTTON(a->st_dist));
     s->lambda_nm = gtk_spin_button_get_value(GTK_SPIN_BUTTON(a->st_lambda));
     s->st.sym_defocus = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(a->st_sym));
     s->st.fit_gamma = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(a->st_gamma));
@@ -475,15 +477,21 @@ GtkWidget *startest_panel_new(App *a)
         CONNECT(a->st_dz[k], "value-changed", on_param);
         ATT(t, with_unit(a->st_dz[k], "mm"), 1, 2, k);
     }
+    ATT(t, lab(_("Estrella artificial a")), 0, 1, 2);
+    a->st_dist = spin(0, 10000, 1, 1);
+    gtk_widget_set_tooltip_text(a->st_dist, _("La distancia de una estrella artificial (0: una estrella del cielo). Se usa la "
+                                              "focal efectiva y, en un newtoniano, se quita la esférica que agrega la distancia."));
+    CONNECT(a->st_dist, "value-changed", on_param);
+    ATT(t, with_unit(a->st_dist, "m"), 1, 2, 2);
     a->st_sym = gtk_check_button_new_with_mnemonic(_("El _mismo desenfoque en las dos"));
     CONNECT(a->st_sym, "toggled", on_param);
-    ATT(t, a->st_sym, 0, 2, 2);
+    ATT(t, a->st_sym, 0, 2, 3);
     a->st_gamma = gtk_check_button_new_with_mnemonic(_("Ajustar la _gamma de la cámara"));
     CONNECT(a->st_gamma, "toggled", on_param);
-    ATT(t, a->st_gamma, 0, 2, 3);
+    ATT(t, a->st_gamma, 0, 2, 4);
     a->st_z37 = gtk_check_button_new_with_mnemonic(_("Ajustar la esférica 3.ª (Z37)"));
     CONNECT(a->st_z37, "toggled", on_param);
-    ATT(t, a->st_z37, 0, 2, 4);
+    ATT(t, a->st_z37, 0, 2, 5);
     a->st_run = gtk_button_new_with_mnemonic(_("_Analizar"));
     gtk_button_set_image(GTK_BUTTON(a->st_run), gtk_image_new_from_stock(GTK_STOCK_EXECUTE, GTK_ICON_SIZE_BUTTON));
     CONNECT(a->st_run, "clicked", on_run);
@@ -492,9 +500,9 @@ GtkWidget *startest_panel_new(App *a)
     GtkWidget *hb = gtk_hbox_new(TRUE, 4);
     gtk_box_pack_start(GTK_BOX(hb), a->st_run, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(hb), a->st_cancel, TRUE, TRUE, 0);
-    gtk_table_attach(GTK_TABLE(t), hb, 0, 2, 5, 6, GTK_FILL, GTK_FILL, 0, 4);
+    gtk_table_attach(GTK_TABLE(t), hb, 0, 2, 6, 7, GTK_FILL, GTK_FILL, 0, 4);
     a->st_progress = gtk_progress_bar_new();
-    ATT(t, a->st_progress, 0, 2, 6);
+    ATT(t, a->st_progress, 0, 2, 7);
     gtk_box_pack_start(GTK_BOX(box), frame(_("Ajuste"), t), FALSE, FALSE, 0);
 
     /* el resultado */

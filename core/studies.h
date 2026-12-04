@@ -25,6 +25,7 @@ typedef struct {
     double barlow;                   /* amplificación delante de la cámara; 1 en foco primario */
     double dz_extra_mm, dz_intra_mm; /* el desenfoque medido en el enfocador, si se midió (0 = del disco) */
     int    sym_defocus, fit_gamma, fit_z37;
+    double star_distance_m;          /* estrella artificial a esa distancia (0 = una del cielo) */
     char   stack_extra[160], stack_intra[160];   /* cómo salió el apilado, si eran videos */
     int    done;                     /* hay resultado */
     char   date[24];                 /* cuándo se analizó */

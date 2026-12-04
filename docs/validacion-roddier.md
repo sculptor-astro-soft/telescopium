@@ -56,8 +56,10 @@ de tiempo. En las imágenes de ejemplo del 80/1200 (las de las pruebas) el astig
   a 28 fallaba. Roddier Test recomienda 28 ondas y anda de 8 a 40.
 - **Los datos reales de Roddier Test** (refractor 120/660 f/5,5 con estrella artificial a 16 m, píxel 7,5 µm,
   41 ondas) quedaban fuera del rango de Telescopium: muestreo λN/píxel 0,4 y desenfoque grande (arreglado después).
-- **La estrella artificial a distancia finita** no está en Telescopium (Roddier Test corrige la focal y, en espejos,
-  la esférica que agrega).
+- **La estrella artificial a distancia finita** (agregada después): Telescopium usa la focal efectiva
+  F + F²/(s − F) y, en un newtoniano, quita de Z11 la esférica que agrega la distancia, con la fórmula de tercer
+  orden de Roddier Test (paraboloide de 660 mm y 120 mm a 13 m: −20,2 nm, comprobado por él con trazado de rayos).
+  En los demás tipos avisa con el valor de un paraboloide de la misma focal.
 - **Orientación.** Hasta la versión 1 de los estudios los coeficientes de Telescopium eran el espejo en x de los de
   Roddier Test (Z5, Z8 y Z10 con el signo cambiado). Desde la versión 2 Telescopium usa la convención de Roddier
   Test y de los bancos interferométricos (DFTFringe, Zygo): **como la imagen intrafocal, con y hacia arriba**, con el

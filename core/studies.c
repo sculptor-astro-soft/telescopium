@@ -377,6 +377,9 @@ void ts_startest_opts(const TsStudy *s, TsStOpts *o)
     o->sym_defocus = s->st.sym_defocus;
     o->fit_gamma = s->st.fit_gamma;
     o->fit_z37 = s->st.fit_z37;
+    o->star_distance_m = s->st.star_distance_m;
+    /* la esférica de la distancia se calcula para el espejo parabólico de un newtoniano */
+    o->mirror_focal_mm = s->scope.type == TS_NEWTON ? s->scope.focal : 0;
 }
 
 void ts_startest_to_aberr(const TsStResult *r, int with_coma, TsAberr *ab)
@@ -475,6 +478,7 @@ static void write_startest(JW *w, const TsStarTest *t)
     jw_num(w, "barlow", t->barlow);
     jw_num(w, "defocus_extra_mm", t->dz_extra_mm);
     jw_num(w, "defocus_intra_mm", t->dz_intra_mm);
+    jw_num(w, "star_distance_m", t->star_distance_m);
     jw_obj(w, "options");
     jw_bool(w, "symmetric_defocus", t->sym_defocus);
     jw_bool(w, "fit_gamma", t->fit_gamma);
@@ -514,6 +518,9 @@ static void write_startest(JW *w, const TsStarTest *t)
         }
         jw_close_obj(w);
         jw_num(w, "residual", r->residual);
+        jw_num(w, "focal_effective_mm", r->focal_eff);
+        jw_num(w, "spherical_distance_waves", r->sa_distance);
+        jw_bool(w, "spherical_distance_removed", r->sa_removed);
         jw_int(w, "evaluations", r->nfev);
         write_stats(w, "all", &r->all);
         write_stats(w, "without_coma", &r->nocoma);
@@ -555,6 +562,7 @@ static void read_startest(const JVal *o, TsStarTest *t)
     t->barlow = json_num(json_get(o, "barlow"), 1);
     t->dz_extra_mm = json_num(json_get(o, "defocus_extra_mm"), 0);
     t->dz_intra_mm = json_num(json_get(o, "defocus_intra_mm"), 0);
+    t->star_distance_m = json_num(json_get(o, "star_distance_m"), 0);
     JVal *op = json_get(o, "options");
     t->sym_defocus = json_bool(json_get(op, "symmetric_defocus"), 0);
     t->fit_gamma = json_bool(json_get(op, "fit_gamma"), 1);
@@ -592,6 +600,9 @@ static void read_startest(const JVal *o, TsStarTest *t)
         s->sig[k] = json_num(json_at(a, 1), 0);
     }
     s->residual = json_num(json_get(r, "residual"), NAN);
+    s->focal_eff = json_num(json_get(r, "focal_effective_mm"), 0);
+    s->sa_distance = json_num(json_get(r, "spherical_distance_waves"), 0);
+    s->sa_removed = json_bool(json_get(r, "spherical_distance_removed"), 0);
     s->nfev = (int)json_num(json_get(r, "evaluations"), 0);
     read_stats(json_get(r, "all"), &s->all);
     read_stats(json_get(r, "without_coma"), &s->nocoma);
