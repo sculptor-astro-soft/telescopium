@@ -6,7 +6,9 @@ import os, sys
 import json, glob, math, statistics as st
 W=550.0
 TER=[5,6,7,8,9,10,11,22]
-SIGN={5:1,6:1,7:-1,8:-1,9:-1,10:-1,11:1,22:1}
+# Telescopium hasta la versión 1 de los estudios: espejo en x respecto de Roddier Test (cambian Z5, Z8, Z10).
+# Con la orientación nueva, ESPEJO=0.
+SIGN={5:-1,6:1,7:1,8:-1,9:1,10:-1,11:1,22:1} if os.environ.get('ESPEJO', '1') == '1' else {j: 1 for j in (5,6,7,8,9,10,11,22)}
 def err(z,t,sign):
     d=[((z.get(str(j), z.get(j)) or 0)*(SIGN[j] if sign else 1)-t[str(j)])*W for j in TER]
     return math.sqrt(sum(x*x for x in d)/len(d))

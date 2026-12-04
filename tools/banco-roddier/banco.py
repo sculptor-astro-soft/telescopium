@@ -59,10 +59,10 @@ if ok:
     out['mauri']=dict(s=tm, rms=float(r['rms']), strehl=float(r['strehl']), z={j: float(r['a'][j-1]) for j in TERMS},
                       ez={j: float(r['errors']['a'][j-1]) for j in TERMS} if r.get('errors') else None, status=r['status'])
 else: out['mauri']=dict(error=err)
-# Telescopium: las pilas a FITS (float, sin dar vuelta: fila 0 = primera fila de la matriz)
+# Telescopium: las pilas a FITS, dadas vuelta porque FITS va de abajo arriba: Telescopium las ve como la matriz
 for side,key in (('intra','intra'),('extra','extra_img')):
     a=np.clip(case[key]['stack'],0,None).astype(np.float32)*1000
-    fits.PrimaryHDU(a).writeto(f'{d}/{side}.fits', overwrite=True)
+    fits.PrimaryHDU(np.flipud(a)).writeto(f'{d}/{side}.fits', overwrite=True)
 t0=time.time()
 cmd=[TS,'--startest',f'{d}/extra.fits',f'{d}/intra.fits','--aperture',str(case['D']),
      '--focal',str(case['F']),'--obstruction',str(case['eps']),'--pixel',str(case['pix_eff']),'--lambda','550']
