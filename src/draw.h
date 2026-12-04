@@ -58,4 +58,21 @@ void draw_mtf_compare(cairo_t *cr, double W, double H, double eps, const DrawOpt
 /* Texto con marcado de Pango; align 0 izquierda, 1 centro, 2 derecha; y es la línea de base. Devuelve el ancho. */
 double dr_text(cairo_t *cr, const char *font, const char *markup, double x, double y, int align);
 
+
+/* ---------- los sistemas ópticos (trazado de rayos) ---------- */
+#include "../core/rtplot.h"
+/* La vista de un sistema óptico (RV_*): el tablero, los diagramas de puntos, la longitudinal y el color, los
+ * abanicos, el frente de onda o el corte. */
+void draw_rt(cairo_t *cr, double W, double H, const RtPlot *p, int view, const DrawOpts *o);
+/* Partes sueltas, para el informe: el corte, los puntos, la longitudinal, el foco contra λ, los abanicos y el mapa. */
+void draw_rt_layout(cairo_t *cr, double x, double y, double w, double h, const RtPlot *p, const DrawOpts *o);
+void draw_rt_spots(cairo_t *cr, double x, double y, double w, double h, const RtPlot *p, const DrawOpts *o, int all);
+void draw_rt_la(cairo_t *cr, double x, double y, double w, double h, const RtPlot *p, const DrawOpts *o);
+void draw_rt_focus(cairo_t *cr, double x, double y, double w, double h, const RtPlot *p, const DrawOpts *o);
+void draw_rt_fans(cairo_t *cr, double x, double y, double w, double h, const RtPlot *p, const DrawOpts *o);
+void draw_rt_wave(cairo_t *cr, double x, double y, double w, double h, const RtPlot *p, const DrawOpts *o);
+void draw_rt_thumb(cairo_t *cr, double size, const RtPlot *p, int night);
+/* El color de una longitud de onda (µm), para los puntos y las curvas. */
+void rt_lambda_rgb(double um, int night, double c[3]);
+
 #endif

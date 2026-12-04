@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 const char *const V_KEYS[V_N] = { "focus", "startest", "wavefront", "mtf", "ee", "fit" };
 
@@ -1218,4 +1219,520 @@ void draw_mtf_compare(cairo_t *cr, double W, double H, double eps, const DrawOpt
     snprintf(b, sizeof b, _("con obstrucción (%.0f %%)"), 100 * eps);
     legend(cr, lx, ly, o->print ? p.ink : p.star, 2, NULL, 0, b, &p);
     legend(cr, lx, ly + 16, p.gold, 1.3, dash, 2, _("abertura libre"), &p);
+}
+
+/* ---------- los sistemas ópticos ---------- */
+
+void rt_lambda_rgb(double um, int night, double c[3])
+{
+    if (night) { c[0] = 0.55 + 0.4 * (um - 0.4) / 0.3; c[1] = 0.03; c[2] = 0.02; return; }
+    double nm = um * 1000, r, g, b;
+    if (nm < 440) { r = (440 - nm) / 60; g = 0; b = 1; }
+    else if (nm < 490) { r = 0; g = (nm - 440) / 50; b = 1; }
+    else if (nm < 510) { r = 0; g = 1; b = (510 - nm) / 20; }
+    else if (nm < 580) { r = (nm - 510) / 70; g = 1; b = 0; }
+    else if (nm < 645) { r = 1; g = (645 - nm) / 65; b = 0; }
+    else { r = 1; g = 0; b = 0; }
+    /* un poco más oscuros, para que se vean sobre blanco y sobre el fondo de la noche */
+    c[0] = 0.15 + 0.8 * r; c[1] = 0.12 + 0.72 * g; c[2] = 0.15 + 0.8 * b;
+}
+
+static void lam_label(double um, char *b, size_t n)
+{
+    struct { double l; const char *s; } L[] = { { 0.4358343, "g" }, { 0.4861327, "F" }, { 0.5460740, "e" },
+                                               { 0.5875618, "d" }, { 0.6562725, "C" } };
+    for (size_t k = 0; k < sizeof L / sizeof *L; k++)
+        if (fabs(um - L[k].l) < 2e-4) { snprintf(b, n, "%s %.1f nm", L[k].s, um * 1000); return; }
+    snprintf(b, n, "%.1f nm", um * 1000);
+}
+
+static void rt_frame(cairo_t *cr, double x, double y, double w, double h, const Pal *p)
+{
+    rgb(cr, p->grid, 1);
+    cairo_set_line_width(cr, 1);
+    cairo_rectangle(cr, floor(x) + 0.5, floor(y) + 0.5, floor(w), floor(h));
+    cairo_stroke(cr);
+}
+
+void draw_rt_layout(cairo_t *cr, double x, double y, double w, double h, const RtPlot *P, const DrawOpts *o)
+{
+    Pal p = palette(o->print ? 2 : o->night);
+    const RtSystem *s = &P->sys;
+    panel_title(cr, x + 8, y + 2, _("Corte"), &p);
+    double top = y + 24, hh = h - 30;
+    /* los límites: los vértices, el plano imagen y los rayos */
+    double z0 = 1e300, z1 = -1e300, ymax = s->aperture / 2;
+    for (int i = 0; i <= s->n; i++) { double z = rt_z_of(s, i); z0 = fmin(z0, z); z1 = fmax(z1, z); }
+    z1 = fmax(z1, P->zimg); z0 = fmin(z0, P->zimg);
+    double zin = z0 - 0.08 * (z1 - z0 + 1);
+    z0 = zin;
+    double semi[RT_MAXS];
+    for (int i = 0; i < s->n; i++) {
+        semi[i] = s->s[i].sd;
+        if (semi[i] <= 0) {
+            semi[i] = 0;
+            for (int f = 0; f < 2; f++)
+                for (int r = 0; r < RP_NRAY; r++)
+                    if (P->lay_ok[f][r]) semi[i] = fmax(semi[i], fabs(P->lay[f][r][i + 1][1]));
+            if (semi[i] <= 0) semi[i] = s->aperture / 2;
+            semi[i] *= 1.04;
+        }
+        ymax = fmax(ymax, semi[i]);
+    }
+    double sx = (w - 20) / (z1 - z0), sy = (hh / 2 - 6) / ymax, sc = fmin(sx, sy * 6);
+    double cx = x + 10 - z0 * sc, cy = top + hh / 2;
+    double ysc = fmin(sy, sc * 6);
+    /* el eje */
+    rgb(cr, p.grid, 1);
+    cairo_set_line_width(cr, 1);
+    double dash[] = { 6, 4 };
+    cairo_set_dash(cr, dash, 2, 0);
+    cairo_move_to(cr, x + 4, cy); cairo_line_to(cr, x + w - 4, cy); cairo_stroke(cr);
+    cairo_set_dash(cr, NULL, 0, 0);
+    /* las lentes: entre una superficie con vidrio y la siguiente */
+    for (int i = 0; i + 1 < s->n; i++) {
+        const RtSurf *a = &s->s[i], *b = &s->s[i + 1];
+        if (!a->glass[0] || !strcasecmp(a->glass, "MIRROR") || !strcasecmp(a->glass, "AIR")) continue;
+        double za = rt_z_of(s, i), zb = rt_z_of(s, i + 1), sm = fmin(semi[i], semi[i + 1]);
+        cairo_new_path(cr);
+        for (int k = 0; k <= 40; k++) {
+            double yy = -sm + 2 * sm * k / 40, z = 0;
+            rt_sag(a, fabs(yy), &z);
+            double X = cx + (za + z) * sc, Y = cy - yy * ysc;
+            if (k) cairo_line_to(cr, X, Y); else cairo_move_to(cr, X, Y);
+        }
+        for (int k = 40; k >= 0; k--) {
+            double yy = -sm + 2 * sm * k / 40, z = 0;
+            rt_sag(b, fabs(yy), &z);
+            cairo_line_to(cr, cx + (zb + z) * sc, cy - yy * ysc);
+        }
+        cairo_close_path(cr);
+        cairo_set_source_rgba(cr, o->print ? 0.55 : 0.45, o->print ? 0.75 : 0.65, o->print ? 0.95 : 0.85, o->night ? 0.15 : 0.35);
+        cairo_fill_preserve(cr);
+        rgb(cr, p.cyan, 0.9);
+        cairo_set_line_width(cr, 1);
+        cairo_stroke(cr);
+    }
+    /* los rayos */
+    for (int f = 0; f < 2; f++)
+        for (int r = 0; r < RP_NRAY; r++) {
+            if (!P->lay_ok[f][r]) continue;
+            double c[3];
+            if (f) memcpy(c, p.orange, sizeof c); else rt_lambda_rgb(s->wl[0], o->night, c);
+            rgb(cr, c, 0.75);
+            cairo_set_line_width(cr, 0.7);
+            for (int i = 0; i <= s->n + 1; i++) {
+                double X = cx + P->lay[f][r][i][2] * sc, Y = cy - P->lay[f][r][i][1] * ysc;
+                if (i == 0) X = cx + zin * sc;
+                if (i) cairo_line_to(cr, X, Y); else cairo_move_to(cr, X, Y);
+            }
+            cairo_stroke(cr);
+        }
+    /* las superficies */
+    for (int i = 0; i < s->n; i++) {
+        const RtSurf *f = &s->s[i];
+        double zv = rt_z_of(s, i);
+        int mir = !strcasecmp(f->glass, "MIRROR");
+        cairo_new_path(cr);
+        for (int k = 0; k <= 40; k++) {
+            double yy = -semi[i] + 2 * semi[i] * k / 40, z = 0;
+            rt_sag(f, fabs(yy), &z);
+            double X = cx + (zv + z) * sc, Y = cy - yy * ysc;
+            if (k) cairo_line_to(cr, X, Y); else cairo_move_to(cr, X, Y);
+        }
+        rgb(cr, mir ? p.ink : p.cyan, 1);
+        cairo_set_line_width(cr, mir ? 2.6 : 1.2);
+        cairo_stroke(cr);
+    }
+    /* el plano imagen */
+    rgb(cr, p.gold, 1);
+    cairo_set_line_width(cr, 1.4);
+    double X = cx + P->zimg * sc;
+    cairo_move_to(cr, X, cy - 12); cairo_line_to(cr, X, cy + 12); cairo_stroke(cr);
+    char b[160];
+    rgb(cr, p.dim, 1);
+    snprintf(b, sizeof b, _("escala vertical × %.1f"), ysc / sc);
+    if (ysc / sc > 1.05) dr_text(cr, FONT_SMALL, b, x + w - 8, y + h - 6, 2);
+}
+
+/* el radio de Airy en mm a la λ principal */
+static double airy_mm(const RtPlot *P) { return 1.22 * P->sys.wl[0] * 1e-3 * P->sum.par.f_number; }
+
+void draw_rt_spots(cairo_t *cr, double x, double y, double w, double h, const RtPlot *P, const DrawOpts *o, int all)
+{
+    Pal p = palette(o->print ? 2 : o->night);
+    const RtSystem *s = &P->sys;
+    char b[200];
+    panel_title(cr, x + 8, y + 2, all ? _("Diagramas de puntos: a través del foco y en el campo") : _("Diagramas de puntos"), &p);
+    int nf = all ? RP_NF : 1, nz = all ? RP_NZ : 1, z0 = all ? 0 : RP_NZ / 2;
+    if (!all) nf = s->field_deg > 0 ? RP_NF : 1;
+    int cols = all ? nz : nf, rows = all ? nf : 1;
+    double lw = all ? 58 : 0, top = y + 26 + (all ? 16 : 0), bottom = 44;
+    double cw = (w - lw - 10) / cols, ch = (h - (top - y) - bottom) / rows, cell = fmin(cw, ch) - 8;
+    if (cell < 24) return;
+    /* una escala para todos: la mitad del lado es el mayor de (2 Airy, el punto más lejos del centro de foco) */
+    double ext = 2 * airy_mm(P);
+    for (int f = 0; f < nf; f++)
+        for (int z = z0; z < z0 + nz; z++)
+            for (int k = 0; k < s->nw; k++) {
+                if (k && s->wt[k] < 0.05) continue;     /* un color casi invisible para el ojo no fija la escala */
+                for (int i = 0; i < P->nsp[f][z][k]; i++)
+                    ext = fmax(ext, fmax(fabs(P->sp[f][z][k][2 * i]), fabs(P->sp[f][z][k][2 * i + 1])) * 1.05);
+            }
+    double sc = cell / 2 / ext;
+    for (int r = 0; r < rows; r++)
+        for (int c = 0; c < cols; c++) {
+            int f = all ? r : c, z = all ? c : RP_NZ / 2;
+            double X = x + lw + 5 + c * cw + (cw - cell) / 2, Y = top + r * ch + (all ? (ch - cell) / 2 : 4);
+            rgb(cr, o->print ? p.bg : p.bg, 1);
+            cairo_rectangle(cr, X, Y, cell, cell);
+            cairo_fill(cr);
+            rt_frame(cr, X, Y, cell, cell, &p);
+            double cx = X + cell / 2, cy = Y + cell / 2;
+            /* el disco de Airy */
+            rgb(cr, p.dim, 0.9);
+            cairo_set_line_width(cr, 0.8);
+            cairo_arc(cr, cx, cy, airy_mm(P) * sc, 0, 2 * M_PI);
+            cairo_stroke(cr);
+            for (int k = s->nw - 1; k >= 0; k--) {
+                double col[3];
+                rt_lambda_rgb(s->wl[k], o->night, col);
+                rgb(cr, col, 0.9);
+                double rad = cell > 120 ? 1.1 : 0.8;
+                for (int i = 0; i < P->nsp[f][z][k]; i++) {
+                    double px = cx + P->sp[f][z][k][2 * i] * sc, py = cy - P->sp[f][z][k][2 * i + 1] * sc;
+                    if (px < X || px > X + cell || py < Y || py > Y + cell) continue;
+                    cairo_rectangle(cr, px - rad, py - rad, 2 * rad, 2 * rad);
+                }
+                cairo_fill(cr);
+            }
+            rgb(cr, p.dim, 1);
+            if (all && r == 0) {
+                double dz = (z - RP_NZ / 2) * P->zstep;
+                if (z == RP_NZ / 2) snprintf(b, sizeof b, "%s", _("foco"));
+                else snprintf(b, sizeof b, "%+.3f mm", dz);
+                dr_text(cr, FONT_SMALL, b, X + cell / 2, top - 6, 1);
+            }
+            if (all && c == 0) {
+                snprintf(b, sizeof b, "%.2f°", P->fields[f] * s->field_deg);
+                dr_text(cr, FONT_SMALL, b, x + lw - 4, Y + cell / 2 + 4, 2);
+            }
+            if (!all) {
+                snprintf(b, sizeof b, _("%.2f° · RMS %.1f µm"), P->fields[f] * s->field_deg, P->sp_rms[f][0]);
+                dr_text(cr, FONT_SMALL, b, X + cell / 2, Y + cell + 13, 1);
+            }
+        }
+    /* la escala y los colores: debajo de la última fila */
+    double ylab = all ? y + h - 6 : top + cell + 4 + 48;
+    rgb(cr, p.dim, 1);
+    snprintf(b, sizeof b, _("lado del cuadro %.0f µm · círculo: disco de Airy (%.1f µm)"), 2 * ext * 1000, airy_mm(P) * 1000);
+    dr_text(cr, FONT_SMALL, b, x + 8, ylab, 0);
+    ylab -= 15;
+    double lx = x + w - 8;
+    for (int k = s->nw - 1; k >= 0; k--) {
+        double col[3];
+        rt_lambda_rgb(s->wl[k], o->night, col);
+        lam_label(s->wl[k], b, sizeof b);
+        double tw = dr_text(cr, FONT_SMALL, b, lx, -1000, 2);
+        rgb(cr, col, 1);
+        cairo_rectangle(cr, lx - tw - 12, ylab - 7, 7, 7);
+        cairo_fill(cr);
+        rgb(cr, p.ink, 1);
+        dr_text(cr, FONT_SMALL, b, lx, ylab, 2);
+        lx -= tw + 24;
+    }
+}
+
+void draw_rt_la(cairo_t *cr, double x, double y, double w, double h, const RtPlot *P, const DrawOpts *o)
+{
+    Pal p = palette(o->print ? 2 : o->night);
+    const RtSystem *s = &P->sys;
+    panel_title(cr, x + 8, y + 2, _("Aberración longitudinal"), &p);
+    double lo = 1e300, hi = -1e300;
+    for (int k = 0; k < s->nw; k++) {
+        if (k && s->wt[k] < 0.05) continue;
+        for (int i = 0; i < RP_NH; i++) if (isfinite(P->la[k][i])) { lo = fmin(lo, P->la[k][i]); hi = fmax(hi, P->la[k][i]); }
+    }
+    if (!(hi >= lo)) return;
+    double m = fmax(fmax(fabs(lo), fabs(hi)), 2 * s->wl[0] * 1e-3 * P->sum.par.f_number * P->sum.par.f_number) * 1.1;
+    Graph g = { x + 52, y + 40, w - 52 - 14, h - 40 - 44, -m, m, 0, 1 };
+    if (g.gw < 60 || g.gh < 40) return;
+    graph_axes(cr, &g, _("distancia al foco paraxial (mm)"), _("altura en la pupila"), &p);
+    rgb(cr, p.dim, 0.8);
+    cairo_set_line_width(cr, 1);
+    cairo_move_to(cr, GX(&g, 0), g.gy); cairo_line_to(cr, GX(&g, 0), g.gy + g.gh); cairo_stroke(cr);
+    /* el foco elegido */
+    double zf = P->zimg - P->sum.par.focus_z;
+    if (fabs(zf) < m) {
+        double dash[] = { 3, 3 };
+        rgb(cr, p.gold, 1);
+        cairo_set_dash(cr, dash, 2, 0);
+        cairo_move_to(cr, GX(&g, zf), g.gy); cairo_line_to(cr, GX(&g, zf), g.gy + g.gh); cairo_stroke(cr);
+        cairo_set_dash(cr, NULL, 0, 0);
+    }
+    for (int k = s->nw - 1; k >= 0; k--) {
+        double col[3];
+        rt_lambda_rgb(s->wl[k], o->night, col);
+        rgb(cr, col, 1);
+        cairo_set_line_width(cr, k ? 1.3 : 2);
+        int st = 0;
+        for (int i = 0; i < RP_NH; i++) {
+            if (!isfinite(P->la[k][i])) { st = 0; continue; }
+            double X = GX(&g, fmax(-m, fmin(m, P->la[k][i]))), Y = GY(&g, (i + 0.5) / RP_NH);
+            if (st) cairo_line_to(cr, X, Y); else cairo_move_to(cr, X, Y);
+            st = 1;
+        }
+        cairo_stroke(cr);
+    }
+}
+
+void draw_rt_focus(cairo_t *cr, double x, double y, double w, double h, const RtPlot *P, const DrawOpts *o)
+{
+    Pal p = palette(o->print ? 2 : o->night);
+    char b[200];
+    snprintf(b, sizeof b, _("Foco contra λ (espectro secundario %.3f mm)"), P->sum.sec_spectrum);
+    panel_title(cr, x + 8, y + 2, b, &p);
+    double lo = 1e300, hi = -1e300;
+    for (int i = 0; i < RP_NL; i++) if (isfinite(P->fl_dz[i])) { lo = fmin(lo, P->fl_dz[i]); hi = fmax(hi, P->fl_dz[i]); }
+    if (!(hi >= lo)) return;
+    /* la profundidad de foco (±2 λ N²) como referencia */
+    double N = P->sum.par.f_number, dof = 2 * P->sys.wl[0] * 1e-3 * N * N;
+    double a = fmin(lo, -dof) , c = fmax(hi, dof), pad = 0.08 * (c - a);
+    Graph g = { x + 58, y + 40, w - 58 - 14, h - 40 - 44, 400, 700, a - pad, c + pad };
+    if (g.gw < 60 || g.gh < 40) return;
+    graph_axes(cr, &g, _("longitud de onda (nm)"), _("foco respecto de la principal (mm)"), &p);
+    cairo_set_source_rgba(cr, p.gold[0], p.gold[1], p.gold[2], 0.12);
+    cairo_rectangle(cr, g.gx, GY(&g, dof), g.gw, GY(&g, -dof) - GY(&g, dof));
+    cairo_fill(cr);
+    cairo_set_line_width(cr, 2);
+    for (int i = 0; i + 1 < RP_NL; i++) {
+        if (!isfinite(P->fl_dz[i]) || !isfinite(P->fl_dz[i + 1])) continue;
+        double col[3];
+        rt_lambda_rgb(P->fl_lam[i], o->night, col);
+        rgb(cr, col, 1);
+        cairo_move_to(cr, GX(&g, P->fl_lam[i] * 1000), GY(&g, P->fl_dz[i]));
+        cairo_line_to(cr, GX(&g, P->fl_lam[i + 1] * 1000), GY(&g, P->fl_dz[i + 1]));
+        cairo_stroke(cr);
+    }
+    rgb(cr, p.dim, 1);
+    dr_text(cr, FONT_SMALL, _("franja: profundidad de foco ±2 λN²"), g.gx + 6, g.gy + 14, 0);
+}
+
+void draw_rt_fans(cairo_t *cr, double x, double y, double w, double h, const RtPlot *P, const DrawOpts *o)
+{
+    Pal p = palette(o->print ? 2 : o->night);
+    const RtSystem *s = &P->sys;
+    char b[200];
+    panel_title(cr, x + 8, y + 2, _("Abanicos de rayos (error transversal en el plano imagen)"), &p);
+    int nf = s->field_deg > 0 ? RP_NF : 1;
+    double m = 2 * airy_mm(P) * 1000;
+    for (int f = 0; f < nf; f++)
+        for (int k = 0; k < s->nw; k++)
+            for (int i = 0; i < RP_NH; i++) {
+                if (k && s->wt[k] < 0.05) continue;     /* como en los puntos: no fija la escala */
+                if (isfinite(P->fan_y[f][k][i])) m = fmax(m, fabs(P->fan_y[f][k][i]));
+                if (isfinite(P->fan_x[f][k][i])) m = fmax(m, fabs(P->fan_x[f][k][i]));
+            }
+    m *= 1.05;
+    /* un gráfico por campo: tangencial (línea llena, contra y) y sagital (de trazos, contra x) */
+    double cw = (w - 20) / nf;
+    for (int f = 0; f < nf; f++)
+        for (int t = 0; t < 2; t++) {
+            Graph g = { x + 10 + f * cw + 46, y + 30 + 18, cw - 46 - 12, h - 30 - 18 - 36, -1, 1, -m, m };
+            if (g.gw < 40 || g.gh < 30) continue;
+            snprintf(b, sizeof b, _("%.2f°: error en µm"), P->fields[f] * s->field_deg);
+            if (!t) graph_axes(cr, &g, _("pupila (y llena, x de trazos)"), b, &p);
+            double dash[] = { 4, 3 };
+            cairo_set_dash(cr, dash, t ? 2 : 0, 0);
+            for (int k = s->nw - 1; k >= 0; k--) {
+                double col[3];
+                rt_lambda_rgb(s->wl[k], o->night, col);
+                rgb(cr, col, 1);
+                cairo_set_line_width(cr, k ? 1.2 : 1.8);
+                const double *v = t ? P->fan_x[f][k] : P->fan_y[f][k];
+                int st = 0;
+                for (int i = 0; i < RP_NH; i++) {
+                    if (!isfinite(v[i])) { st = 0; continue; }
+                    double X = GX(&g, -1 + 2.0 * i / (RP_NH - 1)), Y = GY(&g, fmax(-m, fmin(m, v[i])));
+                    if (st) cairo_line_to(cr, X, Y); else cairo_move_to(cr, X, Y);
+                    st = 1;
+                }
+                cairo_stroke(cr);
+            }
+            cairo_set_dash(cr, NULL, 0, 0);
+        }
+}
+
+void draw_rt_wave(cairo_t *cr, double x, double y, double w, double h, const RtPlot *P, const DrawOpts *o)
+{
+    Pal p = palette(o->print ? 2 : o->night);
+    const RtSystem *s = &P->sys;
+    const RtWave *W0 = &P->wave_l[0];
+    char b[400];
+    snprintf(b, sizeof b, _("Frente de onda en el eje (%.0f nm): P-V λ/%.1f · RMS λ/%.0f · Strehl %.3f"), s->wl[0] * 1000,
+             W0->pv > 1e-6 ? 1 / W0->pv : 0, W0->rms > 1e-6 ? 1 / W0->rms : 0, W0->strehl);
+    panel_title(cr, x + 8, y + 2, b, &p);
+    double side = fmin(h - 60, w * 0.45), mx = x + 12, my = y + 32;
+    if (side < 40) return;
+    double vmax = 0;
+    for (int i = 0; i < RP_WN * RP_WN; i++) if (isfinite(P->wmap[i])) vmax = fmax(vmax, fabs(P->wmap[i]));
+    if (vmax < 0.01) vmax = 0.01;     /* menos de una centésima de onda: sin amplificar el redondeo */
+    int S = (int)side;
+    cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, S, S);
+    unsigned char *d = cairo_image_surface_get_data(sf);
+    int stride = cairo_image_surface_get_stride(sf);
+    for (int j = 0; j < S; j++)
+        for (int i = 0; i < S; i++) {
+            /* el mapa con y hacia arriba: como la imagen intrafocal */
+            int ii = (int)((i + 0.5) / S * RP_WN), jj = RP_WN - 1 - (int)((j + 0.5) / S * RP_WN);
+            float v = P->wmap[jj * RP_WN + ii];
+            uint32_t *px = (uint32_t *)(d + j * stride) + i;
+            if (!isfinite(v)) { *px = 0; continue; }
+            double r, g, bb;
+            wave_color(v / vmax, o->night, &r, &g, &bb);
+            *px = 0xff000000u | ((uint32_t)(r * 255) << 16) | ((uint32_t)(g * 255) << 8) | (uint32_t)(bb * 255);
+        }
+    cairo_surface_mark_dirty(sf);
+    cairo_set_source_surface(cr, sf, mx, my);
+    cairo_paint(cr);
+    cairo_surface_destroy(sf);
+    rgb(cr, p.dim, 1);
+    snprintf(b, sizeof b, _("escala ±%.3f λ"), vmax);
+    dr_text(cr, FONT_SMALL, b, mx + side / 2, my + side + 14, 1);
+    /* los Zernike más grandes */
+    double tx = mx + side + 24, ty = my + 8;
+    rgb(cr, p.ink, 1);
+    dr_text(cr, FONT_TITLE, _("Zernike (Noll, ondas RMS)"), tx, ty, 0);
+    ty += 18;
+    static const char *NM[38] = { "", "", "", "", N_("desenfoque"), N_("astigmatismo 45°"), N_("astigmatismo 0°"),
+                                  N_("coma en y"), N_("coma en x"), N_("trébol en y"), N_("trébol en x"), N_("esférica"),
+                                  N_("astigmatismo 2.º 0°"), N_("astigmatismo 2.º 45°"), N_("cuadrifolio 0°"),
+                                  N_("cuadrifolio 22,5°"), N_("coma 2.ª en x"), N_("coma 2.ª en y") };
+    int idx[RT_NZ];
+    int ni = 0;
+    for (int j = 4; j <= RT_NZ; j++) idx[ni++] = j;
+    for (int a = 0; a < ni; a++)
+        for (int c = a + 1; c < ni; c++)
+            if (fabs(W0->z[idx[c]]) > fabs(W0->z[idx[a]])) { int t = idx[a]; idx[a] = idx[c]; idx[c] = t; }
+    for (int q = 0; q < 10 && q < ni && ty < y + h - 10; q++) {
+        int j = idx[q];
+        if (fabs(W0->z[j]) < 5e-4) break;
+        const char *nm = j < 18 ? _(NM[j]) : j == 22 ? _("esférica 2.ª") : j == 37 ? _("esférica 3.ª") : "";
+        snprintf(b, sizeof b, "Z%-2d  %+.4f  %s", j, W0->z[j], nm);
+        rgb(cr, p.ink, 1);
+        dr_text(cr, "Monospace 8", b, tx, ty, 0);
+        ty += 14;
+    }
+    ty += 6;
+    rgb(cr, p.dim, 1);
+    for (int k = 0; k < s->nw && ty < y + h - 6; k++) {
+        char l[40];
+        lam_label(s->wl[k], l, sizeof l);
+        snprintf(b, sizeof b, _("%s: RMS %.3f λ, Strehl %.3f"), l, P->wave_l[k].rms, P->wave_l[k].strehl);
+        dr_text(cr, FONT_SMALL, b, tx, ty, 0);
+        ty += 13;
+    }
+}
+
+static void rt_summary_text(cairo_t *cr, double x, double y, double w, double h, const RtPlot *P, const DrawOpts *o)
+{
+    Pal p = palette(o->print ? 2 : o->night);
+    const RtSystem *s = &P->sys;
+    const RtSummary *u = &P->sum;
+    char b[300];
+    panel_title(cr, x + 8, y + 2, _("Resumen"), &p);
+    double ty = y + 34, lh = 15;
+    #define LINE(...) do { if (ty < y + h - 4) { snprintf(b, sizeof b, __VA_ARGS__); dr_text(cr, FONT_SMALL, b, x + 10, ty, 0); } ty += lh; } while (0)
+    rgb(cr, p.ink, 1);
+    LINE(_("Focal %.1f mm · f/%.2f · abertura %.0f mm"), u->par.efl, u->par.f_number, s->aperture);
+    LINE(_("Tiraje %.1f mm detrás de la última superficie"), u->par.bfl);
+    if (s->obstruction > 0) LINE(_("Obstrucción %.0f %%"), 100 * s->obstruction);
+    LINE(_("Strehl policromático %.3f (pesos del ojo)"), u->strehl_poly);
+    for (int k = 0; k < s->nw; k++) {
+        char l[40];
+        lam_label(s->wl[k], l, sizeof l);
+        LINE(_("  %s: Strehl %.3f, RMS λ/%.0f, puntos %.1f µm"), l, u->strehl[k], u->rms_w[k] > 1e-6 ? 1 / u->rms_w[k] : 0,
+             u->spot_rms[k] * 1000);
+    }
+    if (u->sec_spectrum > 0) LINE(_("Espectro secundario %.3f mm (F/%.0f)"), u->sec_spectrum, u->par.efl / u->sec_spectrum);
+    LINE(_("Disco de Airy: radio %.1f µm"), u->airy_um);
+    if (s->field_deg > 0) {
+        LINE(_("En el borde del campo (%.2f°): Strehl %.3f"), s->field_deg, P->wave[RP_NF - 1].strehl);
+        LINE(_("  coma %.3f λ, astigmatismo %.3f λ RMS"), hypot(P->wave[RP_NF - 1].z[7], P->wave[RP_NF - 1].z[8]),
+             hypot(P->wave[RP_NF - 1].z[5], P->wave[RP_NF - 1].z[6]));
+    }
+    #undef LINE
+}
+
+void draw_rt_thumb(cairo_t *cr, double size, const RtPlot *P, int night)
+{
+    Pal p = palette(night);
+    rgb(cr, p.bg, 1);
+    cairo_paint(cr);
+    if (!P || !P->ok) return;
+    const RtSystem *s = &P->sys;
+    double ext = 2 * airy_mm(P);
+    int z = RP_NZ / 2;
+    for (int k = 0; k < s->nw; k++)
+        for (int i = 0; i < P->nsp[0][z][k]; i++)
+            ext = fmax(ext, hypot(P->sp[0][z][k][2 * i], P->sp[0][z][k][2 * i + 1]) * 1.1);
+    double sc = size / 2 / ext;
+    rgb(cr, p.dim, 0.9);
+    cairo_set_line_width(cr, 0.8);
+    cairo_arc(cr, size / 2, size / 2, airy_mm(P) * sc, 0, 2 * M_PI);
+    cairo_stroke(cr);
+    for (int k = s->nw - 1; k >= 0; k--) {
+        double col[3];
+        rt_lambda_rgb(s->wl[k], night, col);
+        rgb(cr, col, 0.9);
+        for (int i = 0; i < P->nsp[0][z][k]; i++)
+            cairo_rectangle(cr, size / 2 + P->sp[0][z][k][2 * i] * sc - 0.5, size / 2 - P->sp[0][z][k][2 * i + 1] * sc - 0.5, 1, 1);
+        cairo_fill(cr);
+    }
+}
+
+void draw_rt(cairo_t *cr, double W, double H, const RtPlot *P, int view, const DrawOpts *o)
+{
+    Pal p = palette(o->print ? 2 : o->night);
+    caption_w = W;
+    rgb(cr, p.bg, 1);
+    cairo_paint(cr);
+    if (!P || !P->ok) {
+        draw_message(cr, W, H, P && P->err[0] ? P->err : _("Elegí una plantilla a la derecha y apretá Armar."), o);
+        return;
+    }
+    char b[400];
+    snprintf(b, sizeof b, _("<b>%s</b>   focal %.0f mm · f/%.2f · Strehl %.3f (policromático)"), P->sys.name[0] ? P->sys.name : _("Sistema óptico"),
+             P->sum.par.efl, P->sum.par.f_number, P->sum.strehl_poly);
+    caption(cr, b, 16, 22, &p);
+    double t = 36;
+    switch (view) {
+    case RV_SPOTS: draw_rt_spots(cr, 8, t, W - 16, H - t - 6, P, o, 1); break;
+    case RV_LA:
+        draw_rt_la(cr, 8, t, W / 2 - 12, H - t - 6, P, o);
+        draw_rt_focus(cr, W / 2 + 4, t, W / 2 - 12, H - t - 6, P, o);
+        break;
+    case RV_FANS: draw_rt_fans(cr, 8, t, W - 16, H - t - 6, P, o); break;
+    case RV_WAVE: draw_rt_wave(cr, 8, t, W - 16, H - t - 6, P, o); break;
+    case RV_LAYOUT: draw_rt_layout(cr, 8, t, W - 16, H - t - 6, P, o); break;
+    default: {
+        double hl = (H - t) * 0.34;
+        draw_rt_layout(cr, 8, t, W - 16, hl, P, o);
+        double y2 = t + hl + 6, h2 = H - y2 - 6;
+        if (W >= 1000) {
+            double w3 = (W - 16) / 3;
+            draw_rt_spots(cr, 8, y2, w3, h2, P, o, 0);
+            draw_rt_la(cr, 8 + w3, y2, w3, h2 / 2, P, o);
+            draw_rt_focus(cr, 8 + w3, y2 + h2 / 2, w3, h2 / 2, P, o);
+            rt_summary_text(cr, 8 + 2 * w3, y2, w3, h2, P, o);
+        } else {
+            /* angosto: los puntos arriba, la longitudinal y el color abajo (el resumen está en el panel) */
+            double hs = fmin(h2 * 0.45, (W - 16) / 3 + 70);
+            draw_rt_spots(cr, 8, y2, W - 16, hs, P, o, 0);
+            double y3 = y2 + hs + 4, w2 = (W - 16) / 2;
+            draw_rt_la(cr, 8, y3, w2, H - y3 - 6, P, o);
+            draw_rt_focus(cr, 8 + w2, y3, w2, H - y3 - 6, P, o);
+        }
+    }
+    }
 }

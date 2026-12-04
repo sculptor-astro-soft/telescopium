@@ -10,9 +10,10 @@
 #include "optics.h"
 #include "stfit.h"
 #include "seeing.h"
+#include "raytrace.h"
 
-typedef enum { TS_STUDY_SIM, TS_STUDY_STARTEST, TS_STUDY_SEEING, TS_STUDY_N } TsStudyKind;
-extern const char *const TS_STUDY_KEYS[TS_STUDY_N];     /* "simulation", "startest", "seeing" */
+typedef enum { TS_STUDY_SIM, TS_STUDY_STARTEST, TS_STUDY_SEEING, TS_STUDY_SYSTEM, TS_STUDY_N } TsStudyKind;
+extern const char *const TS_STUDY_KEYS[TS_STUDY_N];     /* "simulation", "startest", "seeing", "system" */
 extern const char *const TS_STUDY_GROUPS[TS_STUDY_N];   /* «Simulaciones ópticas»… (N_) */
 extern const char *const TS_STUDY_NAMES[TS_STUDY_N];    /* «Simulación de difracción»… (N_) */
 
@@ -66,6 +67,12 @@ typedef struct {
     TsStarTest st;
     /* seeing */
     TsSeeing see;
+    /* sistema óptico: la tabla de superficies y cómo se armó (la plantilla, la abertura, la focal, los vidrios) */
+    RtSystem sys;
+    int    sys_template;      /* RT_T_*, o −1 si se editó a mano */
+    double sys_D, sys_F;
+    char   sys_g1[32], sys_g2[32];
+    int    sys_view;          /* lo que se ve en el centro (RV_*) */
     /* para la lista: el número principal de cada tipo (Strehl de la simulación y del star test, seeing en ″) */
     double strehl, rms, seeing;
 } TsStudy;

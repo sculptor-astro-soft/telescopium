@@ -5,6 +5,7 @@
 #include "json.h"
 #include "jsonw.h"
 #include "scopes.h"
+#include "rtio.h"
 
 #include <dirent.h>
 #include <stdint.h>
@@ -16,10 +17,11 @@
 #include <time.h>
 #include <unistd.h>
 
-const char *const TS_STUDY_KEYS[TS_STUDY_N] = { "simulation", "startest", "seeing" };
-const char *const TS_STUDY_GROUPS[TS_STUDY_N] = { N_("Simulaciones ópticas"), N_("Star tests"), N_("Seeing") };
+const char *const TS_STUDY_KEYS[TS_STUDY_N] = { "simulation", "startest", "seeing", "system" };
+const char *const TS_STUDY_GROUPS[TS_STUDY_N] = { N_("Simulaciones ópticas"), N_("Star tests"), N_("Seeing"),
+                                                  N_("Sistemas ópticos") };
 const char *const TS_STUDY_NAMES[TS_STUDY_N] = { N_("Simulación de difracción"), N_("Prueba de star test"),
-                                                 N_("Medición de seeing") };
+                                                 N_("Medición de seeing"), N_("Sistema óptico") };
 
 const char *ts_studies_dir(void)
 {
@@ -65,6 +67,10 @@ void ts_study_new(TsStudy *s, int kind, const TsScope *scope)
     s->st.fit_gamma = 1;
     s->st.fit_z37 = 1;
     seeing_defaults(&s->see, &s->scope);
+    rt_system_init(&s->sys);
+    s->sys_template = RT_T_DOUBLET;
+    s->sys_D = s->scope.aperture;
+    s->sys_F = s->scope.focal;
 }
 
 static void seeing_defaults(TsSeeing *g, const TsScope *sc)
@@ -689,6 +695,17 @@ int ts_study_save(const TsStudy *s)
     }
     if (s->kind == TS_STUDY_STARTEST) write_startest(&w, &s->st);
     if (s->kind == TS_STUDY_SEEING) write_seeing(&w, &s->see);
+    if (s->kind == TS_STUDY_SYSTEM) {
+        jw_obj(&w, "optical_system");
+        jw_str(&w, "template", s->sys_template >= 0 && s->sys_template < RT_T_N ? RT_TEMPLATE_KEYS[s->sys_template] : "");
+        jw_num(&w, "template_aperture", s->sys_D);
+        jw_num(&w, "template_focal", s->sys_F);
+        jw_str(&w, "template_glass1", s->sys_g1);
+        jw_str(&w, "template_glass2", s->sys_g2);
+        jw_int(&w, "view", s->sys_view);
+        rt_system_write(&w, "system", &s->sys);
+        jw_close_obj(&w);
+    }
     jw_obj(&w, "summary");
     jw_num(&w, "strehl", s->strehl);
     jw_num(&w, "rms_waves", s->rms);
@@ -753,6 +770,18 @@ int ts_study_load(TsStudy *s, const char *path)
     }
     seeing_defaults(&s->see, &s->scope);
     if (s->kind == TS_STUDY_SEEING) read_seeing(json_get(r, "seeing"), &s->see);
+    if (s->kind == TS_STUDY_SYSTEM) {
+        const JVal *o = json_get(r, "optical_system");
+        const char *t = json_str(json_get(o, "template"), "");
+        s->sys_template = -1;
+        for (int k = 0; k < RT_T_N; k++) if (!strcmp(t, RT_TEMPLATE_KEYS[k])) s->sys_template = k;
+        s->sys_D = jn_or(json_get(o, "template_aperture"), s->scope.aperture);
+        s->sys_F = jn_or(json_get(o, "template_focal"), s->scope.focal);
+        snprintf(s->sys_g1, sizeof s->sys_g1, "%s", json_str(json_get(o, "template_glass1"), ""));
+        snprintf(s->sys_g2, sizeof s->sys_g2, "%s", json_str(json_get(o, "template_glass2"), ""));
+        s->sys_view = (int)jn_or(json_get(o, "view"), 0);
+        rt_system_read(json_get(o, "system"), &s->sys);
+    }
     JVal *sum = json_get(r, "summary");
     s->strehl = num_or_nan(json_get(sum, "strehl"));
     s->rms = num_or_nan(json_get(sum, "rms_waves"));

@@ -8,6 +8,7 @@
 #include "version.h"
 #include "i18n.h"
 #include "report.h"
+#include "../core/rtio.h"
 #include "imgload.h"
 #include "sttext.h"
 #include "../core/profile.h"
@@ -21,7 +22,7 @@
 #include <string.h>
 #include <strings.h>
 
-static const char *CMDS[] = { "--sim", "--startest", "--seeing", "--sheet", "--list", "--help", "-h", "--version", NULL };
+static const char *CMDS[] = { "--sim", "--startest", "--seeing", "--sheet", "--system", "--list", "--help", "-h", "--version", NULL };
 
 int ts_cli_wants(int argc, char **argv)
 {
@@ -41,6 +42,7 @@ static void usage(void)
              "                                       analizar un star test: dos imágenes (PNG, JPG, TIFF, FITS) o videos SER\n"
              "  telescopium --seeing VIDEO [opciones] medir el seeing con un video SER (o una carpeta de cuadros) de una estrella\n"
              "  telescopium --sheet [opciones]       las características del instrumento (resolución, luz, magnitudes…)\n"
+             "  telescopium --system [ARCHIVO] [opciones]   un sistema óptico con trazado de rayos (diagramas de puntos…)\n"
              "\nEl telescopio (por defecto el último que se usó en la ventana):\n"
              "  --instrument NOMBRE   uno de la lista (o el principio de su nombre)\n"
              "  --type T              achromat, apochromat, newtonian, cassegrain, ritchey-chretien, sct, maksutov, other\n"
@@ -100,6 +102,17 @@ static void usage(void)
              "  --qe Q  --read-noise E   la cámara (0,5 y 2 e⁻, una CMOS color)\n"
              "  --exposures A,B,C     segundos (1,30,300)\n"
              "  --diagonal D          none, dielectric, enhanced, aluminum o prism (dielectric)\n"));
+    printf("%s", _("\nUn sistema óptico (--system ARCHIVO.json, o una plantilla):\n"
+                   "  --templates           las plantillas\n"
+                   "  --template T          singlet, doublet, doublet-air, ed-doublet, sphere, newtonian, cassegrain, rc,\n"
+                   "                        dall-kirkham, sct, maksutov o schmidt (doublet)\n"
+                   "  --aperture MM  --focal MM   para la plantilla (80 y 1200)\n"
+                   "  --glasses A,B         los vidrios de un doblete (N-BK7,F2; S-FPL53,S-BSM2 en el ED)\n"
+                   "  --field GRADOS        el semicampo\n"
+                   "  --obstruction E       la obstrucción central\n"
+                   "  --focus F             best, paraxial o fixed; --focus-shift MM lo corre\n"
+                   "  --view V              para --png: dashboard, spots, longitudinal, fans, wavefront o layout\n"
+                   "  --save ARCHIVO.json   guardar el sistema\n"));
 }
 
 static double num(const char *s)
@@ -570,6 +583,88 @@ static int key_index(const char *const *keys, int n, const char *v)
     return -1;
 }
 
+static int cmd_system(int argc, char **argv)
+{
+    RtSystem s;
+    rt_system_init(&s);
+    const char *file = NULL, *tmpl = "doublet", *pdf = NULL, *png = NULL, *save = NULL, *view = "dashboard";
+    char g1[32] = "", g2[32] = "";
+    double D = 80, F = 1200, field = -1, obs = -1, shift = 0;
+    int list = 0, focus = -1;
+    for (int i = 1; i < argc; i++) {
+        const char *a = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
+#define OPT(name) (!strcmp(a, name) && v && (++i, 1))
+        if (!strcmp(a, "--system")) { if (v && v[0] != '-') { file = v; i++; } }
+        else if (!strcmp(a, "--templates")) list = 1;
+        else if (OPT("--template")) tmpl = v;
+        else if (OPT("--aperture")) D = num(v);
+        else if (OPT("--focal")) F = num(v);
+        else if (OPT("--glasses")) { char t[80]; snprintf(t, sizeof t, "%s", v); char *c = strchr(t, ','); if (c) { *c = 0; snprintf(g2, sizeof g2, "%.31s", c + 1); } snprintf(g1, sizeof g1, "%.31s", t); }
+        else if (OPT("--field")) field = num(v);
+        else if (OPT("--obstruction")) { double e = num(v); obs = e > 1 ? e / 100 : e; }
+        else if (OPT("--focus")) focus = !strcmp(v, "paraxial") ? RT_FOCUS_PARAXIAL : !strcmp(v, "fixed") ? RT_FOCUS_FIXED : RT_FOCUS_BEST;
+        else if (OPT("--focus-shift")) shift = num(v);
+        else if (OPT("--view")) view = v;
+        else if (OPT("--pdf")) pdf = v;
+        else if (OPT("--png")) png = v;
+        else if (OPT("--save")) save = v;
+        else { fprintf(stderr, _("telescopium: no entiendo «%s» (telescopium --help)\n"), a); return 1; }
+#undef OPT
+    }
+    if (list) {
+        for (int k = 0; k < RT_T_N; k++) printf("%-14s %s\n", RT_TEMPLATE_KEYS[k], _(RT_TEMPLATE_NAMES[k]));
+        return 0;
+    }
+    char err[300];
+    if (file) {
+        if (!rt_system_load_file(file, &s, err, sizeof err)) { fprintf(stderr, "telescopium: %s\n", err); return 1; }
+    } else {
+        int t = -1;
+        for (int k = 0; k < RT_T_N; k++) if (!strcmp(tmpl, RT_TEMPLATE_KEYS[k])) t = k;
+        if (t < 0) { fprintf(stderr, _("telescopium: no hay una plantilla «%s» (telescopium --system --templates)\n"), tmpl); return 1; }
+        if (!rt_template(&s, t, D, F, g1, g2, err, sizeof err)) { fprintf(stderr, "telescopium: %s\n", err); return 1; }
+    }
+    if (field >= 0) s.field_deg = field;
+    if (obs >= 0) s.obstruction = obs;
+    if (focus >= 0) s.focus = focus;
+    s.focus_shift += shift;
+    static RtPlot P;
+    if (!rt_plot_compute(&P, &s)) { fprintf(stderr, "telescopium: %s\n", P.err); return 1; }
+    const RtSummary *u = &P.sum;
+    printf("%s\n", s.name);
+    printf(_("Focal %.2f mm, f/%.2f, tiraje %.2f mm; plano imagen a %+.4f mm del foco paraxial\n"), u->par.efl,
+           u->par.f_number, u->par.bfl, P.zimg - u->par.focus_z);
+    printf(_("   superficie  radio          cónica      a4           a6           espesor    vidrio\n"));
+    for (int i = 0; i < s.n; i++)
+        printf("   %2d %-8.8s %12.4f %11.5f %12.4e %12.4e %10.4f  %s\n", i + 1, s.s[i].note, s.s[i].r, s.s[i].k, s.s[i].a[0],
+               s.s[i].a[1], s.s[i].t, s.s[i].glass[0] ? s.s[i].glass : _("aire"));
+    for (int k = 0; k < s.nw; k++)
+        printf(_("   %.1f nm: Strehl %.3f  RMS %.4f λ  puntos RMS %.2f µm  foco %+.4f mm\n"), s.wl[k] * 1000, u->strehl[k],
+               u->rms_w[k], u->spot_rms[k] * 1000, u->focus_lam[k]);
+    printf(_("Strehl policromático %.3f · espectro secundario %.4f mm · Airy %.2f µm\n"), u->strehl_poly, u->sec_spectrum, u->airy_um);
+    printf(_("En el eje: Z11 %+.4f  Z22 %+.4f  Z37 %+.4f ondas\n"), P.wave_l[0].z[11], P.wave_l[0].z[22], P.wave_l[0].z[37]);
+    if (s.field_deg > 0)
+        printf(_("A %.2f°: Strehl %.3f · coma %.4f λ · astigmatismo %.4f λ\n"), s.field_deg, P.wave[RP_NF - 1].strehl,
+               hypot(P.wave[RP_NF - 1].z[7], P.wave[RP_NF - 1].z[8]), hypot(P.wave[RP_NF - 1].z[5], P.wave[RP_NF - 1].z[6]));
+    int ret = 0;
+    if (save && !rt_system_save_file(save, &s)) { fprintf(stderr, "telescopium: %s\n", save); ret = 1; }
+    if (png) {
+        int vv = RV_DASH;
+        for (int k = 0; k < RV_N; k++) if (!strcmp(view, RV_KEYS[k])) vv = k;
+        DrawOpts o;
+        draw_opts_default(&o);
+        cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, 1400, 900);
+        cairo_t *cr = cairo_create(sf);
+        draw_rt(cr, 1400, 900, &P, vv, &o);
+        cairo_destroy(cr);
+        if (cairo_surface_write_to_png(sf, png) != CAIRO_STATUS_SUCCESS) { fprintf(stderr, "telescopium: %s\n", png); ret = 1; }
+        cairo_surface_destroy(sf);
+    }
+    if (pdf && !ts_report_system(pdf, &P, NULL)) { fprintf(stderr, "telescopium: %s\n", pdf); ret = 1; }
+    rt_plot_free(&P);
+    return ret;
+}
+
 static int cmd_sheet(int argc, char **argv)
 {
     Settings st;
@@ -678,6 +773,7 @@ int ts_cli_run(int argc, char **argv)
         if (!strcmp(argv[i], "--startest")) return cmd_startest(argc, argv);
         if (!strcmp(argv[i], "--seeing")) return cmd_seeing(argc, argv);
         if (!strcmp(argv[i], "--sheet")) return cmd_sheet(argc, argv);
+        if (!strcmp(argv[i], "--system")) return cmd_system(argc, argv);
     }
     return cmd_sim(argc, argv);
 }

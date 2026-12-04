@@ -114,6 +114,7 @@ void studies_open(App *a, int i)
     gtk_notebook_set_current_page(GTK_NOTEBOOK(a->right_nb), s->kind);
     startest_open(a);
     seeing_open(a);
+    system_open(a);
     app_study_kind_changed(a);
     app_sim_to_ui(a);
     app_title(a);
@@ -155,6 +156,7 @@ void studies_save_thumb(App *a)
     cairo_t *cr = cairo_create(sf);
     if (s->kind == TS_STUDY_STARTEST) draw_fit_thumb(cr, 48, &a->fit);
     else if (s->kind == TS_STUDY_SEEING) draw_seeing_thumb(cr, 48, &a->see_plot);
+    else if (s->kind == TS_STUDY_SYSTEM) draw_rt_thumb(cr, 48, a->rt, 0);
     else draw_sim_thumb(cr, 48, &a->sim, 0);
     cairo_destroy(cr);
     cairo_surface_write_to_png(sf, thumb);
@@ -209,6 +211,14 @@ void studies_new(App *a, int kind)
     s.defocus = a->st.defocus;
     s.ab.tde_start = a->st.ab.tde_start;
     if (kind == TS_STUDY_SEEING) seeing_new_defaults(a, &s);
+    if (kind == TS_STUDY_SYSTEM) {
+        /* el instrumento elegido da la abertura, la focal y la plantilla */
+        static const int TT[TS_NTYPES] = { RT_T_DOUBLET, RT_T_ED, RT_T_NEWTON, RT_T_CASS, RT_T_RC, RT_T_SCT, RT_T_MAK, RT_T_DOUBLET };
+        s.sys_template = TT[s.scope.type >= 0 && s.scope.type < TS_NTYPES ? s.scope.type : 0];
+        s.sys_D = s.scope.aperture;
+        s.sys_F = s.scope.focal;
+        s.sys.n = 0;
+    }
     ts_study_save(&s);
     if (kind != TS_STUDY_SIM) {
         /* la miniatura, vacía hasta que se analice */
@@ -365,6 +375,7 @@ void studies_export_pdf(App *a)
         int ok = 0;
         if (s->kind == TS_STUDY_SIM) ok = ts_report_simulation(f, s, &a->sim, &a->st.draw);
         else if (s->kind == TS_STUDY_STARTEST) ok = ts_report_startest(f, s, &a->fit, &a->sim, &a->st.draw);
+        else if (s->kind == TS_STUDY_SYSTEM) ok = a->rt && a->rt->ok && ts_report_system(f, a->rt, s->notes);
         else ok = ts_report_seeing(f, s, &a->see_plot, &a->st.draw);
         if (ok) app_status(a, _("Informe guardado en %s"), f);
         else app_status(a, _("No se pudo escribir %s"), f);

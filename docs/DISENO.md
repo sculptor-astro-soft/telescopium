@@ -100,6 +100,27 @@ Repo: `sculptor-astro-soft/telescopium` (público). Descripción:
   y se muestran solo en los acromáticos y los newtonianos. Lo que el observador cambia (cielo, pupila, cámara,
   exposiciones) queda en `[sheet]` de desktop.ini.
 
+- **Sistemas ópticos con trazado de rayos** (pedido del 4-dic): tipo de estudio nuevo «Sistema óptico».
+  - Trazado secuencial (`core/raytrace.c`) con superficies cónicas y asféricas (r⁴ … r¹⁰), lentes y espejos, con las
+    convenciones de OSLO y Zemax; objeto en el infinito y pupila de entrada en la primera superficie. La intersección
+    se busca por Newton; la refracción y la reflexión, en forma vectorial.
+  - El frente de onda: el camino óptico hasta la esfera de referencia centrada en el rayo principal sobre el plano
+    imagen y que pasa por la pupila de salida; ajuste de mínimos cuadrados con Noll 1 … 37 (con obstrucción); el
+    Strehl es |⟨e^{2πiW}⟩|². W > 0 es adelantado: la esférica de un espejo esférico sale positiva (subcorregida),
+    como en el star test.
+  - El mejor foco maximiza el Strehl ponderado por color (los pesos del ojo: e 1, F 0,14, C 0,06, g 0,02), con un
+    recorrido más los focos paraxiales de cada color y sección áurea.
+  - Plantillas que se resuelven con mínimos cuadrados amortiguados (`rt_optimize`): el doblete (focal, Z11 = 0 y F = C;
+    con aire, además coma = 0), el Cassegrain (K2 para Z11 = 0), el Dall-Kirkham (K1), el Ritchey-Chrétien (K1 y K2
+    para esférica y coma nulas), el Maksutov-Gregory (R1, R2 = mancha, primario: focal, Z11 y color) y los correctores
+    Schmidt (a4 y a6 para Z11 = Z22 = 0, con la zona neutra en 0,866: c = −2,25 a4 R²).
+  - Comprobado contra el libro (pruebas): la esférica de un espejo esférico (W040 = y⁴/4R³), la coma de un paraboloide
+    (W131 = θy³/4f²) y la del Cassegrain clásico (la misma), el RC sin coma, la focal de una lente gruesa, el a4 de
+    un corrector Schmidt (1/(4(n − 1)R³)), un doblete N-BK7/F2 con espectro secundario de F/1800.
+  - Vidrios: Schott y Ohara de refractiveindex.info (CC0) compilados en `core/glass_data.c` (566), la fluorita, diez
+    clásicos con plomo por nd y Vd (dispersión de un vidrio normal: la forma de N-BK7 y F2 interpolada por Vd) y los
+    del usuario en `~/.config/telescopium/vidrios.txt`.
+
 ## 1. Hoja de ruta
 
 - **0.1** — simulador: instrumentos, pupila, Zernike, PSF, figuras intra/extrafocal, Strehl, MTF y energía
@@ -131,6 +152,9 @@ core/   sin GTK, probado con make test
   ser.*       videos SER;  ststack.*  apilado del star test
   stfit.*     el ajuste del star test (de startest_fit.py)
   sheet.*     las características del instrumento (resolución, luz, magnitudes límite, aumentos, muestreo)
+  raytrace.*  el trazado de rayos: superficies, foco, puntos, longitudinal, abanicos, frente de onda, optimización
+  rttemplates.c  las plantillas resueltas;  rtio.*  los sistemas en JSON;  rtplot.*  lo que se dibuja de un sistema
+  glass.*     el catálogo de vidrios (glass_data.c lo genera tools/vidrios/generar.py)
   seeing.*    la medición del seeing (de seeing_tau0.py): seguimiento, deriva, modelo G-tilt, métodos A–D
   fft.*       FFT 2D de Photometria;  json.* de Uranographia;  profile.* de Ephemerides
 src/
@@ -141,7 +165,8 @@ src/
   startest_ui.c, seeing_ui.c  los paneles del star test y del seeing, con el análisis en otro hilo
   imgload.*   abrir imágenes, SER y carpetas de cuadros;  sttext.*  textos compartidos (avisos, renglones, fechas)
   app.c       la ventana;  dialogs.c  el instrumento, preferencias, teclas, acerca de
-  cli.*       --sim, --startest, --seeing, --sheet, --list
+  cli.*       --sim, --startest, --seeing, --sheet, --system, --list
+  system_ui.c el panel de los sistemas ópticos, la tabla de superficies y el catálogo de vidrios
   tp_icons.*  los íconos de la barra
   splash.*, i18n.*, app_icon.*, sculptor_icons.*   módulos comunes de la familia
 ```

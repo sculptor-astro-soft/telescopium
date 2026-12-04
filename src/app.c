@@ -110,6 +110,15 @@ static void update_info(App *a)
 {
     const Sim *s = &a->sim;
     const TsStudy *st = app_study(a);
+    if (st && st->kind == TS_STUDY_SYSTEM) {
+        char h[600];
+        if (a->rt && a->rt->ok)
+            snprintf(h, sizeof h, _("<b>%s</b> · focal %.0f mm · f/%.2f · Strehl %.3f policromático"), st->sys.name,
+                     a->rt->sum.par.efl, a->rt->sum.par.f_number, a->rt->sum.strehl_poly);
+        else snprintf(h, sizeof h, "%s", _("Sistema óptico"));
+        gtk_label_set_markup(GTK_LABEL(a->info_label), h);
+        return;
+    }
     if (st && st->kind == TS_STUDY_SEEING) {
         char h[600];
         if (st->see.done) see_headline(st, h, sizeof h);
@@ -441,6 +450,10 @@ static void on_scope_sheet(GtkWidget *w, App *a) { (void)w; scope_sheet(a); }
 static void draw_current(App *a, cairo_t *cr, double W, double H)
 {
     const TsStudy *st = app_study(a);
+    if (st && st->kind == TS_STUDY_SYSTEM) {
+        draw_rt(cr, W, H, a->rt, st->sys_view, &a->st.draw);
+        return;
+    }
     if (st && st->kind == TS_STUDY_SEEING) {
         char h[600] = "";
         if (st->see.done) see_headline(st, h, sizeof h);
@@ -502,7 +515,7 @@ void app_study_kind_changed(App *a)
     /* el seeing tiene su propio tablero: las vistas de la óptica no se aplican */
     static const char *VIEWS[] = { "ViewFocus", "ViewStarTest", "ViewWave", "ViewMtf", "ViewEe" };
     for (size_t k = 0; k < G_N_ELEMENTS(VIEWS); k++)
-        gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, VIEWS[k]), kind != TS_STUDY_SEEING);
+        gtk_action_set_sensitive(gtk_action_group_get_action(a->actions, VIEWS[k]), kind != TS_STUDY_SEEING && kind != TS_STUDY_SYSTEM);
     if (kind != last) {
         /* al pasar a un star test se ve el ajuste; al volver a una simulación, el star test simulado */
         if (kind == TS_STUDY_STARTEST) set_view(a, V_FIT);
@@ -574,6 +587,8 @@ static void act_pdf(GtkAction *x, App *a) { (void)x; studies_export_pdf(a); }
 static void act_new_sim(GtkAction *x, App *a) { (void)x; studies_new(a, TS_STUDY_SIM); }
 static void act_new_startest(GtkAction *x, App *a) { (void)x; studies_new(a, TS_STUDY_STARTEST); }
 static void act_new_seeing(GtkAction *x, App *a) { (void)x; studies_new(a, TS_STUDY_SEEING); }
+static void act_new_system(GtkAction *x, App *a) { (void)x; studies_new(a, TS_STUDY_SYSTEM); }
+static void act_glasses(GtkAction *x, App *a) { (void)x; system_glass_catalog(a); }
 static void act_fit_sim(GtkAction *x, App *a) { (void)x; startest_new_sim(a); }
 static void act_rename(GtkAction *x, App *a) { (void)x; studies_rename(a); }
 static void act_duplicate(GtkAction *x, App *a) { (void)x; studies_duplicate(a); }
@@ -601,6 +616,8 @@ static const GtkActionEntry ACTIONS[] = {
     { "NewSim", GTK_STOCK_NEW, N_("_Simulación de difracción"), "<control>n", N_("Una simulación nueva con el instrumento elegido (Ctrl+N)"), G_CALLBACK(act_new_sim) },
     { "NewStarTest", NULL, N_("_Prueba de star test…"), NULL, N_("Ajustar las aberraciones a imágenes intra y extrafocales reales"), G_CALLBACK(act_new_startest) },
     { "NewSeeing", NULL, N_("_Medición de seeing…"), NULL, N_("r0, seeing y τ0 con un video corto de una estrella"), G_CALLBACK(act_new_seeing) },
+    { "NewSystem", NULL, N_("Sistema ó_ptico…"), NULL, N_("Un sistema óptico con trazado de rayos: diagramas de puntos, aberraciones, color"), G_CALLBACK(act_new_system) },
+    { "Glasses", NULL, N_("Catálogo de _vidrios…"), NULL, N_("Schott, Ohara, clásicos y los propios"), G_CALLBACK(act_glasses) },
     { "Pdf", "tp-pdf", N_("_Exportar el informe en PDF…"), "<control>p", N_("El informe del estudio, para imprimir o mandar (Ctrl+P)"), G_CALLBACK(act_pdf) },
     { "Export", GTK_STOCK_SAVE_AS, N_("_Guardar la vista en PNG…"), "<control>s", N_("La vista tal como se ve (Ctrl+S)"), G_CALLBACK(act_export) },
     { "Quit", NULL, N_("_Salir"), "<control>q", NULL, G_CALLBACK(act_quit) },
@@ -635,12 +652,12 @@ static const GtkRadioActionEntry VIEW_ACTIONS[] = {
 static const char *UI =
     "<ui><menubar name='Menu'>"
     "<menu action='FileMenu'><menu action='NewMenu'><menuitem action='NewSim'/><menuitem action='NewStarTest'/>"
-    "<menuitem action='NewSeeing'/></menu><separator/><menuitem action='Pdf'/><menuitem action='Export'/><separator/>"
+    "<menuitem action='NewSeeing'/><menuitem action='NewSystem'/></menu><separator/><menuitem action='Pdf'/><menuitem action='Export'/><separator/>"
     "<menuitem action='Quit'/></menu>"
     "<menu action='StudyMenu'><menuitem action='Rename'/><menuitem action='Duplicate'/><separator/>"
     "<menuitem action='FitSim'/><separator/>"
     "<menuitem action='StudyDelete'/></menu>"
-    "<menu action='ScopeMenu'><menuitem action='New'/><menuitem action='Edit'/><menuitem action='Sheet'/><separator/><menuitem action='Delete'/></menu>"
+    "<menu action='ScopeMenu'><menuitem action='New'/><menuitem action='Edit'/><menuitem action='Sheet'/><menuitem action='Glasses'/><separator/><menuitem action='Delete'/></menu>"
     "<menu action='SimMenu'><menuitem action='Perfect'/></menu>"
     "<menu action='ViewMenu'><menuitem action='ViewFocus'/><menuitem action='ViewStarTest'/><menuitem action='ViewWave'/>"
     "<menuitem action='ViewMtf'/><menuitem action='ViewEe'/><menuitem action='ViewFit'/><separator/><menuitem action='Night'/><menuitem action='Full'/></menu>"
@@ -959,6 +976,7 @@ static void build(App *a)
     gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), a->right_box, NULL);
     gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), startest_panel_new(a), NULL);
     gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), seeing_panel_new(a), NULL);
+    gtk_notebook_append_page(GTK_NOTEBOOK(a->right_nb), system_panel_new(a), NULL);
     gtk_paned_pack2(GTK_PANED(pr), a->right_nb, FALSE, FALSE);
 
     /* Abajo: los números y el estado. */
