@@ -4,6 +4,7 @@
 #define TS_SETTINGS_H
 
 #include "../core/optics.h"
+#include "../core/sheet.h"
 #include "draw.h"
 
 typedef struct {
@@ -16,6 +17,7 @@ typedef struct {
     char   instrument[96];  /* el id del último instrumento (o su nombre, si no tiene id) */
     char   study[40];       /* el id del último estudio abierto */
     TsAberr ab;             /* las últimas aberraciones */
+    TsSheetIn sheet;        /* el observador, el cielo y la cámara de la ficha del instrumento */
 } Settings;
 
 void settings_default(Settings *s);
