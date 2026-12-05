@@ -4,9 +4,9 @@
 
 **Telescopium** es la app sobre **el telescopio y la atmósfera**, para el escritorio (Linux y otros Unix): simular la
 óptica de cualquier telescopio (como Aberrator), armar sistemas ópticos con trazado de rayos, analizar el star test
-con imágenes reales y medir el seeing. Sirve para refractores acromáticos y apocromáticos, newtonianos, Cassegrain, Ritchey-Chrétien, Schmidt-Cassegrain y
-Maksutov, con su obstrucción central y su araña. El nombre es el de la constelación austral de Lacaille, de la misma
-tanda que **Sculptor**.
+con imágenes reales y medir el seeing. Sirve para refractores acromáticos y apocromáticos, newtonianos, Cassegrain,
+Ritchey-Chrétien, Schmidt-Cassegrain y Maksutov, con su obstrucción central y su araña. El nombre es el de la
+constelación austral de Lacaille, de la misma tanda que **Sculptor**.
 
 Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
 Soft, que reúne los programas de escritorio. Caracteriza el instrumento que usan las demás apps de la familia. Es la
