@@ -3,8 +3,8 @@
 *Telescope optics simulation, star test, diffraction and atmospheric seeing*
 
 **Telescopium** es la app sobre **el telescopio y la atmósfera**, para el escritorio (Linux y otros Unix): simular la
-óptica de cualquier telescopio (como Aberrator), analizar el star test con imágenes reales y medir el seeing. Sirve
-para refractores acromáticos y apocromáticos, newtonianos, Cassegrain, Ritchey-Chrétien, Schmidt-Cassegrain y
+óptica de cualquier telescopio (como Aberrator), armar sistemas ópticos con trazado de rayos, analizar el star test
+con imágenes reales y medir el seeing. Sirve para refractores acromáticos y apocromáticos, newtonianos, Cassegrain, Ritchey-Chrétien, Schmidt-Cassegrain y
 Maksutov, con su obstrucción central y su araña. El nombre es el de la constelación austral de Lacaille, de la misma
 tanda que **Sculptor**.
 
