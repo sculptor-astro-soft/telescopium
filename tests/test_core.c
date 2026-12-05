@@ -14,6 +14,8 @@
 #include "../core/raytrace.h"
 #include "../core/rtio.h"
 #include "../core/rtplot.h"
+#include "../core/turb.h"
+#include "../core/chroma.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -708,6 +710,110 @@ static void test_sheet(void)
     NEAR(q.coma_field_mm, 125 / 90.0, 1e-9, "campo sin coma de un f/5");
 }
 
+
+/* El simulador al estilo de Aberrator: superficie, turbulencia, color */
+static void test_aberrator(void)
+{
+    int quick = getenv("TS_QUICK") != NULL;
+    TsScope sc;
+    ts_scope_init(&sc);
+    TsAberr a;
+    TsPupil p;
+    /* la zona: un anillo de alto h tiene P-V ≈ h */
+    ts_aberr_zero(&a);
+    a.zone_h = 0.2;
+    CHECK(ts_pupil_make(&p, &sc, &a, 128) == 0, "pupila con zona");
+    NEAR(p.pv, 0.2, 0.02, "P-V de una zona de 0,2");
+    ts_pupil_free(&p);
+    /* la rugosidad: el RMS pedido, y Maréchal */
+    ts_aberr_zero(&a);
+    a.rough_rms = 0.04;
+    CHECK(ts_pupil_make(&p, &sc, &a, 128) == 0, "pupila rugosa");
+    NEAR(p.rms, 0.04, 0.002, "RMS de la rugosidad");
+    ts_pupil_free(&p);
+    /* las corrientes del tubo: sin inclinación (la imagen no se corre) */
+    ts_aberr_zero(&a);
+    a.tube_pv = 0.5;
+    CHECK(ts_pupil_make(&p, &sc, &a, 128) == 0, "pupila con corrientes");
+    double mx = 0, my = 0, w = 0;
+    for (int j = 0; j < 128; j++)
+        for (int i = 0; i < 128; i++) {
+            double am = p.amp[j * 128 + i], x = (i + 0.5 - 64) / 64, y = (j + 0.5 - 64) / 64;
+            mx += am * x * p.wave[j * 128 + i]; my += am * y * p.wave[j * 128 + i]; w += am;
+        }
+    CHECK(fabs(mx / w) < 1e-3 && fabs(my / w) < 1e-3, "corrientes sin inclinación (%.2g, %.2g)", mx / w, my / w);
+    CHECK(p.rms > 0.05, "las corrientes deforman el frente (RMS %.3f)", p.rms);
+    ts_pupil_free(&p);
+
+    /* r0 y seeing */
+    NEAR(ts_r0_mm(1.0), 101.1, 0.2, "r0 para 1″ a 500 nm (mm)");
+    NEAR(ts_r0_at(100, 1000), 229.7, 0.2, "r0 a 1 µm");
+    /* la pantalla: función de estructura 6,88 (r/r0)^(5/3) a ±8 % entre 2 y 32 píxeles */
+    int dp = 128, nsc = quick ? 12 : 60;
+    float *scr = malloc(sizeof(float) * dp * dp);
+    double acc[5] = { 0 };
+    long cnt[5] = { 0 };
+    for (int seed = 1; seed <= nsc; seed++) {
+        CHECK(ts_kolmo_screen(scr, dp, 1000, 100, seed, NULL, 0) == 0, "pantalla");
+        for (int li = 0, lag = 2; li < 5; li++, lag *= 2)
+            for (int j = 0; j < dp; j += 2)
+                for (int i = 0; i + lag < dp; i++) {
+                    double v = (scr[j * dp + i + lag] - scr[j * dp + i]) * 2 * M_PI / 500;
+                    acc[li] += v * v;
+                    cnt[li]++;
+                }
+    }
+    for (int li = 0, lag = 2; li < (quick ? 2 : 5); li++, lag *= 2) {
+        double r = lag * 1000.0 / dp, th = 6.88 * pow(r / 100, 5.0 / 3), ratio = acc[li] / cnt[li] / th;
+        CHECK(fabs(ratio - 1) < (quick ? 0.2 : 0.08), "función de estructura a %.0f mm: %.3f de la teórica", r, ratio);
+    }
+    free(scr);
+    /* exposición larga: la FWHM de una abertura grande es el seeing */
+    {
+        TsScope big;
+        ts_scope_init(&big);
+        big.aperture = 1000;
+        big.focal = 8000;
+        TsPupil q;
+        CHECK(ts_pupil_make(&q, &big, NULL, 128) == 0, "pupila grande");
+        int n = 1024;
+        float *img = malloc(sizeof(float) * n * n);
+        CHECK(ts_psf(&q, 0, 0, n, img) == 0, "psf");
+        CHECK(ts_atm_blur(img, n, 128, 1000, ts_r0_at(ts_r0_mm(1.0), 500), 0) == 0, "exposición larga");
+        double pk = 0;
+        for (int x = 0; x < n; x++) if (img[n / 2 * n + x] > pk) pk = img[n / 2 * n + x];
+        int wpx = 0;
+        for (int x = 0; x < n; x++) if (img[n / 2 * n + x] > pk / 2) wpx++;
+        double fwhm = wpx * 128.0 / n * ts_lambda_d_arcsec(500, 1000);
+        NEAR(fwhm, 1.0, 0.06, "FWHM de la exposición larga con 1″ de seeing");
+        free(img);
+        ts_pupil_free(&q);
+    }
+
+    /* el color: el espectro y el doblete trazado */
+    TsSpectrum sp;
+    ts_spectrum(TS_SPEC_VISUAL, 550, &sp);
+    CHECK(sp.n == TS_NLAM, "nueve colores");
+    double sr = 0, sg = 0, sb = 0;
+    for (int i = 0; i < sp.n; i++) { sr += sp.rgb[i][0]; sg += sp.rgb[i][1]; sb += sp.rgb[i][2]; }
+    CHECK(sr > 0 && sg > 0 && sb > 0, "el blanco tiene los tres canales");
+    if (!quick) {
+        TsDesign d;
+        char err[160];
+        sc.type = TS_ACHRO;
+        CHECK(ts_design(&sc, "", "", TS_SPEC_VISUAL, &sp, &d, err, sizeof err) == 0, "doblete trazado: %s", err);
+        NEAR(d.sec_spectrum, 0.67, 0.02, "espectro secundario del 80/1200 N-BK7/F2 (mm)");
+        CHECK(d.z[0][0] < -1 && fabs(d.z[4][0]) < 0.05, "el violeta desenfocado, el verde en foco (Z4 %.2f, %.3f)", d.z[0][0],
+              d.z[4][0]);
+        sc.type = TS_NEWTON;
+        sc.aperture = 200;
+        CHECK(ts_design(&sc, "", "", TS_SPEC_VISUAL, &sp, &d, err, sizeof err) == 0, "newton trazado: %s", err);
+        double mxz = 0;
+        for (int i = 0; i < sp.n; i++) for (int k = 0; k < 4; k++) if (fabs(d.z[i][k]) > mxz) mxz = fabs(d.z[i][k]);
+        CHECK(mxz < 0.005, "un newtoniano no tiene color ni esférica (%.4f)", mxz);
+    }
+}
+
 int main(void)
 {
     int quick = getenv("TS_QUICK") != NULL;
@@ -721,6 +827,7 @@ int main(void)
     test_studies();
     test_orientation_v1();
     test_raytrace();
+    test_aberrator();
     test_ser();
     test_startest(quick);
     test_seeing();

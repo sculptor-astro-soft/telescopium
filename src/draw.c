@@ -12,7 +12,7 @@
 #include <string.h>
 #include <strings.h>
 
-const char *const V_KEYS[V_N] = { "focus", "startest", "wavefront", "mtf", "ee", "fit" };
+const char *const V_KEYS[V_N] = { "focus", "startest", "wavefront", "mtf", "ee", "fit", "ronchi" };
 
 #define FONT "Sans 9"
 #define FONT_SMALL "Sans 8"
@@ -43,6 +43,8 @@ void draw_opts_default(DrawOpts *o)
     o->zoom = 5;
     o->fringes = 6;
     o->show_xy = 1;
+    o->ronchi_lpmm = 4;
+    o->ronchi_bands = 4;
 }
 
 /* ---------- texto y ejes ---------- */
@@ -102,34 +104,75 @@ static double sample(const float *img, int n, double x, double y)
     return (1 - tx) * (1 - ty) * p[0] + tx * (1 - ty) * p[1] + (1 - tx) * ty * p[n] + tx * ty * p[n + 1];
 }
 
-/* La estrella de una imagen de n×n (px λ/D por píxel, centro en n/2) en un cuadrado de side píxeles que abarca ±half
- * λ/D, normalizada a su propio máximo dentro del cuadrado, como se la ve en el ocular. */
-static void star(cairo_t *cr, double x, double y, double side, const float *img, int n, double px, double half,
-                 const DrawOpts *o, const Pal *p)
+/* Una imagen de la simulación para dibujar: el brillo, los colores (o NULL), la grilla y, si es una doble, la
+ * compañera (la misma imagen corrida d λ/D con brillo b; el par centrado en el medio). */
+typedef struct {
+    const float *l;
+    float *const *c;
+    int n;
+    double px, dx, dy, b;
+} Pic;
+
+static Pic pic(const Sim *s, int which)
+{
+    Pic P;
+    memset(&P, 0, sizeof P);
+    int k = which;     /* SI_* */
+    const float *L[SI_N] = { s->focus, s->intra, s->extra, s->focus_perfect, s->intra_perfect, s->extra_perfect };
+    P.l = L[k];
+    P.c = s->rgb[k][0] ? s->rgb[k] : NULL;
+    P.n = k == SI_FOCUS || k == SI_FOCUS_P ? s->nf : s->ns;
+    P.px = P.n == s->nf ? sim_px_focus(s) : sim_px_startest(s);
+    if (!sim_companion(s, &P.dx, &P.dy, &P.b)) P.dx = P.dy = P.b = 0;
+    return P;
+}
+
+static double pic_at(const Pic *P, const float *img, double u, double w)
+{
+    double h = P->n / 2.0;
+    if (P->b <= 0) return sample(img, P->n, h + u / P->px, h + w / P->px);
+    return sample(img, P->n, h + (u + P->dx / 2) / P->px, h + (w + P->dy / 2) / P->px) +
+           P->b * sample(img, P->n, h + (u - P->dx / 2) / P->px, h + (w - P->dy / 2) / P->px);
+}
+
+/* La estrella de una imagen en un cuadrado de side píxeles que abarca ±half λ/D, normalizada a su propio máximo dentro
+ * del cuadrado, como se la ve en el ocular. Con colores, en color (salvo de noche). */
+static void star(cairo_t *cr, double x, double y, double side, const Pic *P, double half, const DrawOpts *o, const Pal *p)
 {
     int S = (int)side;
     if (S < 8) return;
+    int color = P->c && !o->night;
     cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_RGB24, S, S);
     unsigned char *d = cairo_image_surface_get_data(sf);
     int stride = cairo_image_surface_get_stride(sf);
-    double *v = malloc(sizeof(double) * S * S), mx = 0;
+    int nc = color ? 3 : 1;
+    double *v = malloc(sizeof(double) * S * S * nc), mx = 0;
     if (!v) { cairo_surface_destroy(sf); return; }
     for (int j = 0; j < S; j++)
         for (int i = 0; i < S; i++) {
             double u = ((i + 0.5) / S * 2 - 1) * half, w = ((j + 0.5) / S * 2 - 1) * half;
-            double val = sample(img, n, n / 2 + u / px, n / 2 + w / px);
-            v[j * S + i] = val;
-            if (val > mx) mx = val;
+            for (int c = 0; c < nc; c++) {
+                double val = pic_at(P, color ? P->c[c] : P->l, u, w);
+                v[(j * S + i) * nc + c] = val;
+                if (val > mx) mx = val;
+            }
         }
     if (mx <= 0) mx = 1;
     cairo_surface_flush(sf);
     for (int j = 0; j < S; j++) {
         uint32_t *row = (uint32_t *)(d + (size_t)j * stride);
         for (int i = 0; i < S; i++) {
-            double t = stretch(v[j * S + i] / mx, o);
-            double r = p->bg[0] * (1 - t) + p->star[0] * t, g = p->bg[1] * (1 - t) + p->star[1] * t,
-                   b = p->bg[2] * (1 - t) + p->star[2] * t;
-            if (!o->night) { r = t * p->star[0]; g = t * p->star[1]; b = t * p->star[2]; }   /* de día, fondo negro */
+            double r, g, b;
+            if (color) {
+                r = stretch(v[(j * S + i) * 3] / mx, o);
+                g = stretch(v[(j * S + i) * 3 + 1] / mx, o);
+                b = stretch(v[(j * S + i) * 3 + 2] / mx, o);
+            } else {
+                double t = stretch(v[j * S + i] / mx, o);
+                r = p->bg[0] * (1 - t) + p->star[0] * t; g = p->bg[1] * (1 - t) + p->star[1] * t;
+                b = p->bg[2] * (1 - t) + p->star[2] * t;
+                if (!o->night) { r = t * p->star[0]; g = t * p->star[1]; b = t * p->star[2]; }   /* de día, fondo negro */
+            }
             row[i] = 0xFF000000u | ((uint32_t)(r * 255) << 16) | ((uint32_t)(g * 255) << 8) | (uint32_t)(b * 255);
         }
     }
@@ -171,6 +214,78 @@ static void caption(cairo_t *cr, const char *markup, double x, double y, const P
     dr_text(cr, caption_w < 640 ? FONT_SMALL : FONT, markup, x, y, 0);
 }
 
+static void cat(char *out, size_t n, const char *t)
+{
+    size_t l = strlen(out);
+    if (l && l + 3 < n) { snprintf(out + l, n - l, " · "); l = strlen(out); }
+    if (l < n) snprintf(out + l, n - l, "%s", t);
+}
+
+void draw_sim_conditions(const Sim *s, char *out, size_t n)
+{
+    char b[256];
+    out[0] = 0;
+    if (s->cond.spectrum == TS_SPEC_VISUAL) cat(out, n, _("luz blanca, como la ve el ojo"));
+    else if (s->cond.spectrum == TS_SPEC_RGB) cat(out, n, _("luz blanca, con una cámara color"));
+    if (s->cond.design) {
+        if (s->design.ok) {
+            int refr = s->scope.type == TS_ACHRO || s->scope.type == TS_APO;
+            if (refr) snprintf(b, sizeof b, _("objetivo trazado: %s, espectro secundario %.2f mm"), s->design.name,
+                               s->design.sec_spectrum);
+            else snprintf(b, sizeof b, _("objetivo trazado: %s"), s->design.name);
+        } else snprintf(b, sizeof b, _("sin objetivo trazado (%s)"), s->design_err[0] ? s->design_err : "?");
+        cat(out, n, b);
+    }
+    if (s->r0_mm > 0) {
+        static const char *EXP[TS_EXP_N] = { N_("un cuadro instantáneo"), N_("exposición larga"),
+                                             N_("larga recentrada (apilado)") };
+        snprintf(b, sizeof b, _("seeing %.1f″ (r0 %.0f mm, D/r0 %.1f), %s"), s->cond.seeing, s->r0_mm,
+                 s->scope.aperture / s->r0_mm, _(EXP[s->cond.exposure % TS_EXP_N]));
+        cat(out, n, b);
+    }
+    double dx, dy, bb;
+    if (sim_companion(s, &dx, &dy, &bb)) {
+        double dip = sim_double_dip(s);
+        snprintf(b, sizeof b, _("doble de %.2f″ (%.2f λ/D), Δm %.1f, AP %.0f°"), s->cond.sep, hypot(dx, dy),
+                 s->cond.dmag, s->cond.pa);
+        cat(out, n, b);
+        if (dip > 0.005) snprintf(b, sizeof b, _("caída entre las dos %.0f %%"), dip * 100);
+        else snprintf(b, sizeof b, "%s", _("no se separan"));
+        cat(out, n, b);
+    }
+}
+
+/* El renglón de las condiciones bajo el título, partido en dos si no entra en w. Devuelve el alto que agrega una
+ * segunda línea (0 si entra en una, o si no hay nada que decir). */
+static double wrap2(cairo_t *cr, const char *t, double x, double y, double w, const Pal *p)
+{
+    PangoLayout *ly = pango_cairo_create_layout(cr);
+    PangoFontDescription *fd = pango_font_description_from_string(FONT_SMALL);
+    pango_layout_set_font_description(ly, fd);
+    pango_font_description_free(fd);
+    pango_layout_set_text(ly, t, -1);
+    pango_layout_set_width(ly, (int)(w * PANGO_SCALE));
+    pango_layout_set_wrap(ly, PANGO_WRAP_WORD);
+    if (pango_layout_get_line_count(ly) > 2) pango_layout_set_ellipsize(ly, PANGO_ELLIPSIZE_END);
+    pango_layout_set_height(ly, -2);
+    int lw, lh;
+    pango_layout_get_pixel_size(ly, &lw, &lh);
+    double base = pango_layout_get_baseline(ly) / (double)PANGO_SCALE;
+    rgb(cr, p->dim, 1);
+    cairo_move_to(cr, x, y - base);
+    pango_cairo_show_layout(cr, ly);
+    int lines = pango_layout_get_line_count(ly);
+    g_object_unref(ly);
+    return lines > 1 ? lh / 2.0 : 0;
+}
+
+static double conditions_line(cairo_t *cr, const Sim *s, double x, double y, double w, const Pal *p)
+{
+    char t[640];
+    draw_sim_conditions(s, t, sizeof t);
+    return t[0] ? wrap2(cr, t, x, y, w, p) : 0;
+}
+
 static void scope_line(const Sim *s, char *out, size_t n)
 {
     snprintf(out, n, _("%s · %.0f mm f/%.1f · %.0f nm"), s->scope.name[0] ? s->scope.name : _("sin nombre"),
@@ -181,7 +296,7 @@ static void view_focus(cairo_t *cr, double W, double H, const Sim *s, const Draw
 {
     char buf[512], sl[200];
     scope_line(s, sl, sizeof sl);
-    double m = 16, top = 46;
+    double m = 16, top = 66;
     double side = fmin(H - top - 58, W * 0.56 - 2 * m);
     if (side < 40) return;
     double half = o->zoom > 0.5 ? o->zoom : 5, x = m + 30, y = top;
@@ -189,7 +304,13 @@ static void view_focus(cairo_t *cr, double W, double H, const Sim *s, const Draw
     snprintf(buf, sizeof buf, _("<b>La estrella en foco</b>   Strehl %.3f   ·   %s"), s->strehl, esc);
     g_free(esc);
     caption(cr, buf, m, 22, p);
-    star(cr, x, y, side, s->focus, s->nf, sim_px_focus(s), half, o, p);
+    double extra = conditions_line(cr, s, m, 40, W - 2 * m, p);
+    top += extra;
+    y += extra;
+    side = fmin(H - top - 58, W * 0.56 - 2 * m);
+    if (side < 40) return;
+    Pic pf = pic(s, SI_FOCUS);
+    star(cr, x, y, side, &pf, half, o, p);
     star_ticks(cr, x, y, side, half, p);
     /* el primer anillo oscuro de una abertura sin obstrucción, como referencia */
     rgb(cr, p->gold, 0.55);
@@ -276,7 +397,7 @@ static void view_startest(cairo_t *cr, double W, double H, const Sim *s, const D
     snprintf(buf, sizeof buf, _("<b>Star test</b>   %s"), esc);
     g_free(esc);
     caption(cr, buf, 16, 22, p);
-    double m = 16, gap = 18, top = 58;
+    double m = 16, gap = 18, top = 66 + conditions_line(cr, s, 16, 40, W - 32, p);
     double side = fmin((W - 2 * m - 2 * gap) / 3, (H - top - 2 * 44) / 2);
     if (side < 30) return;
     double x0 = (W - 3 * side - 2 * gap) / 2;
@@ -287,12 +408,11 @@ static void view_startest(cairo_t *cr, double W, double H, const Sim *s, const D
         double y = top + r * (side + 44);
         rgb(cr, p->gold, 1);
         dr_text(cr, FONT_TITLE, rows[r], x0, y - 8, 0);
-        const float *im[3] = { r ? s->intra_perfect : s->intra, r ? s->focus_perfect : s->focus,
-                               r ? s->extra_perfect : s->extra };
+        static const int IM[2][3] = { { SI_INTRA, SI_FOCUS, SI_EXTRA }, { SI_INTRA_P, SI_FOCUS_P, SI_EXTRA_P } };
         for (int c = 0; c < 3; c++) {
             double x = x0 + c * (side + gap);
-            if (c == 1) star(cr, x, y, side, im[c], s->nf, sim_px_focus(s), hz, o, p);
-            else star(cr, x, y, side, im[c], s->ns, sim_px_startest(s), half, o, p);
+            Pic P = pic(s, IM[r][c]);
+            star(cr, x, y, side, &P, c == 1 ? hz : half, o, p);
             rgb(cr, p->dim, 1);
             if (side < 190) {      /* angosto (el PDF): rótulos cortos */
                 if (c == 0) snprintf(buf, sizeof buf, _("intra −%.1f λ (−%.2f mm)"), s->defocus, mm);
@@ -526,6 +646,193 @@ static void view_ee(cairo_t *cr, double W, double H, const Sim *s, const DrawOpt
     legend(cr, lx, ly + 16, p->gold, 1, dash, 2, _("perfecto, con la misma pupila"), p);
 }
 
+/* ---------- Ronchi y Foucault ---------- */
+
+/* El frente de onda de la prueba (a la λ de trabajo: las aberraciones y el diseño del objetivo), extendido afuera de
+ * la pupila para que las diferencias del borde no salten, y sus derivadas en coordenadas normalizadas. */
+static int test_slopes(const Sim *s, int perfect, float *gx, float *gy)
+{
+    int dp = s->pup.dp;
+    float *w = malloc(sizeof(float) * dp * dp);
+    unsigned char *ok = malloc((size_t)dp * dp);
+    if (!w || !ok) { free(w); free(ok); return -1; }
+    double h = dp / 2.0;
+    int di = 0;
+    if (s->design.ok) {      /* la muestra del espectro más cerca de la λ de trabajo */
+        for (int i = 1; i < s->spec.n; i++)
+            if (fabs(s->spec.nm[i] - s->lambda_nm) < fabs(s->spec.nm[di] - s->lambda_nm)) di = i;
+    }
+    for (int j = 0; j < dp; j++)
+        for (int i = 0; i < dp; i++) {
+            size_t k = (size_t)j * dp + i;
+            ok[k] = s->pup.amp[k] >= 0.5;
+            double v = perfect ? 0 : s->pup.wave[k];
+            if (!perfect && s->design.ok) {
+                double x = (i + 0.5 - h) / h, y = (j + 0.5 - h) / h, r = sqrt(x * x + y * y);
+                if (r > 1) r = 1;
+                const double *z = s->design.z[di];
+                double k0 = s->spec.nm[di] / s->lambda_nm;   /* ondas de esa λ → de la de trabajo */
+                v += k0 * (z[0] * ts_term(TS_AB_DEFOCUS, r, 0, 0, 0) + z[1] * ts_term(TS_AB_SPHERICAL, r, 0, 0, 0) +
+                           z[2] * ts_term(TS_AB_SPHERICAL2, r, 0, 0, 0) + z[3] * ts_term(TS_AB_SPHERICAL3, r, 0, 0, 0));
+            }
+            w[k] = (float)v;
+        }
+    /* afuera (borde, obstrucción, araña): el promedio de los vecinos ya conocidos, unas pasadas */
+    for (int pass = 0; pass < 4; pass++) {
+        unsigned char *nok = malloc((size_t)dp * dp);
+        if (!nok) break;
+        memcpy(nok, ok, (size_t)dp * dp);
+        for (int j = 0; j < dp; j++)
+            for (int i = 0; i < dp; i++) {
+                size_t k = (size_t)j * dp + i;
+                if (ok[k]) continue;
+                double sm = 0;
+                int c = 0;
+                for (int b = -1; b <= 1; b++)
+                    for (int a = -1; a <= 1; a++) {
+                        int x = i + a, y = j + b;
+                        if (x < 0 || y < 0 || x >= dp || y >= dp || !ok[(size_t)y * dp + x]) continue;
+                        sm += w[(size_t)y * dp + x];
+                        c++;
+                    }
+                if (c) { w[k] = (float)(sm / c); nok[k] = 1; }
+            }
+        memcpy(ok, nok, (size_t)dp * dp);
+        free(nok);
+    }
+    for (int j = 0; j < dp; j++)
+        for (int i = 0; i < dp; i++) {
+            int i0 = i > 0 ? i - 1 : i, i1 = i < dp - 1 ? i + 1 : i, j0 = j > 0 ? j - 1 : j, j1 = j < dp - 1 ? j + 1 : j;
+            gx[j * dp + i] = (float)((w[j * dp + i1] - w[j * dp + i0]) / (i1 - i0) * h);
+            gy[j * dp + i] = (float)((w[j1 * dp + i] - w[j0 * dp + i]) / (j1 - j0) * h);
+        }
+    free(w);
+    free(ok);
+    return 0;
+}
+
+static double bil(const float *a, int dp, double fx, double fy)
+{
+    int x0 = (int)floor(fx), y0 = (int)floor(fy);
+    if (x0 < 0) x0 = 0;
+    if (y0 < 0) y0 = 0;
+    if (x0 > dp - 2) x0 = dp - 2;
+    if (y0 > dp - 2) y0 = dp - 2;
+    double tx = fx - x0, ty = fy - y0;
+    if (tx < 0) tx = 0;
+    if (tx > 1) tx = 1;
+    if (ty < 0) ty = 0;
+    if (ty > 1) ty = 1;
+    const float *p = a + (size_t)y0 * dp + x0;
+    return (1 - tx) * (1 - ty) * p[0] + tx * (1 - ty) * p[1] + (1 - tx) * ty * p[dp] + tx * ty * p[dp + 1];
+}
+
+/* Una prueba vista en la pupila (girada 180°, como el frente de onda). Geometría de rayos: el rayo que sale del punto
+ * x̂ de la pupila cruza el plano a δ del foco en −x̂·δ/(2N) − 2Nλ·∂W/∂x̂ (δ > 0 afuera del foco, W en ondas): con la
+ * red de Ronchi pasa o no según la línea; con la cuchilla de Foucault en el foco, la fracción de la imagen de la
+ * estrella (una gaussiana de σ = 0,42 λN) que queda del lado abierto. */
+static void pupil_test(cairo_t *cr, double x, double y, double side, const Sim *s, const float *gx, const float *gy,
+                       int foucault, double delta, double lpmm, const DrawOpts *o, const Pal *p)
+{
+    int S = (int)side, dp = s->pup.dp;
+    if (S < 8) return;
+    double N = sim_fratio(s), lam = s->lambda_nm * 1e-6, sig = 0.42 * lam * N, h = dp / 2.0;
+    cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, S, S);
+    unsigned char *d = cairo_image_surface_get_data(sf);
+    int stride = cairo_image_surface_get_stride(sf);
+    cairo_surface_flush(sf);
+    const int SS = 3;
+    for (int j = 0; j < S; j++) {
+        uint32_t *row = (uint32_t *)(d + (size_t)j * stride);
+        for (int i = 0; i < S; i++) {
+            double acc = 0, am = 0;
+            for (int b = 0; b < SS; b++)
+                for (int a = 0; a < SS; a++) {
+                    /* girado 180° */
+                    double fx = (S - (i + (a + 0.5) / SS)) / S * dp - 0.5, fy = (S - (j + (b + 0.5) / SS)) / S * dp - 0.5;
+                    double xn = (fx + 0.5 - h) / h, yn = (fy + 0.5 - h) / h;
+                    if (xn * xn + yn * yn > 1) continue;
+                    double aq = bil(s->pup.amp, dp, fx, fy);
+                    if (aq <= 0.02) continue;
+                    double xg = -xn * delta / (2 * N) - 2 * N * lam * bil(gx, dp, fx, fy), v;
+                    (void)gy;
+                    if (foucault) v = 0.5 * erfc(-xg / (sig * M_SQRT2));
+                    else v = cos(2 * M_PI * xg * lpmm) > 0 ? 1 : 0;
+                    acc += aq * v;
+                    am += aq;
+                }
+            if (am <= 0) { row[i] = 0; continue; }
+            double v = acc / (SS * SS), al = am / (SS * SS);
+            double r, g, bb;
+            if (o->night) { r = 0.85 * v; g = 0.03 * v; bb = 0.02 * v; }
+            else { r = 0.97 * v; g = 0.95 * v; bb = 0.88 * v; }
+            /* premultiplicado (ningún canal por encima del alfa), sobre la mancha oscura de la pupila */
+            if (al > 1) al = 1;
+            double base = 0.08 * al, c[3] = { r + base, g + base, bb + base };
+            uint32_t px = (uint32_t)(al * 255) << 24;
+            for (int q = 0; q < 3; q++) {
+                double cq = c[q] > al ? al : c[q];
+                px |= (uint32_t)(cq * 255) << (16 - 8 * q);
+            }
+            row[i] = px;
+        }
+    }
+    cairo_surface_mark_dirty(sf);
+    cairo_set_source_rgb(cr, 0, 0, 0);
+    cairo_rectangle(cr, floor(x), floor(y), S, S);
+    cairo_fill(cr);
+    cairo_set_source_surface(cr, sf, floor(x), floor(y));
+    cairo_paint(cr);
+    cairo_surface_destroy(sf);
+    rgb(cr, p->grid, 1);
+    cairo_set_line_width(cr, 1);
+    cairo_rectangle(cr, floor(x) - 0.5, floor(y) - 0.5, S + 1, S + 1);
+    cairo_stroke(cr);
+}
+
+static void view_ronchi(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o, const Pal *p)
+{
+    char buf[512], sl[200];
+    scope_line(s, sl, sizeof sl);
+    double lp = o->ronchi_lpmm > 0.1 ? o->ronchi_lpmm : 4, bands = o->ronchi_bands > 0.5 ? o->ronchi_bands : 4;
+    double N = sim_fratio(s), delta = bands * N / lp;      /* la pupila mide δ/N en la red: bands líneas */
+    char *esc = g_markup_escape_text(sl, -1);
+    snprintf(buf, sizeof buf, _("<b>Ronchi y Foucault</b>   %s"), esc);
+    g_free(esc);
+    caption(cr, buf, 16, 22, p);
+    snprintf(buf, sizeof buf, _("Red de %.1f líneas/mm a ±%.1f mm del foco (%.0f líneas en la pupila); la cuchilla, en el "
+                                "foco. Rayos geométricos a %.0f nm, sin la atmósfera."), lp, delta, bands, s->lambda_nm);
+    double m = 16, gap = 18, top = 66 + wrap2(cr, buf, 16, 40, W - 32, p);
+    double side = fmin((W - 2 * m - 2 * gap) / 3, (H - top - 2 * 44) / 2);
+    if (side < 30) return;
+    double x0 = (W - 3 * side - 2 * gap) / 2;
+    int dp = s->pup.dp;
+    float *gx = malloc(sizeof(float) * dp * dp * 2);
+    if (!gx) return;
+    float *gy = gx + dp * dp;
+    const char *rows[2] = { _("Este telescopio"), _("Perfecto, con la misma pupila") };
+    for (int r = 0; r < 2; r++) {
+        double y = top + r * (side + 44);
+        rgb(cr, p->gold, 1);
+        dr_text(cr, FONT_TITLE, rows[r], x0, y - 8, 0);
+        if (test_slopes(s, r, gx, gy)) break;
+        for (int c = 0; c < 3; c++) {
+            double x = x0 + c * (side + gap);
+            pupil_test(cr, x, y, side, s, gx, gy, c == 1, c == 0 ? -delta : c == 2 ? delta : 0, lp, o, p);
+            rgb(cr, p->dim, 1);
+            if (side < 190) {      /* angosto (el PDF): rótulos cortos */
+                if (c == 0) snprintf(buf, sizeof buf, _("Ronchi −%.1f mm"), delta);
+                else if (c == 1) snprintf(buf, sizeof buf, "%s", _("Foucault"));
+                else snprintf(buf, sizeof buf, _("Ronchi +%.1f mm"), delta);
+            } else if (c == 0) snprintf(buf, sizeof buf, _("Ronchi adentro del foco (−%.1f mm)"), delta);
+            else if (c == 1) snprintf(buf, sizeof buf, "%s", _("Foucault en el foco"));
+            else snprintf(buf, sizeof buf, _("Ronchi afuera del foco (+%.1f mm)"), delta);
+            dr_text(cr, FONT_SMALL, buf, x + side / 2, y + side + 15, 1);
+        }
+    }
+    free(gx);
+}
+
 void draw_view(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o)
 {
     Pal p = palette(o->print ? 2 : o->night);
@@ -542,6 +849,7 @@ void draw_view(cairo_t *cr, double W, double H, const Sim *s, const DrawOpts *o)
     case V_WAVE: view_wave(cr, W, H, s, o, &p); break;
     case V_MTF: view_mtf(cr, W, H, s, o, &p); break;
     case V_EE: view_ee(cr, W, H, s, o, &p); break;
+    case V_RONCHI: view_ronchi(cr, W, H, s, o, &p); break;
     default: view_startest(cr, W, H, s, o, &p); break;
     }
 }
@@ -554,7 +862,8 @@ void draw_sim_thumb(cairo_t *cr, double size, const Sim *s, int night)
     o.gamma = 0.7;
     Pal p = palette(night);
     if (!s->ok) return;
-    star(cr, 0, 0, size, s->extra, s->ns, sim_px_startest(s), 4 * s->defocus + 3, &o, &p);
+    Pic P = pic(s, SI_EXTRA);
+    star(cr, 0, 0, size, &P, 4 * s->defocus + 3, &o, &p);
 }
 
 void draw_pupil(cairo_t *cr, double cx, double cy, double r, const TsScope *sc, int night)

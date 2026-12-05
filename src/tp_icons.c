@@ -128,6 +128,29 @@ static void icon_fit(cairo_t *cr)
     cairo_stroke(cr);
 }
 
+/* Ronchi: la pupila con bandas un poco curvadas. */
+static void icon_ronchi(cairo_t *cr)
+{
+    cairo_save(cr);
+    cairo_arc(cr, 12, 12, 9, 0, 2 * M_PI);
+    cairo_clip(cr);
+    cairo_set_source_rgb(cr, INK);
+    for (int k = -2; k <= 2; k++) {
+        double x = 12 + k * 4.2, sg = k > 0 ? 1 : k < 0 ? -1 : 0;
+        cairo_move_to(cr, x - 1, 2);
+        cairo_curve_to(cr, x + 1.2 * sg, 9, x + 1.2 * sg, 15, x - 1, 22);
+        cairo_line_to(cr, x + 1, 22);
+        cairo_curve_to(cr, x + 3.2 * sg * 0.9, 15, x + 3.2 * sg * 0.9, 9, x + 1, 2);
+        cairo_close_path(cr);
+        cairo_fill(cr);
+    }
+    cairo_restore(cr);
+    cairo_set_source_rgb(cr, GREEN);
+    cairo_set_line_width(cr, 1.3);
+    cairo_arc(cr, 12, 12, 9, 0, 2 * M_PI);
+    cairo_stroke(cr);
+}
+
 /* Un instrumento: el tubo de un refractor con su objetivo. */
 static void icon_scope(cairo_t *cr)
 {
@@ -196,7 +219,7 @@ void tp_icons_init(void)
 {
     static const SculptorIcon I[] = {
         { "tp-focus", icon_focus }, { "tp-startest", icon_startest }, { "tp-wave", icon_wave },
-        { "tp-mtf", icon_mtf }, { "tp-ee", icon_ee }, { "tp-fit", icon_fit }, { "tp-scope", icon_scope }, { "tp-perfect", icon_perfect }, { "tp-pdf", icon_pdf },
+        { "tp-mtf", icon_mtf }, { "tp-ee", icon_ee }, { "tp-fit", icon_fit }, { "tp-ronchi", icon_ronchi }, { "tp-scope", icon_scope }, { "tp-perfect", icon_perfect }, { "tp-pdf", icon_pdf },
         { "tp-night", icon_night },
     };
     sculptor_icons_add(I, (int)(sizeof I / sizeof *I));

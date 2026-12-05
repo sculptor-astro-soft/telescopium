@@ -44,6 +44,27 @@ void ts_scope_init(TsScope *s);
 /* Obstrucción y araña típicas de un tipo, sin tocar el resto. */
 void ts_scope_type_defaults(TsScope *s, int type);
 
+/* Las condiciones de la observación simulada: la luz (una sola longitud de onda, la del ojo o la de una cámara
+ * color), el diseño del objetivo (ideal o trazado con rayos, con su color), la atmósfera y el objeto. */
+enum { TS_SPEC_MONO, TS_SPEC_VISUAL, TS_SPEC_RGB, TS_SPEC_N };
+extern const char *const TS_SPEC_KEYS[TS_SPEC_N];     /* "mono", "visual", "rgb" */
+enum { TS_EXP_SHORT, TS_EXP_LONG, TS_EXP_STACK, TS_EXP_N };
+extern const char *const TS_EXP_KEYS[TS_EXP_N];       /* "short", "long", "stacked" */
+enum { TS_OBJ_STAR, TS_OBJ_DOUBLE, TS_OBJ_N };
+extern const char *const TS_OBJ_KEYS[TS_OBJ_N];       /* "star", "double" */
+
+typedef struct {
+    int    spectrum;          /* TS_SPEC_* */
+    int    design;            /* el objetivo trazado con rayos según el tipo (su color y su esférica de diseño) */
+    char   glass1[32], glass2[32];   /* los vidrios de un refractor ("" = N-BK7 y F2; S-FPL53 y S-BSM2 en el apo) */
+    double seeing;            /* ″, FWHM de exposición larga a 500 nm; 0 = sin atmósfera */
+    int    exposure;          /* TS_EXP_*: un cuadro instantáneo, exposición larga, o larga recentrada (apilado) */
+    int    seed;              /* el cuadro instantáneo */
+    int    object;            /* TS_OBJ_* */
+    double sep, dmag, pa;     /* la doble: separación (″), diferencia de magnitud, ángulo de posición (°) */
+} TsCond;
+void ts_cond_default(TsCond *c);
+
 /* Las aberraciones, en el orden de los controles. */
 enum { TS_AB_DEFOCUS, TS_AB_SPHERICAL, TS_AB_SPHERICAL2, TS_AB_SPHERICAL3, TS_AB_ASTIG, TS_AB_COMA, TS_AB_TREFOIL, TS_AB_TDE, TS_AB_N };
 extern const char *const TS_AB_KEYS[TS_AB_N];        /* "defocus", "spherical"… (archivos, línea de comandos) */
@@ -54,9 +75,26 @@ typedef struct {
     double c[TS_AB_N];      /* ondas RMS */
     double angle[TS_AB_N];  /* grados */
     double tde_start;       /* radio donde empieza el borde caído (fracción del radio, 0,5 – 0,98) */
+    /* Errores de la superficie que no son un término de Zernike, en ondas del frente de onda (en un espejo, el doble
+     * del error de la superficie). Sin pistón ni inclinación. */
+    double zone_h;          /* una zona: un anillo gaussiano de esta altura P-V (+ adelantado, − hundido)… */
+    double zone_r, zone_w;  /* …en el radio zone_r con medio ancho zone_w (fracciones del radio) */
+    double rough_rms;       /* rugosidad: ondas RMS de un relieve al azar… */
+    double rough_scale;     /* …con ondulaciones de este tamaño (fracción del diámetro)… */
+    int    rough_seed;      /* …y esta semilla */
+    double tube_pv;         /* corrientes de aire en el tubo: una lámina tibia contra un lado, ondas P-V… */
+    double tube_angle;      /* …del lado de este ángulo (90 = arriba) */
 } TsAberr;
 
 void ts_aberr_zero(TsAberr *a);
+/* ¿Tiene algo, además de los términos de Zernike? */
+int  ts_aberr_has_surface(const TsAberr *a);
+
+/* Números al azar reproducibles (xorshift64*), para la rugosidad y la turbulencia. */
+typedef struct { unsigned long long s; } TsRng;
+void   ts_rng_seed(TsRng *r, unsigned long long seed);
+double ts_rng_uniform(TsRng *r);       /* (0, 1) */
+double ts_rng_gauss(TsRng *r);         /* normal, media 0 y desvío 1 */
 
 /* El valor del término k (normalizado a RMS 1) en el punto (ρ, θ) de la pupila; ρ de 0 a 1, θ en radianes. */
 double ts_term(int k, double rho, double theta, double angle_deg, double tde_start);
@@ -74,6 +112,8 @@ typedef struct {
 } TsPupil;
 
 int  ts_pupil_make(TsPupil *p, const TsScope *s, const TsAberr *a, int dp);
+/* Quita a e (dp×dp) el pistón y la inclinación que mejor ajustan sobre la pupila (pesos am). */
+void ts_remove_tilt(float *e, const float *am, int dp);
 void ts_pupil_free(TsPupil *p);
 /* Estimación de Maréchal del Strehl, exp(−(2π·RMS)²). */
 double ts_marechal(double rms);

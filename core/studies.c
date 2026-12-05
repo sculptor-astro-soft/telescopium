@@ -59,6 +59,7 @@ void ts_study_new(TsStudy *s, int kind, const TsScope *scope)
     else ts_scope_init(&s->scope);
     s->lambda_nm = 550;
     ts_aberr_zero(&s->ab);
+    ts_cond_default(&s->cond);
     s->defocus = 5;
     s->strehl = s->rms = s->seeing = NAN;
     s->st.channel = TS_CH_G;
@@ -691,6 +692,31 @@ int ts_study_save(const TsStudy *s)
         jw_close_obj(&w);
         jw_num(&w, "turned_edge_start", s->ab.tde_start);
         jw_num(&w, "star_test_defocus", s->defocus);
+        const TsAberr *a = &s->ab;
+        jw_obj(&w, "surface");
+        jw_num(&w, "zone_pv", a->zone_h);
+        jw_num(&w, "zone_radius", a->zone_r);
+        jw_num(&w, "zone_width", a->zone_w);
+        jw_num(&w, "roughness_rms", a->rough_rms);
+        jw_num(&w, "roughness_scale", a->rough_scale);
+        jw_int(&w, "roughness_seed", a->rough_seed);
+        jw_num(&w, "tube_currents_pv", a->tube_pv);
+        jw_num(&w, "tube_currents_angle", a->tube_angle);
+        jw_close_obj(&w);
+        const TsCond *c = &s->cond;
+        jw_obj(&w, "conditions");
+        jw_str(&w, "light", TS_SPEC_KEYS[c->spectrum % TS_SPEC_N]);
+        jw_bool(&w, "traced_objective", c->design);
+        jw_str(&w, "glass1", c->glass1);
+        jw_str(&w, "glass2", c->glass2);
+        jw_num(&w, "seeing_arcsec", c->seeing);
+        jw_str(&w, "exposure", TS_EXP_KEYS[c->exposure % TS_EXP_N]);
+        jw_int(&w, "frame", c->seed);
+        jw_str(&w, "object", TS_OBJ_KEYS[c->object % TS_OBJ_N]);
+        jw_num(&w, "separation_arcsec", c->sep);
+        jw_num(&w, "delta_mag", c->dmag);
+        jw_num(&w, "position_angle", c->pa);
+        jw_close_obj(&w);
         jw_close_obj(&w);
     }
     if (s->kind == TS_STUDY_STARTEST) write_startest(&w, &s->st);
@@ -735,6 +761,7 @@ int ts_study_load(TsStudy *s, const char *path)
     read_scope(json_get(r, "instrument"), &s->scope);
     s->lambda_nm = json_num(json_get(r, "lambda_nm"), 550);
     ts_aberr_zero(&s->ab);
+    ts_cond_default(&s->cond);
     s->defocus = 5;
     JVal *sim = json_get(r, "simulation");
     if (sim) {
@@ -752,6 +779,36 @@ int ts_study_load(TsStudy *s, const char *path)
                 if (M[i]) s->ab.angle[i] = -s->ab.angle[i] + (M[i] % 2 ? 180.0 / M[i] : 0);
         }
         s->defocus = json_num(json_get(sim, "star_test_defocus"), 5);
+        JVal *f = json_get(sim, "surface");
+        if (f) {
+            TsAberr *a = &s->ab;
+            a->zone_h = json_num(json_get(f, "zone_pv"), 0);
+            a->zone_r = json_num(json_get(f, "zone_radius"), a->zone_r);
+            a->zone_w = json_num(json_get(f, "zone_width"), a->zone_w);
+            a->rough_rms = json_num(json_get(f, "roughness_rms"), 0);
+            a->rough_scale = json_num(json_get(f, "roughness_scale"), a->rough_scale);
+            a->rough_seed = (int)json_num(json_get(f, "roughness_seed"), a->rough_seed);
+            a->tube_pv = json_num(json_get(f, "tube_currents_pv"), 0);
+            a->tube_angle = json_num(json_get(f, "tube_currents_angle"), a->tube_angle);
+        }
+        JVal *c = json_get(sim, "conditions");
+        if (c) {
+            TsCond *k = &s->cond;
+            const char *v = json_str(json_get(c, "light"), "mono");
+            for (int i = 0; i < TS_SPEC_N; i++) if (!strcmp(v, TS_SPEC_KEYS[i])) k->spectrum = i;
+            k->design = json_bool(json_get(c, "traced_objective"), 0);
+            snprintf(k->glass1, sizeof k->glass1, "%s", json_str(json_get(c, "glass1"), ""));
+            snprintf(k->glass2, sizeof k->glass2, "%s", json_str(json_get(c, "glass2"), ""));
+            k->seeing = json_num(json_get(c, "seeing_arcsec"), 0);
+            v = json_str(json_get(c, "exposure"), "short");
+            for (int i = 0; i < TS_EXP_N; i++) if (!strcmp(v, TS_EXP_KEYS[i])) k->exposure = i;
+            k->seed = (int)json_num(json_get(c, "frame"), 1);
+            v = json_str(json_get(c, "object"), "star");
+            for (int i = 0; i < TS_OBJ_N; i++) if (!strcmp(v, TS_OBJ_KEYS[i])) k->object = i;
+            k->sep = json_num(json_get(c, "separation_arcsec"), k->sep);
+            k->dmag = json_num(json_get(c, "delta_mag"), k->dmag);
+            k->pa = json_num(json_get(c, "position_angle"), k->pa);
+        }
     }
     s->st.channel = TS_CH_G;
     s->st.pixel_um = s->scope.pixel_um;

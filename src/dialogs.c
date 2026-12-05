@@ -354,6 +354,8 @@ void ts_keys_dialog(App *a)
 {
     static const char *K[][2] = {
         { "1 … 5", N_("en foco, star test, frente de onda, MTF, energía encerrada") },
+        { "6  7", N_("el ajuste del star test; Ronchi y Foucault") },
+        { "T", N_("otro cuadro de turbulencia (con seeing, un cuadro instantáneo)") },
         { "[  ]", N_("menos o más desenfoque en el star test") },
         { "+  −", N_("acercar o alejar la imagen en foco (también la rueda del ratón)") },
         { "S", N_("brillo: lineal, gamma o logarítmico") },
