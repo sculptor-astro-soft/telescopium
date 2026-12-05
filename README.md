@@ -23,8 +23,9 @@ Cairo.
 ## Qué hace (versión 0.1, en desarrollo)
 
 - **Estudios:** cada trabajo es un estudio que se guarda solo, agrupado por tipo en el panel izquierdo
-  (*Simulaciones ópticas*, *Star tests*, *Seeing*), con su miniatura, su nombre y sus notas (F2). **Archivo → Nuevo**
-  abre una *Simulación de difracción*, una *Prueba de star test* o una *Medición de seeing*.
+  (*Simulaciones ópticas*, *Star tests*, *Seeing*, *Sistemas ópticos*), con su miniatura, su nombre y sus notas (F2).
+  **Archivo → Nuevo** abre una *Simulación de difracción*, una *Prueba de star test*, una *Medición de seeing* o un
+  *Sistema óptico*.
   Cada estudio se **exporta en PDF** (Ctrl+P): un informe A4 con los datos, los números y las vistas.
 
 - **Prueba de star test con imágenes reales:** una imagen extrafocal y una intrafocal (PNG de 8 o 16 bits, JPG, TIFF,
@@ -129,16 +130,6 @@ Cairo.
 - Presentación, ícono, barra de herramientas, visión nocturna (V o F12), pantalla completa (P o F11), F1 con las
   teclas y los cuatro idiomas de la familia (Preferencias → Idioma).
 
-Lo que viene:
-- **0.2** — ~~cromatismo, turbulencia y dobles~~ (ya está, con lo demás de Aberrator); falta: **planetas** simulados
-  (sintéticos o una imagen propia) con distintas aberturas, aberraciones y seeing.
-- **0.3** — ~~análisis del star test con imágenes reales~~ (adelantado: ya está).
-- **0.4** — ~~seeing con videos cortos de estrella~~ (adelantado: ya está). V y τ₀ salen de un solo video cuando la
-  cámara da bastantes cuadros por segundo (≳ 8/D: 100 fps con 80 mm); el modo de dos exposiciones de la app queda
-  afuera, porque Telescopium no maneja la cámara.
-
-La hoja de ruta está en [`docs/DISENO.md`](docs/DISENO.md).
-
 ## Instalar
 
 ### Con la suite
@@ -164,8 +155,9 @@ make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paque
 Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99, libpng (para los PNG de 16 bits; viene con GTK) y pthreads.
 No usa la red.
 
-Una simulación entera (ocho FFT, cuatro de ellas de 1024×1024) usa unos 30 MB y tarda unas décimas de
-segundo; al mover un control se recalcula solo lo que cambió.
+Una simulación con una sola longitud de onda (ocho FFT, cuatro de ellas de 1024×1024) usa unos 30 MB y tarda unas
+décimas de segundo; con luz blanca son nueve longitudes de onda, repartidas entre los núcleos (medio segundo con
+dos) y unos 30 MB más por núcleo. Al mover un control se recalcula solo lo que cambió.
 
 **Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
 
@@ -250,20 +242,32 @@ telescopium --startest extra.ser intra.ser --type newtonian --star-distance 25 -
 - La imagen se normaliza al pico de la imagen perfecta de la misma pupila: el máximo en foco es la razón de Strehl
   (la obstrucción y la araña, que no son aberraciones, se ven en la MTF y en la energía encerrada).
 
+## Hoja de ruta
+
+- **Planetas simulados:** Júpiter, Saturno, Marte y la Luna sintéticos, o una imagen propia, vistos con distintas
+  aberturas, aberraciones y seeing.
+- **Máscaras de enfoque y colimación** (Hartmann, Bahtinov, tri-Bahtinov, Carey, Scheiner, abertura fuera de eje…)
+  diseñadas para el telescopio, con el plano en PDF a escala 1:1, DXF, SVG y STL para cortar o imprimir.
+- **Catálogo de marcas y modelos** de telescopios, para crear el instrumento desde ahí.
+- **Star test:** el método «donut» (cada imagen por separado) y la comparación con un frente de onda de referencia.
+- **Seeing:** V y τ₀ salen de un solo video cuando la cámara da bastantes cuadros por segundo (≳ 8/D: 100 fps con
+  80 mm); el modo de dos exposiciones de la app Android queda afuera, porque Telescopium no maneja la cámara.
+
+El detalle está en [`docs/DISENO.md`](docs/DISENO.md).
+
 ## Créditos
 
 - Polinomios de Zernike normalizados según R. J. Noll, «Zernike polynomials and atmospheric turbulence», JOSA 66,
   207 (1976). Criterio de Maréchal y razón de Strehl según Born y Wolf, *Principles of Optics*, cap. 9. El star test
   como lo cuenta H. R. Suiter, *Star Testing Astronomical Telescopes* (Willmann-Bell, 1994). La idea de la
-  simulación, de *Aberrator* de Cor Berrevoets.
+  simulación (y de la superficie, la atmósfera, las dobles y el Ronchi), de *Aberrator* 3 de Cor Berrevoets.
 - Los vidrios de Schott y Ohara (catálogos Zemax de los fabricantes) y la fluorita (Malitson 1963), de la base de
   datos de refractiveindex.info (M. Polyanskiy, dominio público CC0); `tools/vidrios/generar.py` arma
   `core/glass_data.c`. Las convenciones del trazado de rayos, las de OSLO y Zemax; los ejemplos de diagramas de
   puntos, de V. Sacek, *Notes on amateur telescope optics* (telescope-optics.net).
 - Las pantallas de turbulencia, por FFT con subarmónicos (Lane, Glindemann y Dainty 1992; Johansson y Gavel 1994;
   J. D. Schmidt, *Numerical simulation of optical wave propagation*, 2010); la exposición larga, con la MTF de
-  Fried (1966). Las funciones de igualación del color, CIE 1931. La idea de la superficie, la atmósfera, las dobles y
-  el Ronchi en el simulador, de *Aberrator* 3 de Cor Berrevoets.
+  Fried (1966). Las funciones de igualación del color, CIE 1931.
 - FFT 2D de Photometria (por Planetographia); lector de JSON de Uranographia; perfil del observador compartido de
   Ephemerides.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
