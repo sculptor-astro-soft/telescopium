@@ -2,27 +2,30 @@
 
 *Telescope optics simulation, star test, diffraction and atmospheric seeing*
 
-**Telescopium** es la app de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft) sobre **el telescopio y
-la atmósfera**, para el escritorio Unix: simular la óptica de cualquier telescopio (como Aberrator), analizar el
-star test con imágenes reales y medir el seeing. Sirve para refractores acromáticos y apocromáticos, newtonianos,
-Cassegrain, Ritchey-Chrétien, Schmidt-Cassegrain y Maksutov, con su obstrucción central y su araña. Es la hermana
-de escritorio de **Star Test Analyzer** (`startest-android`) y **Seeing Analyzer** (`seeing-android`), y forma
-parte de la suite **Sculptor Observatorium**: caracteriza el instrumento que usan las demás apps de la familia.
+**Telescopium** es la app sobre **el telescopio y la atmósfera**, para el escritorio (Linux y otros Unix): simular la
+óptica de cualquier telescopio (como Aberrator), armar sistemas ópticos con trazado de rayos, analizar el star test
+con imágenes reales y medir el seeing. Sirve para refractores acromáticos y apocromáticos, newtonianos, Cassegrain,
+Ritchey-Chrétien, Schmidt-Cassegrain y Maksutov, con su obstrucción central y su araña. El nombre es el de la
+constelación austral de Lacaille, de la misma tanda que **Sculptor**.
 
-Está pensada para aficionados y para estudiantes de liceo y de los primeros años de facultad. Está escrita en C con
-GTK2 y Cairo; compila en Slackware 15.0 (también de 32 bits) y en cualquier Linux o BSD con GTK 2.24.
+Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
+Soft, que reúne los programas de escritorio. Caracteriza el instrumento que usan las demás apps de la familia. Es la
+hermana de escritorio de **Star Test Analyzer** (`startest-android`) y **Seeing Analyzer** (`seeing-android`). Está
+pensada para aficionados y para estudiantes de liceo y de los primeros años de facultad. Está escrita en C con GTK2 y
+Cairo.
 
-El nombre es el de la constelación austral de Lacaille, de la misma tanda que **Sculptor**.
+**Página oficial:** [sculptor-astro.net/escritorio/telescopium.html](https://sculptor-astro.net/escritorio/telescopium.html)
 
 ![Telescopium 0.1 en desarrollo: el star test de un refractor de 80 mm f/15 con 0,08 ondas RMS de esférica, junto al mismo telescopio perfecto](docs/captura.png)
 
 ![La estrella en foco de un Maksutov de 90 mm con esférica y coma, en escala logarítmica, y su perfil](docs/captura-foco.png)
 
-## Estado (0.1 en desarrollo): el simulador
+## Qué hace (versión 0.1, en desarrollo)
 
 - **Estudios:** cada trabajo es un estudio que se guarda solo, agrupado por tipo en el panel izquierdo
-  (*Simulaciones ópticas*, *Star tests*, *Seeing*), con su miniatura, su nombre y sus notas (F2). **Archivo → Nuevo**
-  abre una *Simulación de difracción*, una *Prueba de star test* o una *Medición de seeing*.
+  (*Simulaciones ópticas*, *Star tests*, *Seeing*, *Sistemas ópticos*), con su miniatura, su nombre y sus notas (F2).
+  **Archivo → Nuevo** abre una *Simulación de difracción*, una *Prueba de star test*, una *Medición de seeing* o un
+  *Sistema óptico*.
   Cada estudio se **exporta en PDF** (Ctrl+P): un informe A4 con los datos, los números y las vistas.
 
 - **Prueba de star test con imágenes reales:** una imagen extrafocal y una intrafocal (PNG de 8 o 16 bits, JPG, TIFF,
@@ -127,17 +130,65 @@ El nombre es el de la constelación austral de Lacaille, de la misma tanda que *
 - Presentación, ícono, barra de herramientas, visión nocturna (V o F12), pantalla completa (P o F11), F1 con las
   teclas y los cuatro idiomas de la familia (Preferencias → Idioma).
 
-Lo que viene:
-- **0.2** — ~~cromatismo, turbulencia y dobles~~ (ya está, con lo demás de Aberrator); falta: **planetas** simulados
-  (sintéticos o una imagen propia) con distintas aberturas, aberraciones y seeing.
-- **0.3** — ~~análisis del star test con imágenes reales~~ (adelantado: ya está).
-- **0.4** — ~~seeing con videos cortos de estrella~~ (adelantado: ya está). V y τ₀ salen de un solo video cuando la
-  cámara da bastantes cuadros por segundo (≳ 8/D: 100 fps con 80 mm); el modo de dos exposiciones de la app queda
-  afuera, porque Telescopium no maneja la cámara.
+## Instalar
 
-La hoja de ruta está en [`docs/DISENO.md`](docs/DISENO.md).
+### Con la suite
 
-## Línea de comandos
+Telescopium se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+
+```sh
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium
+./install.sh telescopium          # solo Telescopium; sin nombres, todas las apps
+```
+
+### Compilar desde el código
+
+```sh
+make            # el programa
+make test       # las pruebas del núcleo, sin GTK
+make asan       # las mismas con AddressSanitizer y UBSan
+make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
+```
+
+Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99, libpng (para los PNG de 16 bits; viene con GTK) y pthreads.
+No usa la red.
+
+Una simulación con una sola longitud de onda (ocho FFT, cuatro de ellas de 1024×1024) usa unos 30 MB y tarda unas
+décimas de segundo; con luz blanca son nueve longitudes de onda, repartidas entre los núcleos (medio segundo con
+dos) y unos 30 MB más por núcleo. Al mover un control se recalcula solo lo que cambió.
+
+**Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
+
+**Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev gettext git libpng-dev
+git clone https://github.com/sculptor-astro-soft/telescopium.git
+cd telescopium
+make
+make test
+sudo make install          # o ./telescopium sin instalar
+```
+
+**Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git libpng-devel`
+
+**Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
+Makefile usa `$(shell …)`).
+
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+## Uso
+
+### Línea de comandos
 
 ```
 telescopium --list                                  # los instrumentos
@@ -169,17 +220,7 @@ telescopium --startest extra.ser intra.ser --type newtonian --star-distance 25 -
 
 `telescopium --help` muestra todas las opciones.
 
-## Unidades
-
-- Las aberraciones están en **ondas** de la longitud de onda de trabajo (550 nm si no se cambia). En RMS, cada término
-  de Zernike con coeficiente 1 tiene RMS 1 sobre la pupila sin obstruir; en P-V, el coeficiente es el pico a valle
-  del término (λ/4 P-V de esférica son 0,0745 RMS).
-- El desenfoque del star test es el término clásico W₀₂₀·ρ² en ondas P-V, que es lo que se mueve el enfocador:
-  Δz = 8·N²·λ·W₀₂₀ (5 ondas a f/15 en 550 nm son 4,95 mm).
-- La imagen se normaliza al pico de la imagen perfecta de la misma pupila: el máximo en foco es la razón de Strehl
-  (la obstrucción y la araña, que no son aberraciones, se ven en la MTF y en la energía encerrada).
-
-## Datos
+## Datos y archivos
 
 ```
 ~/.config/sculptor-astro-soft/profile.json   el perfil compartido: los telescopios (nombre, abertura y focal)
@@ -191,60 +232,42 @@ telescopium --startest extra.ser intra.ser --type newtonian --star-distance 25 -
                                              una carpeta <id>/ con lo que produce
 ```
 
-## Compilar
+## Unidades
 
-```
-make            # programa
-make test       # pruebas del núcleo, sin GTK
-make asan       # las mismas con AddressSanitizer y UBSan
-make install    # PREFIX=/usr/local; DESTDIR para paquetes. Sin «install -D»: anda con el install de los BSD
-```
+- Las aberraciones están en **ondas** de la longitud de onda de trabajo (550 nm si no se cambia). En RMS, cada término
+  de Zernike con coeficiente 1 tiene RMS 1 sobre la pupila sin obstruir; en P-V, el coeficiente es el pico a valle
+  del término (λ/4 P-V de esférica son 0,0745 RMS).
+- El desenfoque del star test es el término clásico W₀₂₀·ρ² en ondas P-V, que es lo que se mueve el enfocador:
+  Δz = 8·N²·λ·W₀₂₀ (5 ondas a f/15 en 550 nm son 4,95 mm).
+- La imagen se normaliza al pico de la imagen perfecta de la misma pupila: el máximo en foco es la razón de Strehl
+  (la obstrucción y la araña, que no son aberraciones, se ven en la MTF y en la energía encerrada).
 
-Hace falta GTK 2.24 (con Cairo y Pango), libpng (para los PNG de 16 bits; viene con GTK), pthreads, gettext (`msgfmt`)
-y un compilador de C99. En Slackware 15.0 está todo.
-Hay un SlackBuild en `slackware/`. Una simulación entera (ocho FFT, cuatro de ellas de 1024×1024) usa unos 30 MB y tarda unas
-décimas de segundo; al mover un control se recalcula solo lo que cambió.
+## Hoja de ruta
 
-### Debian y Ubuntu
+- **Planetas simulados:** Júpiter, Saturno, Marte y la Luna sintéticos, o una imagen propia, vistos con distintas
+  aberturas, aberraciones y seeing.
+- **Máscaras de enfoque y colimación** (Hartmann, Bahtinov, tri-Bahtinov, Carey, Scheiner, abertura fuera de eje…)
+  diseñadas para el telescopio, con el plano en PDF a escala 1:1, DXF, SVG y STL para cortar o imprimir.
+- **Catálogo de marcas y modelos** de telescopios, para crear el instrumento desde ahí.
+- **Star test:** el método «donut» (cada imagen por separado) y la comparación con un frente de onda de referencia.
+- **Seeing:** V y τ₀ salen de un solo video cuando la cámara da bastantes cuadros por segundo (≳ 8/D: 100 fps con
+  80 mm); el modo de dos exposiciones de la app Android queda afuera, porque Telescopium no maneja la cámara.
 
-GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04). Hacen falta el compilador, `pkg-config`,
-los archivos de desarrollo de GTK 2 (que traen también los de GLib, Cairo, Pango y Fontconfig) y `gettext`, que
-compila las traducciones. Telescopium no usa la red.
-
-```sh
-sudo apt install build-essential pkg-config libgtk2.0-dev libpng-dev gettext git
-git clone https://github.com/sculptor-astro-soft/telescopium.git
-cd telescopium
-make
-make test
-sudo make install          # o ./telescopium sin instalar
-```
-
-Si falta algo, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
-
-```sh
-pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
-msgfmt --version                      # viene con gettext
-```
-
-Las pruebas (`make test`) no necesitan GTK: alcanza con `build-essential`.
-
-En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
+El detalle está en [`docs/DISENO.md`](docs/DISENO.md).
 
 ## Créditos
 
 - Polinomios de Zernike normalizados según R. J. Noll, «Zernike polynomials and atmospheric turbulence», JOSA 66,
   207 (1976). Criterio de Maréchal y razón de Strehl según Born y Wolf, *Principles of Optics*, cap. 9. El star test
   como lo cuenta H. R. Suiter, *Star Testing Astronomical Telescopes* (Willmann-Bell, 1994). La idea de la
-  simulación, de *Aberrator* de Cor Berrevoets.
+  simulación (y de la superficie, la atmósfera, las dobles y el Ronchi), de *Aberrator* 3 de Cor Berrevoets.
 - Los vidrios de Schott y Ohara (catálogos Zemax de los fabricantes) y la fluorita (Malitson 1963), de la base de
   datos de refractiveindex.info (M. Polyanskiy, dominio público CC0); `tools/vidrios/generar.py` arma
   `core/glass_data.c`. Las convenciones del trazado de rayos, las de OSLO y Zemax; los ejemplos de diagramas de
   puntos, de V. Sacek, *Notes on amateur telescope optics* (telescope-optics.net).
 - Las pantallas de turbulencia, por FFT con subarmónicos (Lane, Glindemann y Dainty 1992; Johansson y Gavel 1994;
   J. D. Schmidt, *Numerical simulation of optical wave propagation*, 2010); la exposición larga, con la MTF de
-  Fried (1966). Las funciones de igualación del color, CIE 1931. La idea de la superficie, la atmósfera, las dobles y
-  el Ronchi en el simulador, de *Aberrator* 3 de Cor Berrevoets.
+  Fried (1966). Las funciones de igualación del color, CIE 1931.
 - FFT 2D de Photometria (por Planetographia); lector de JSON de Uranographia; perfil del observador compartido de
   Ephemerides.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
@@ -255,6 +278,12 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
 - El medallón es un refractor en corte con los rayos hasta el foco y, debajo, el disco de Airy en relieve; se dibuja
   en `uranographia/tools/splash_art.py`.
 
+## Autor
+
+**MSc. Santiago Roland**, astrónomo, [Sculptor Astro Soft](https://sculptor-astro.net).
+
+Para el desarrollo de esta aplicación se utilizó la asistencia de herramientas de inteligencia artificial.
+
 ## Licencia
 
-GNU General Public License, versión 3 o posterior (`LICENSE`). © 2026 Sculptor Astro Soft.
+GNU General Public License, versión 3 o posterior (ver [`LICENSE`](LICENSE)). © 2026 Santiago Roland, Sculptor Astro Soft.
