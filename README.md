@@ -9,8 +9,8 @@ Ritchey-Chrétien, Schmidt-Cassegrain y Maksutov, con su obstrucción central y 
 constelación austral de Lacaille, de la misma tanda que **Sculptor**.
 
 Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
-Soft, que reúne los programas de escritorio. Caracteriza el instrumento que usan las demás apps de la familia. Es la
-hermana de escritorio de **Star Test Analyzer** (`startest-android`) y **Seeing Analyzer** (`seeing-android`). Está
+Soft, que reúne los programas de escritorio. Caracteriza el instrumento que usan las demás apps de la familia. Tiene
+versión para Android: **Star Test Analyzer** (`startest-android`) y **Seeing Analyzer** (`seeing-android`). Está
 pensada para aficionados y para estudiantes de liceo y de los primeros años de facultad. Está escrita en C con GTK2 y
 Cairo.
 
@@ -231,6 +231,8 @@ telescopium --startest extra.ser intra.ser --type newtonian --star-distance 25 -
 ~/.local/share/telescopium/estudios/         los estudios: <id>.json, su miniatura <id>.png y, si hace falta,
                                              una carpeta <id>/ con lo que produce
 ```
+
+El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
 
 ## Unidades
 
