@@ -104,11 +104,18 @@ install: $(APP) $(MO)
 	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
 	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
 	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/telescopium/
+	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 
+# Solo lo instalado, sin preguntar (para los paquetes); ./uninstall.sh además ofrece borrar los archivos del usuario.
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(SHARE)/applications/telescopium.desktop
 	for l in $(LINGUAS); do rm -f $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/telescopium.mo; done
+	for s in 16 22 24 32 48 64 128 256; do rm -f $(SHARE)/icons/hicolor/$${s}x$${s}/apps/telescopium.png; done
+	rm -f $(SHARE)/icons/hicolor/scalable/apps/telescopium.svg
 	rm -rf $(DESTDIR)$(DATADIR) $(SHARE)/doc/telescopium
+	if [ -z "$(DESTDIR)" ] && { [ -f $(PREFIX)/share/icons/hicolor/index.theme ] || \
+	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
+	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
 
 clean:
 	rm -rf locale

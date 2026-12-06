@@ -186,6 +186,24 @@ msgfmt --version                      # viene con gettext
 
 Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 
+### Desinstalar
+
+```sh
+sudo ./uninstall.sh            # desde el código; o, sin el código:
+sudo sh /usr/local/share/telescopium/uninstall.sh
+```
+
+Borra el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación, del PREFIX donde
+esté instalado (`--prefix DIR` para otro). Después pregunta si se borran también **tus archivos de Telescopium**
+(los estudios, los instrumentos, las preferencias y los vidrios propios) y, solo si dijiste que sí, en una pregunta
+aparte, **lo que comparte con las demás apps** de Sculptor Astro Soft (`~/.config/sculptor-astro-soft`: el perfil del
+observador y el idioma), que las otras apps también usan. Las dos preguntas dicen que no si se aprieta Intro. Con
+`sudo`, los archivos son los de quien llamó a sudo.
+
+Sin preguntas: `--keep-user-files` (solo el programa), `--user-files` (también tus archivos), `--shared` (también lo
+compartido). `--dry-run` muestra lo que borraría. `make uninstall` borra solo lo instalado, sin tocar nada del
+usuario (para los paquetes).
+
 ## Uso
 
 ### Línea de comandos
