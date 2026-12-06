@@ -4,23 +4,24 @@
 #
 # Borra lo que instaló «make install»: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la
 # documentación. Después pregunta si se borran también los archivos del usuario (estudios, instrumentos,
-# preferencias, vidrios propios) y, aparte, lo que Telescopium comparte con las demás apps de Sculptor Astro Soft
-# (el perfil del observador y el idioma). Las dos preguntas dicen que no si se aprieta Intro.
+# preferencias, vidrios propios, caché) y, solo si dijo que sí, en una pregunta aparte, lo que Telescopium comparte
+# con las demás apps de Sculptor Astro Soft (el perfil del observador y el idioma). Intro es no.
 #
-#   ./uninstall.sh                     el PREFIX donde está instalado (o /usr/local) y las preguntas
+#   ./uninstall.sh                     lo instalado en /usr/local (o donde esté el programa), con las preguntas
 #   ./uninstall.sh --prefix /usr       otro PREFIX
-#   ./uninstall.sh --user-files        borrar también los archivos del usuario, sin preguntar
-#   ./uninstall.sh --shared            …y también lo compartido (implica --user-files)
-#   ./uninstall.sh --keep-user-files   no preguntar y no tocar nada del usuario
-#   ./uninstall.sh --dry-run           mostrar lo que se borraría, sin borrar
+#   ./uninstall.sh --purge             sin preguntar: borra también los archivos del usuario, y lo compartido si
+#                                      no queda otra app de la familia instalada
+#   ./uninstall.sh --shared            con --purge, lo compartido aunque queden otras apps
+#   ./uninstall.sh --keep-user-files   sin preguntar: deja todo lo del usuario
+#   ./uninstall.sh --dry-run           muestra lo que borraría, sin borrar
 #
-# Sin terminal (por ejemplo desde otro script) no pregunta: borra solo el programa, salvo que se pidan
-# --user-files o --shared. Con sudo, los archivos del usuario son los de quien llamó a sudo, no los de root.
+# Sin terminal no pregunta: borra solo lo instalado, salvo --purge. Con sudo, los archivos del usuario son los de
+# quien llamó a sudo. Make install también lo copia en PREFIX/share/telescopium/uninstall.sh, para usarlo sin el
+# código fuente; make uninstall lo llama con --keep-user-files.
 
 set -u
 APP=telescopium
-LINGUAS="en fr pt"
-ICON_SIZES="16 22 24 32 48 64 128 256"
+FAMILY="uranographia photometria astrographia heliographia selenographia planetographia telescopium mechanica ephemerides"
 
 prefix=""
 user_files=ask
@@ -28,7 +29,7 @@ shared=ask
 dry=0
 
 uso() {
-    sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
     exit "${1:-0}"
 }
 
@@ -36,12 +37,12 @@ while [ $# -gt 0 ]; do
     case "$1" in
     --prefix) [ $# -ge 2 ] || uso 1; prefix=$2; shift ;;
     --prefix=*) prefix=${1#--prefix=} ;;
-    --user-files) user_files=yes ;;
-    --shared) user_files=yes; shared=yes ;;
+    --purge|--user-files) user_files=yes; [ "$shared" = force ] || shared=auto ;;
+    --shared) user_files=yes; shared=force ;;
     --keep-user-files) user_files=no; shared=no ;;
     --dry-run|-n) dry=1 ;;
     -h|--help) uso 0 ;;
-    *) echo "uninstall.sh: no conozco «$1» (--help para la ayuda)" >&2; exit 1 ;;
+    *) echo "uninstall.sh: opción desconocida: $1 (ver --help)" >&2; exit 2 ;;
     esac
     shift
 done
@@ -86,12 +87,9 @@ if [ "$dry" = 0 ] && [ -e "$prefix/bin/$APP" ] && [ ! -w "$prefix/bin" ]; then
     echo "No tengo permiso para escribir en $prefix/bin: probá con «sudo ./uninstall.sh»." >&2
     exit 1
 fi
-set --
-set -- "$prefix/bin/$APP" "$share/$APP" "$share/doc/$APP" "$share/applications/$APP.desktop"
-for l in $LINGUAS; do set -- "$@" "$share/locale/$l/LC_MESSAGES/$APP.mo"; done
-for s in $ICON_SIZES; do set -- "$@" "$share/icons/hicolor/${s}x$s/apps/$APP.png"; done
-set -- "$@" "$share/icons/hicolor/scalable/apps/$APP.svg"
-borrar "$@"
+borrar "$prefix/bin/$APP" "$share/$APP" "$share/doc/$APP" "$share/applications/$APP.desktop"
+borrar "$share"/locale/*/LC_MESSAGES/$APP.mo
+borrar "$share"/icons/hicolor/*/apps/$APP.png "$share"/icons/hicolor/scalable/apps/$APP.svg
 
 # El menú y los íconos: si hay cachés en este PREFIX, se rehacen para que el menú no muestre una entrada fantasma.
 if [ "$dry" = 0 ]; then
@@ -110,15 +108,18 @@ fi
 home=${HOME:-}
 xdg_config=${XDG_CONFIG_HOME:-}
 xdg_data=${XDG_DATA_HOME:-}
+xdg_cache=${XDG_CACHE_HOME:-}
 owner=$(id -un 2>/dev/null || echo "")
 if [ "$(id -u)" = 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
     owner=$SUDO_USER
     home=$( (getent passwd "$SUDO_USER" 2>/dev/null || grep "^$SUDO_USER:" /etc/passwd) | cut -d: -f6)
     xdg_config=""
     xdg_data=""
+    xdg_cache=""
 fi
 case "$xdg_config" in /*) ;; *) xdg_config=$home/.config ;; esac
 case "$xdg_data" in /*) ;; *) xdg_data=$home/.local/share ;; esac
+case "$xdg_cache" in /*) ;; *) xdg_cache=$home/.cache ;; esac
 
 if [ -z "$home" ] || [ "$home" = / ]; then
     echo "No sé cuál es la carpeta del usuario: no toco sus archivos."
@@ -127,17 +128,20 @@ fi
 
 mine_cfg=$xdg_config/$APP
 mine_data=$xdg_data/$APP
+mine_cache=$xdg_cache/$APP
 common=$xdg_config/sculptor-astro-soft
+tam() { du -sh "$1" 2>/dev/null | cut -f1; }
 
-if [ -e "$mine_cfg" ] || [ -e "$mine_data" ]; then
+if [ -e "$mine_cfg" ] || [ -e "$mine_data" ] || [ -e "$mine_cache" ]; then
     echo
     echo "Los archivos de Telescopium de $owner:"
-    [ -e "$mine_cfg" ] && echo "  $mine_cfg   (instrumentos, preferencias, vidrios propios)"
-    [ -e "$mine_data" ] && echo "  $mine_data   (los estudios, con sus imágenes y sus notas)"
+    [ -e "$mine_data" ] && echo "  $mine_data  ($(tam "$mine_data"): los estudios, con sus imágenes y sus notas)"
+    [ -e "$mine_cfg" ] && echo "  $mine_cfg  ($(tam "$mine_cfg"): instrumentos, preferencias, vidrios propios)"
+    [ -e "$mine_cache" ] && echo "  $mine_cache  ($(tam "$mine_cache"): caché)"
     if [ "$user_files" = ask ]; then
         if pregunta "¿Borrarlos también? No se pueden recuperar."; then user_files=yes; else user_files=no; fi
     fi
-    if [ "$user_files" = yes ]; then borrar "$mine_cfg" "$mine_data"
+    if [ "$user_files" = yes ]; then borrar "$mine_data" "$mine_cfg" "$mine_cache"
     else echo "  Quedan donde están."
     fi
 else
@@ -146,13 +150,25 @@ fi
 
 # Lo compartido, solo si se borró lo propio y con una pregunta aparte: lo usan las otras apps de la familia.
 if [ "$user_files" = yes ] && [ -e "$common" ]; then
+    others=""
+    for a in $FAMILY; do
+        [ "$a" = "$APP" ] && continue
+        if [ -x "$prefix/bin/$a" ] || command -v "$a" >/dev/null 2>&1; then others="$others $a"; fi
+    done
     echo
     echo "Lo que Telescopium comparte con las demás apps de Sculptor Astro Soft:"
-    echo "  $common   (el perfil del observador: sitios y equipo; el idioma)"
-    if [ "$shared" = ask ]; then
-        echo "  Lo usan también las otras apps que tengas instaladas: si lo borrás, pierden tus sitios, tu equipo y el idioma."
-        if pregunta "¿Borrarlo también?"; then shared=yes; else shared=no; fi
+    echo "  $common  (el perfil del observador: sitios y equipo; el idioma)"
+    if [ -n "$others" ]; then
+        echo "  Lo usan también las otras apps instaladas ($(echo $others | sed 's/ /, /g')): si lo borrás, pierden"
+        echo "  tus sitios, tu equipo y el idioma."
+    else
+        echo "  No queda otra app de la familia instalada."
     fi
+    case "$shared" in
+    force) shared=yes ;;
+    auto) if [ -n "$others" ]; then shared=no; else shared=yes; fi ;;
+    ask) if pregunta "¿Borrarlo también?"; then shared=yes; else shared=no; fi ;;
+    esac
     if [ "$shared" = yes ]; then borrar "$common"
     else echo "  Queda donde está."
     fi
