@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include "sas_compat.h"
 
 const char *const TS_GLASS_CATS[TS_GLASS_NCAT] = { "Schott", "Ohara", N_("clásicos"), N_("cristales"), N_("del usuario") };
 
@@ -24,9 +25,8 @@ static int nall = -1;
 const char *ts_glass_user_path(void)
 {
     static char path[1024];
-    const char *x = getenv("XDG_CONFIG_HOME"), *home = getenv("HOME");
-    if (x && x[0] == '/') snprintf(path, sizeof path, "%s/telescopium/vidrios.txt", x);
-    else snprintf(path, sizeof path, "%s/.config/telescopium/vidrios.txt", home ? home : ".");
+    char base[700];
+    snprintf(path, sizeof path, "%s/telescopium/vidrios.txt", sas_user_config_dir(base, sizeof base));
     return path;
 }
 

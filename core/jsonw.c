@@ -6,6 +6,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "sas_compat.h"
 
 static void put_str(FILE *f, const char *s)
 {
@@ -87,7 +88,7 @@ void ts_mkdirs_for(const char *path)
 {
     char d[1024];
     snprintf(d, sizeof d, "%s", path);
-    char *slash = strrchr(d, '/');
+    char *slash = (char *)sas_last_sep(d);
     if (!slash) return;
     *slash = 0;
     for (char *p = d + 1; *p; p++)

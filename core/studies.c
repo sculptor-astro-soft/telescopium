@@ -16,6 +16,7 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#include "sas_compat.h"
 
 const char *const TS_STUDY_KEYS[TS_STUDY_N] = { "simulation", "startest", "seeing", "system" };
 const char *const TS_STUDY_GROUPS[TS_STUDY_N] = { N_("Simulaciones ópticas"), N_("Star tests"), N_("Seeing"),
@@ -26,9 +27,8 @@ const char *const TS_STUDY_NAMES[TS_STUDY_N] = { N_("Simulación de difracción"
 const char *ts_studies_dir(void)
 {
     static char dir[1024];
-    const char *x = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
-    if (x && x[0] == '/') snprintf(dir, sizeof dir, "%s/telescopium/estudios", x);
-    else snprintf(dir, sizeof dir, "%s/.local/share/telescopium/estudios", home ? home : ".");
+    char base[700];
+    snprintf(dir, sizeof dir, "%s/telescopium/estudios", sas_user_data_dir(base, sizeof base));
     return dir;
 }
 
