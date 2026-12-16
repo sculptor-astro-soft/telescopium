@@ -23,6 +23,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "../core/sas_compat.h"
 
 static int fails, total;
 #define CHECK(c, ...) do { total++; if (!(c)) { fails++; printf("FALLA %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -268,9 +269,7 @@ static void test_scopes(void)
     ts_scopes_load_all(&l);
     CHECK(ts_scopes_visible(&l) == 1, "el sacado sigue afuera de la lista");
     ts_scopes_free(&l);
-    char cmd[400];
-    snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
-    if (system(cmd)) {}
+    sas_rmtree(dir);
     unsetenv("XDG_CONFIG_HOME");
 }
 
@@ -309,9 +308,7 @@ static void test_studies(void)
     ts_studies_load(&l);
     CHECK(l.n == 1, "después de borrar queda uno");
     ts_studies_free(&l);
-    char cmd[300];
-    snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
-    if (system(cmd)) {}
+    sas_rmtree(dir);
     unsetenv("XDG_DATA_HOME");
 }
 
@@ -518,9 +515,7 @@ static void test_startest(int quick)
             CHECK(ts_startest_load_images(&t, &t.st.res) && t.st.res.mex && t.st.res.mex[100] == r.mex[100], "imágenes leídas");
             ts_st_result_free(&t.st.res);
             ts_study_delete(&s);
-            char cmd[100];
-            snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
-            if (system(cmd)) {}
+            sas_rmtree(dir);
             unsetenv("XDG_DATA_HOME");
         }
     }
@@ -652,9 +647,7 @@ static void test_seeing(void)
             CHECK(ts_seeing_load_plot(&rd, &pl) && pl.nv == n && pl.nstack == r.plot.nstack && pl.x[10] == r.plot.x[10], "lo que se dibuja, leído");
             ts_see_plot_free(&pl);
             ts_study_delete(&st);
-            char cmd[100];
-            snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
-            if (system(cmd)) {}
+            sas_rmtree(dir);
             unsetenv("XDG_DATA_HOME");
         }
     }

@@ -10,13 +10,13 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "sas_compat.h"
 
 const char *ts_scopes_path(void)
 {
     static char path[1024];
-    const char *x = getenv("XDG_CONFIG_HOME"), *home = getenv("HOME");
-    if (x && x[0] == '/') snprintf(path, sizeof path, "%s/telescopium/instruments.json", x);
-    else snprintf(path, sizeof path, "%s/.config/telescopium/instruments.json", home ? home : ".");
+    char base[700];
+    snprintf(path, sizeof path, "%s/telescopium/instruments.json", sas_user_config_dir(base, sizeof base));
     return path;
 }
 
@@ -138,7 +138,7 @@ static int mkdirs(const char *path)
 {
     char d[1024];
     snprintf(d, sizeof d, "%s", path);
-    char *slash = strrchr(d, '/');
+    char *slash = (char *)sas_last_sep(d);
     if (!slash) return 0;
     *slash = 0;
     for (char *p = d + 1; *p; p++)

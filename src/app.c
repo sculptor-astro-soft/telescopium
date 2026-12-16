@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../core/sas_compat.h"
 
 #define CONNECT(w, sig, cb) g_signal_connect(w, sig, G_CALLBACK(cb), a)
 
@@ -1013,8 +1014,10 @@ static void build(App *a)
 
 int main(int argc, char **argv)
 {
+    sas_crash_handler("telescopium"); /* Windows: si se cae, dice dónde */
+    sas_args_utf8(&argc, &argv);      /* Windows: los nombres de archivo con tildes, en UTF-8 */
     i18n_init(LOCALEDIR);
-    if (ts_cli_wants(argc, argv)) return ts_cli_run(argc, argv);
+    if (ts_cli_wants(argc, argv)) { sas_attach_console(); return ts_cli_run(argc, argv); }
 
     App *a = g_new0(App, 1);
     a->cur = -1;
