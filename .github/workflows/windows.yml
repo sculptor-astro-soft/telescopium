@@ -39,7 +39,9 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake \
-            libtool gettext autopoint pkg-config zip unzip nsis libpng-dev
+            libtool gettext autopoint pkg-config zip unzip nsis libpng-dev \
+            libglib2.0-dev-bin libgdk-pixbuf2.0-bin libgtk2.0-dev gtk-update-icon-cache
+          # glib-mkenums, glib-genmarshal, gdk-pixbuf-csource…: la pila para Windows usa las de Linux al compilar
           pip install meson ninja
 
       - name: Pruebas en Linux
