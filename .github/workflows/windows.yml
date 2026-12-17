@@ -1,87 +1,103 @@
-# El instalador de Telescopium para Windows 7 en adelante, armado en Linux con cada cambio.
+# Telescopium para Windows: con cada cambio en main arma el instalador y el zip portable y los publica en el release
+# «windows» (siempre la misma dirección de descarga). Con una etiqueta v* los publica además en el release de esa
+# versión. En un PR solo lo arma (queda en la ejecución, como artefacto), sin publicar nada. También se puede correr
+# a mano (Actions → Windows → Run workflow).
 #
-# En cada push: pruebas en Linux, la pila de GTK2 para Windows de observatorium (windows/build-deps.sh; se guarda en
-# la caché mientras no cambie), el zip portable (windows/make-app.sh) y el instalador (windows/make-installer.sh).
-# Todo va al release «windows» de este repo:
-#   main          → telescopium-setup.exe y telescopium-win7-i686.zip (los nombres fijos, para enlazar)
-#   otras ramas   → telescopium-<rama>-setup.exe (para probar un PR antes de fusionarlo)
+# Lo mismo que windows/make-installer.sh: la pila de GTK2 para Windows 7 de observatorium (se guarda en la caché de
+# Actions; se vuelve a compilar solo si cambia build-deps.sh o SHA256SUMS), make-app.sh y NSIS.
 name: Windows
 
 on:
   push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 concurrency:
   group: windows-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  installer:
+  windows:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - name: Telescopium
+        uses: actions/checkout@v4
         with:
           path: telescopium
 
-      - uses: actions/checkout@v4
+      - name: Sculptor Observatorium (la pila para Windows)
+        uses: actions/checkout@v4
         with:
           repository: sculptor-astro-soft/observatorium
           path: observatorium
-
-      # 3.11: la GLib 2.56 de la pila usa distutils, que Python 3.12 ya no trae
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
 
       - name: Herramientas
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake \
-            libtool gettext autopoint pkg-config zip unzip nsis libpng-dev \
-            libglib2.0-dev-bin libgdk-pixbuf2.0-bin libgtk2.0-dev gtk-update-icon-cache
-          # glib-mkenums, glib-genmarshal, gdk-pixbuf-csource…: la pila para Windows usa las de Linux al compilar
-          pip install meson ninja
+            libtool gettext autopoint pkg-config zip unzip nsis ca-certificates libgtk2.0-dev libglib2.0-dev-bin \
+            libpng-dev
+          python3 -m pip install --user --break-system-packages meson ninja
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Pruebas en Linux
         run: make -C telescopium test
 
-      - name: La pila de GTK2 para Windows (de la caché, si no cambió)
-        id: deps
+      - name: Caché de la pila de GTK2
+        id: pila
         uses: actions/cache@v4
         with:
           path: observatorium/windows/build/i686/root
-          key: win7-i686-${{ hashFiles('observatorium/windows/build-deps.sh', 'observatorium/windows/SHA256SUMS') }}
+          key: win7-i686-${{ hashFiles('observatorium/windows/build-deps.sh', 'observatorium/windows/SHA256SUMS') }}-ubuntu-24.04
 
-      - name: Compilar la pila
-        if: steps.deps.outputs.cache-hit != 'true'
+      - name: Pila de GTK2 para Windows 7 (solo si no está en la caché)
+        if: steps.pila.outputs.cache-hit != 'true'
         run: sh observatorium/windows/build-deps.sh
 
-      - name: El zip portable
-        run: sh observatorium/windows/make-app.sh telescopium "$GITHUB_WORKSPACE/telescopium"
+      - name: Instalador y zip
+        run: sh telescopium/windows/make-installer.sh observatorium
 
-      - name: El instalador
-        run: |
-          sh telescopium/windows/make-installer.sh observatorium/windows/build/i686/telescopium-win7-i686.zip \
-             "$GITHUB_WORKSPACE/telescopium-setup.exe"
+      - name: Guardar en la ejecución
+        uses: actions/upload-artifact@v4
+        with:
+          name: telescopium-windows
+          path: telescopium/dist/*
 
-      - name: Al release «windows»
+      - name: Publicar en el release «windows»
+        if: github.ref == 'refs/heads/main'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         working-directory: telescopium
         run: |
-          branch=$(echo "$BRANCH" | tr '/' '-')
-          gh release view windows >/dev/null 2>&1 || gh release create windows --prerelease \
-            --title "Telescopium para Windows (prueba)" \
-            --notes "El instalador de Telescopium para Windows 7 en adelante: se actualiza solo con cada cambio. telescopium-setup.exe y telescopium-win7-i686.zip son los de main; telescopium-<rama>-setup.exe, los de cada rama."
-          if [ "$branch" = main ]; then
-            cp "$GITHUB_WORKSPACE/telescopium-setup.exe" telescopium-setup.exe
-            cp ../observatorium/windows/build/i686/telescopium-win7-i686.zip telescopium-win7-i686.zip
-            gh release upload windows telescopium-setup.exe telescopium-win7-i686.zip --clobber
-            gh release edit windows --notes "El instalador de Telescopium para Windows 7 en adelante, de main ($(git rev-parse --short HEAD), $(date -u +%Y-%m-%d)). Se actualiza solo con cada cambio. telescopium-setup.exe instala; telescopium-win7-i686.zip es la versión portable (se descomprime y se abre bin\\telescopium.exe). telescopium-<rama>-setup.exe son los de cada rama, para probar antes de fusionar."
+          SHA=$(git rev-parse --short HEAD)
+          NOTES="Última compilación de main ($SHA, $(date -u +%Y-%m-%d)) para Windows 7 en adelante, 32 bits.
+
+          - **telescopium-win7-setup.exe**: instala en Program Files y pone el acceso en el menú Inicio, carpeta «Sculptor Observatorium». Se desinstala desde «Agregar o quitar programas».
+          - **telescopium-win7-i686.zip**: se descomprime en cualquier lugar y se abre bin\\telescopium.exe. No instala nada.
+
+          Se rehace sola con cada cambio. Es una versión en desarrollo."
+          if gh release view windows >/dev/null 2>&1; then
+            gh release edit windows --title "Telescopium para Windows (última de main)" --notes "$NOTES" --prerelease
           else
-            cp "$GITHUB_WORKSPACE/telescopium-setup.exe" "telescopium-$branch-setup.exe"
-            gh release upload windows "telescopium-$branch-setup.exe" --clobber
+            gh release create windows --title "Telescopium para Windows (última de main)" --notes "$NOTES" \
+              --prerelease --target "$GITHUB_SHA"
           fi
+          gh release upload windows dist/* --clobber
+          # la etiqueta sigue al commit compilado
+          git tag -f windows "$GITHUB_SHA"
+          git push -f origin refs/tags/windows
+
+      - name: Publicar en el release de la versión
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: telescopium
+        run: |
+          TAG=${GITHUB_REF#refs/tags/}
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Telescopium $TAG" --notes ""
+          gh release upload "$TAG" dist/* --clobber

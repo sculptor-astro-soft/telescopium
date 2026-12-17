@@ -1,7 +1,7 @@
 ; Telescopium — el instalador para Windows 7 en adelante (NSIS 3, se compila en Linux con makensis).
 ; Copyright (C) 2026 Santiago Roland, Sculptor Astro Soft. GPL v3 o posterior.
 ;
-; Lo arma windows/make-installer.sh a partir del zip portable de observatorium/windows/make-app.sh:
+; Lo arma windows/make-installer.sh (con el zip portable de observatorium/windows/make-app.sh):
 ;   makensis -DAPP=telescopium -DNAME=Telescopium -DVERSION=0.1-dev -DVIVERSION=0.1.0.0 \
 ;            -DSRC=<carpeta del zip> -DOUT=<setup.exe> -DTOP=<el repo> windows/installer.nsi
 ;
@@ -24,7 +24,7 @@ ManifestSupportedOS all
 
 !define SUITE "Sculptor Observatorium"
 !define PUBLISHER "Sculptor Astro Soft"
-!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Sculptor${NAME}"
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SUITE} ${NAME}"
 !define WEB "https://sculptor-astro.net/escritorio/${APP}.html"
 
 Name "${NAME}"

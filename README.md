@@ -145,25 +145,23 @@ cd observatorium
 
 ### Windows
 
-Para Windows 7 en adelante (7, 8, 8.1, 10 y 11, de 32 o 64 bits) hay un **instalador**:
-[telescopium-setup.exe](https://github.com/sculptor-astro-soft/telescopium/releases/download/windows/telescopium-setup.exe).
-Instala en «Archivos de programa\Sculptor Observatorium\Telescopium», con un acceso en la carpeta **Sculptor
-Observatorium** del menú Inicio y, si se elige, en el escritorio. Trae todo lo que necesita (GTK 2 y las demás
-bibliotecas): no hay que instalar nada más. Está en inglés, español, francés y portugués, según el idioma de Windows.
+Para Windows 7 en adelante (7, 8, 8.1, 10 y 11, de 32 o 64 bits), en el release
+[«windows»](https://github.com/sculptor-astro-soft/telescopium/releases/tag/windows):
 
-También hay una **versión portable**,
-[telescopium-win7-i686.zip](https://github.com/sculptor-astro-soft/telescopium/releases/download/windows/telescopium-win7-i686.zip):
-se descomprime en cualquier carpeta y se abre `bin\telescopium.exe`; no instala nada.
+- **`telescopium-win7-setup.exe`**, el instalador: instala en «Archivos de programa\Sculptor Observatorium\Telescopium»,
+  con un acceso en la carpeta **Sculptor Observatorium** del menú Inicio y, si se elige, en el escritorio. Trae todo lo
+  que necesita (GTK 2 y las demás bibliotecas): no hay que instalar nada más. Está en español, inglés, francés y
+  portugués, según el idioma de Windows.
+- **`telescopium-win7-i686.zip`**, la versión portable: se descomprime en cualquier carpeta y se abre
+  `bin\telescopium.exe`; no instala nada.
 
-Los dos se arman solos con cada cambio en el código, en el release
-[«windows»](https://github.com/sculptor-astro-soft/telescopium/releases/tag/windows) (la acción
-`.github/workflows/windows.yml`). Ahí también está el instalador de cada rama en desarrollo,
-`telescopium-<rama>-setup.exe`, para probarlo antes de que entre. La versión para Windows **está en prueba**.
+Los dos se rehacen solos con cada cambio en main (la acción `.github/workflows/windows.yml`); en un PR, la acción los
+deja en la ejecución, para probarlos antes de fusionar. La versión para Windows **está en desarrollo**.
 
 Se desinstala desde «Agregar o quitar programas» (o «Aplicaciones», en Windows 10 y 11), con la misma regla que en
 Linux: borra solo Telescopium, pregunta si se borran también tus archivos (`%LOCALAPPDATA%\telescopium`; por
-omisión se conservan) y nunca toca lo que comparten todas las apps (`%LOCALAPPDATA%\sculptor-astro-soft`).
-Sin preguntas: `uninstall.exe /S` conserva tus archivos y `uninstall.exe /S /PURGE` los borra; `telescopium-setup.exe
+omisión se conservan) y nunca toca lo que comparten todas las apps (`%LOCALAPPDATA%\sculptor-astro-soft`). Sin
+preguntas: `uninstall.exe /S` conserva tus archivos y `uninstall.exe /S /PURGE` los borra; `telescopium-win7-setup.exe
 /S` instala sin preguntas.
 
 ### Compilar desde el código
@@ -223,13 +221,12 @@ Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 paquetes que hacen falta):
 
 ```sh
-sh windows/build-deps.sh                              # en observatorium: la pila (unos 8 minutos, una vez)
-sh windows/make-app.sh telescopium ../telescopium     # en observatorium: el zip portable
-sh windows/make-installer.sh ../observatorium/windows/build/i686/telescopium-win7-i686.zip   # aquí: el instalador
+sh ../observatorium/windows/build-deps.sh       # la pila, en observatorium (unos 8 minutos, una vez)
+sh windows/make-installer.sh ../observatorium   # dist/telescopium-win7-i686.zip y dist/telescopium-win7-setup.exe
 ```
 
-`make windows WINROOT=…` compila solo el programa y las pruebas (`build-win/`). El instalador se arma con NSIS
-(`sudo apt install nsis`) a partir de `windows/installer.nsi`.
+El instalador se arma con NSIS (`sudo apt install nsis`) a partir de `windows/installer.nsi`. `make windows
+WINROOT=…` compila solo el programa y las pruebas (`build-win/`).
 
 ### Desinstalar
 
