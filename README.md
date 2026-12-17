@@ -1,12 +1,14 @@
 # Telescopium
 
+<img src="docs/banner.png" alt="Telescopium: la pantalla con la que arranca" width="600">
+
 *Telescope optics simulation, star test, diffraction and atmospheric seeing*
 
-**Telescopium** es la app sobre **el telescopio y la atmósfera**, para el escritorio (Linux y otros Unix, y Windows 7
-en adelante): simular la óptica de cualquier telescopio (como Aberrator), armar sistemas ópticos con trazado de rayos,
-analizar el star test con imágenes reales y medir el seeing. Sirve para refractores acromáticos y apocromáticos,
-newtonianos, Cassegrain, Ritchey-Chrétien, Schmidt-Cassegrain y Maksutov, con su obstrucción central y su araña. El
-nombre es el de la constelación austral de Lacaille, de la misma tanda que **Sculptor**.
+**Telescopium** es la app sobre **el telescopio y la atmósfera**, para el escritorio (GNU/Linux, BSD y Windows):
+simular la óptica de cualquier telescopio (como Aberrator), armar sistemas ópticos con trazado de rayos, analizar el
+star test con imágenes reales y medir el seeing. Sirve para refractores acromáticos y apocromáticos, newtonianos,
+Cassegrain, Ritchey-Chrétien, Schmidt-Cassegrain y Maksutov, con su obstrucción central y su araña. El nombre es el de
+la constelación austral de Lacaille, de la misma tanda que **Sculptor**.
 
 Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
 Soft, que reúne los programas de escritorio. Caracteriza el instrumento que usan las demás apps de la familia. Tiene
@@ -132,18 +134,13 @@ Cairo.
 
 ## Instalar
 
-### Con la suite
+| Sistema | Cómo |
+|---|---|
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/telescopium/releases/download/windows/telescopium-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh telescopium`) o [compilando](#gnulinux) |
+| **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
-En Linux y en los BSD, Telescopium se puede instalar sola o junto con las demás apps con el instalador de
-[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
-
-```sh
-git clone https://github.com/sculptor-astro-soft/observatorium.git
-cd observatorium
-./install.sh telescopium          # solo Telescopium; sin nombres, todas las apps
-```
-
-### Windows
+### Windows 7, 8, 8.1, 10 y 11
 
 Para Windows 7 en adelante (7, 8, 8.1, 10 y 11, de 32 o 64 bits), en el release
 [«windows»](https://github.com/sculptor-astro-soft/telescopium/releases/tag/windows):
@@ -164,6 +161,32 @@ omisión se conservan) y nunca toca lo que comparten todas las apps (`%LOCALAPPD
 preguntas: `uninstall.exe /S` conserva tus archivos y `uninstall.exe /S /PURGE` los borra; `telescopium-win7-setup.exe
 /S` instala sin preguntas.
 
+**Para armarlo desde Linux**, con MinGW-w64 y la pila de GTK 2 para Windows 7 de
+[observatorium/windows](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows) (ahí están los
+paquetes que hacen falta):
+
+```sh
+sh ../observatorium/windows/build-deps.sh       # la pila, en observatorium (unos 8 minutos, una vez)
+sh windows/make-installer.sh ../observatorium   # dist/telescopium-win7-i686.zip y dist/telescopium-win7-setup.exe
+```
+
+El instalador se arma con NSIS (`sudo apt install nsis`) a partir de `windows/installer.nsi`. `make windows
+WINROOT=…` compila solo el programa y las pruebas (`build-win/`).
+
+Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
+[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
+
+### Con la suite
+
+En Linux y en los BSD, Telescopium se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+
+```sh
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium
+./install.sh telescopium          # solo Telescopium; sin nombres, todas las apps
+```
+
 ### Compilar desde el código
 
 ```sh
@@ -180,6 +203,17 @@ Una simulación con una sola longitud de onda (ocho FFT, cuatro de ellas de 1024
 décimas de segundo; con luz blanca son nueve longitudes de onda, repartidas entre los núcleos (medio segundo con
 dos) y unos 30 MB más por núcleo. Al mover un control se recalcula solo lo que cambió.
 
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+#### GNU/Linux
+
 **Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
 
 **Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
@@ -195,38 +229,33 @@ sudo make install          # o ./telescopium sin instalar
 
 **Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git libpng-devel`
 
+#### BSD
+
 **FreeBSD** (y GhostBSD), con GNU make:
 
 ```sh
 pkg install gtk2 png pkgconf gettext-tools gmake git
+git clone https://github.com/sculptor-astro-soft/telescopium.git
+cd telescopium
 gmake
 gmake test
 gmake install              # en /usr/local
 ```
 
-**Otros Unix:** NetBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el Makefile usa
-`$(shell …)`).
-
-**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+**NetBSD**, con los paquetes de pkgsrc (`pkgin`) y GNU make. GTK y gettext quedan en `/usr/pkg`, y el
+Makefile los busca ahí solo:
 
 ```sh
-pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
-msgfmt --version                      # viene con gettext
+pkgin install gtk2+ png pkg-config gettext-tools gmake git
+git clone https://github.com/sculptor-astro-soft/telescopium.git
+cd telescopium
+gmake
+gmake test
+gmake install              # en /usr/local, como root (su, sudo o doas)
 ```
 
-Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
-
-**Para Windows**, desde Linux, con MinGW-w64 y la pila de GTK 2 para Windows 7 de
-[observatorium/windows](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows) (ahí están los
-paquetes que hacen falta):
-
-```sh
-sh ../observatorium/windows/build-deps.sh       # la pila, en observatorium (unos 8 minutos, una vez)
-sh windows/make-installer.sh ../observatorium   # dist/telescopium-win7-i686.zip y dist/telescopium-win7-setup.exe
-```
-
-El instalador se arma con NSIS (`sudo apt install nsis`) a partir de `windows/installer.nsi`. `make windows
-WINROOT=…` compila solo el programa y las pruebas (`build-win/`).
+**OpenBSD y DragonFly:** lo mismo, con GTK 2 de sus paquetes (en OpenBSD, `pkg_add gtk+2 gettext-tools gmake git`) y
+`gmake`.
 
 ### Desinstalar
 
