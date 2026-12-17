@@ -246,7 +246,7 @@ gmake install              # en /usr/local
 Makefile los busca ahí solo:
 
 ```sh
-pkgin install gtk2+ png pkgconf gettext-tools gmake git
+pkgin install gtk2+ png pkg-config gettext-tools gmake git
 git clone https://github.com/sculptor-astro-soft/telescopium.git
 cd telescopium
 gmake
