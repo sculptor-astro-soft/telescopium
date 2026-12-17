@@ -88,6 +88,10 @@ jobs:
               --prerelease --target "$GITHUB_SHA"
           fi
           gh release upload windows dist/* --clobber
+          # fuera lo que no se armó ahora (nombres viejos, pruebas)
+          for a in $(gh release view windows --json assets --jq '.assets[].name'); do
+            [ -f "dist/$a" ] || gh release delete-asset windows "$a" --yes
+          done
           # la etiqueta sigue al commit compilado
           git tag -f windows "$GITHUB_SHA"
           git push -f origin refs/tags/windows
