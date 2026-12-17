@@ -1,5 +1,5 @@
 # Telescopium — óptica del telescopio y seeing: star test, simulación óptica y medición del seeing.
-# GTK 2.24 + Cairo. Compila en Slackware 15.0 (también 32 bits) y en cualquier Linux o BSD con GTK 2.24.
+# GTK 2.24 + Cairo. Compila en Slackware 15.0 (también 32 bits), en cualquier Linux y en FreeBSD (con gmake).
 #
 #   make            programa
 #   make test       pruebas del núcleo (no necesitan GTK)
@@ -18,14 +18,19 @@ CFLAGS    += -std=gnu99 -Wall -Wextra -Wno-unused-parameter
 CPPFLAGS  += -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE
 LDLIBS    += -lm
 
+# FreeBSD y los otros BSD: gettext está en los paquetes (LOCALBASE), no en el sistema
+include tools/sas-bsd.mk
+CFLAGS  += $(SAS_CPPFLAGS)
+LDLIBS  += $(SAS_LIBS)
+
 # Sin los archivos de desarrollo de GTK 2, pkg-config no devuelve nada y el compilador se detiene en
 # «glib.h: No such file or directory». Se avisa antes, solo si se compila el programa (las pruebas no usan GTK).
 ifneq ($(if $(MAKECMDGOALS),$(filter all telescopium install,$(MAKECMDGOALS)),si),)
 ifneq ($(shell pkg-config --exists gtk+-2.0 2>/dev/null && echo si),si)
-$(error Faltan pkg-config o los archivos de desarrollo de GTK 2 (gtk+-2.0). Debian/Ubuntu: sudo apt install build-essential pkg-config libgtk2.0-dev libpng-dev gettext ; Fedora: sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext ; Slackware 15: vienen con gtk+2)
+$(error Faltan pkg-config o los archivos de desarrollo de GTK 2 (gtk+-2.0). Debian/Ubuntu: sudo apt install build-essential pkg-config libgtk2.0-dev libpng-dev gettext ; Fedora: sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext ; FreeBSD: pkg install gtk2 pkgconf gettext-tools gmake ; Slackware 15: vienen con gtk+2)
 endif
 ifeq ($(shell command -v msgfmt 2>/dev/null),)
-$(error Falta msgfmt para compilar las traducciones. Debian/Ubuntu: sudo apt install gettext ; Fedora: sudo dnf install gettext ; Slackware 15: paquete gettext-tools)
+$(error Falta msgfmt para compilar las traducciones. Debian/Ubuntu: sudo apt install gettext ; Fedora: sudo dnf install gettext ; FreeBSD: pkg install gtk2 pkgconf gettext-tools gmake ; Slackware 15: paquete gettext-tools)
 endif
 endif
 
@@ -81,7 +86,7 @@ test: tests/test_core
 	./tests/test_core
 
 asan:
-	$(CC) $(CPPFLAGS) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+	$(CC) $(CPPFLAGS) $(SAS_CPPFLAGS) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
 	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) $(LDLIBS)
 	TS_QUICK=1 ./tests/test_core_asan
 
@@ -108,7 +113,6 @@ install: $(APP) $(MO)
 	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
 	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
 	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/telescopium/
-	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 
 # Lo instalado, sin preguntar y sin tocar los archivos del usuario (para eso, ./uninstall.sh).
 # Con un PREFIX en la carpeta personal, deja la carpeta de datos si también tiene archivos del usuario.
