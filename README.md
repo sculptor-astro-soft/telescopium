@@ -204,8 +204,8 @@ Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 
 Borra **solo Telescopium**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación.
 Después **pregunta si se borran también tus archivos de Telescopium** (`~/.local/share/telescopium`, `~/.config/telescopium`,
-`~/.cache/telescopium`); por omisión se conservan. Si hace falta, pide `sudo` solo; los archivos que borra son los del
-usuario que lo llamó.
+`~/.cache/telescopium`); por omisión se conservan. Si hace falta, pide `sudo` (o `doas`, en los BSD) solo; los archivos
+que borra son los del usuario que lo llamó.
 
 **Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
 observador). Eso se ofrece borrar solo al desinstalar la suite entera, con `observatorium/uninstall.sh`.
