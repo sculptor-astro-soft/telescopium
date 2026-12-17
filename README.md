@@ -2,11 +2,11 @@
 
 *Telescope optics simulation, star test, diffraction and atmospheric seeing*
 
-**Telescopium** es la app sobre **el telescopio y la atmósfera**, para el escritorio (Linux y otros Unix): simular la
-óptica de cualquier telescopio (como Aberrator), armar sistemas ópticos con trazado de rayos, analizar el star test
-con imágenes reales y medir el seeing. Sirve para refractores acromáticos y apocromáticos, newtonianos, Cassegrain,
-Ritchey-Chrétien, Schmidt-Cassegrain y Maksutov, con su obstrucción central y su araña. El nombre es el de la
-constelación austral de Lacaille, de la misma tanda que **Sculptor**.
+**Telescopium** es la app sobre **el telescopio y la atmósfera**, para el escritorio (Linux y otros Unix, y Windows 7
+en adelante): simular la óptica de cualquier telescopio (como Aberrator), armar sistemas ópticos con trazado de rayos,
+analizar el star test con imágenes reales y medir el seeing. Sirve para refractores acromáticos y apocromáticos,
+newtonianos, Cassegrain, Ritchey-Chrétien, Schmidt-Cassegrain y Maksutov, con su obstrucción central y su araña. El
+nombre es el de la constelación austral de Lacaille, de la misma tanda que **Sculptor**.
 
 Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
 Soft, que reúne los programas de escritorio. Caracteriza el instrumento que usan las demás apps de la familia. Tiene
@@ -134,7 +134,7 @@ Cairo.
 
 ### Con la suite
 
-Telescopium se puede instalar sola o junto con las demás apps con el instalador de
+En Linux y en los BSD, Telescopium se puede instalar sola o junto con las demás apps con el instalador de
 [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
 
 ```sh
@@ -142,6 +142,27 @@ git clone https://github.com/sculptor-astro-soft/observatorium.git
 cd observatorium
 ./install.sh telescopium          # solo Telescopium; sin nombres, todas las apps
 ```
+
+### Windows
+
+Para Windows 7 en adelante (7, 8, 8.1, 10 y 11, de 32 o 64 bits), en el release
+[«windows»](https://github.com/sculptor-astro-soft/telescopium/releases/tag/windows):
+
+- **`telescopium-win7-setup.exe`**, el instalador: instala en «Archivos de programa\Sculptor Observatorium\Telescopium»,
+  con un acceso en la carpeta **Sculptor Observatorium** del menú Inicio y, si se elige, en el escritorio. Trae todo lo
+  que necesita (GTK 2 y las demás bibliotecas): no hay que instalar nada más. Está en español, inglés, francés y
+  portugués, según el idioma de Windows.
+- **`telescopium-win7-i686.zip`**, la versión portable: se descomprime en cualquier carpeta y se abre
+  `bin\telescopium.exe`; no instala nada.
+
+Los dos se rehacen solos con cada cambio en main (la acción `.github/workflows/windows.yml`); en un PR, la acción los
+deja en la ejecución, para probarlos antes de fusionar. La versión para Windows **está en desarrollo**.
+
+Se desinstala desde «Agregar o quitar programas» (o «Aplicaciones», en Windows 10 y 11), con la misma regla que en
+Linux: borra solo Telescopium, pregunta si se borran también tus archivos (`%LOCALAPPDATA%\telescopium`; por
+omisión se conservan) y nunca toca lo que comparten todas las apps (`%LOCALAPPDATA%\sculptor-astro-soft`). Sin
+preguntas: `uninstall.exe /S` conserva tus archivos y `uninstall.exe /S /PURGE` los borra; `telescopium-win7-setup.exe
+/S` instala sin preguntas.
 
 ### Compilar desde el código
 
@@ -183,8 +204,8 @@ gmake test
 gmake install              # en /usr/local
 ```
 
-**Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
-Makefile usa `$(shell …)`).
+**Otros Unix:** NetBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el Makefile usa
+`$(shell …)`).
 
 **Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
 
@@ -194,6 +215,18 @@ msgfmt --version                      # viene con gettext
 ```
 
 Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+**Para Windows**, desde Linux, con MinGW-w64 y la pila de GTK 2 para Windows 7 de
+[observatorium/windows](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows) (ahí están los
+paquetes que hacen falta):
+
+```sh
+sh ../observatorium/windows/build-deps.sh       # la pila, en observatorium (unos 8 minutos, una vez)
+sh windows/make-installer.sh ../observatorium   # dist/telescopium-win7-i686.zip y dist/telescopium-win7-setup.exe
+```
+
+El instalador se arma con NSIS (`sudo apt install nsis`) a partir de `windows/installer.nsi`. `make windows
+WINROOT=…` compila solo el programa y las pruebas (`build-win/`).
 
 ### Desinstalar
 
@@ -259,6 +292,9 @@ telescopium --startest extra.ser intra.ser --type newtonian --star-distance 25 -
 ~/.local/share/telescopium/estudios/         los estudios: <id>.json, su miniatura <id>.png y, si hace falta,
                                              una carpeta <id>/ con lo que produce
 ```
+
+En Windows, lo mismo va a `%LOCALAPPDATA%\telescopium` (los estudios en `estudios\`) y lo compartido a
+`%LOCALAPPDATA%\sculptor-astro-soft`.
 
 El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
 

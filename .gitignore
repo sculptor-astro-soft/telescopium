@@ -6,3 +6,4 @@
 locale/
 /build-win/
 __pycache__/
+dist/
