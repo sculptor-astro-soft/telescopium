@@ -30,9 +30,10 @@ jobs:
           repository: sculptor-astro-soft/observatorium
           path: observatorium
 
+      # 3.11: la GLib 2.56 de la pila usa distutils, que Python 3.12 ya no trae
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
       - name: Herramientas
         run: |
