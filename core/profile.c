@@ -47,7 +47,7 @@ static double num_or_nan(const JVal *o, const char *key)
 static const char *KNOWN[] = { "format", "version", "updated", "source", "observer", "gear", "places", "sites", "site", NULL };
 static const char *KNOWN_GEAR[] = { "id", "kind", "name", "aperture", "focal", "afov", "factor", "magnification", NULL };
 static const char *KNOWN_BINO[] = { "id", "kind", "name", "aperture", "focal", "afov", "factor", "magnification", "tfov", NULL };
-static const char *KNOWN_PLACE[] = { "id", "name", "lat", "lon", "elev", "height", "tz", "default", NULL };
+static const char *KNOWN_PLACE[] = { "id", "name", "lat", "lon", "elev", "height", "tz", "default", "bortle", "sqm", "nelm", NULL };
 
 static int in_list(const char *const *list, const char *key)
 {
@@ -113,6 +113,9 @@ static void read_places(SasProfile *p, const JVal *a)
         e->lon = json_num(json_get(o, "lon"), 0);
         e->height = json_num(json_get(o, "elev"), json_num(json_get(o, "height"), 0));
         read_tz(json_get(o, "tz"), e);
+        e->bortle = json_num(json_get(o, "bortle"), 0);
+        e->sqm = json_num(json_get(o, "sqm"), 0);
+        e->nelm = json_num(json_get(o, "nelm"), 0);
         if (json_bool(json_get(o, "default"), 0) && p->current < 0) p->current = p->nsites;
         p->nsites++;
     }
@@ -329,6 +332,9 @@ int sas_profile_save(SasProfile *p, const char *path, const char *app)
             fprintf(f, ", \"tz\": \"GMT%c%02d:%02d\"", s->tz_hours < 0 ? '-' : '+', min / 60, min % 60);
         }
         if (i == p->current) fputs(", \"default\": true", f);
+        if (s->bortle > 0) put_field(f, &first, "bortle", s->bortle);
+        if (s->sqm > 0) put_field(f, &first, "sqm", s->sqm);
+        if (s->nelm > 0) put_field(f, &first, "nelm", s->nelm);
         put_unknown(f, original(p, "places", s->id, s->name, 1), KNOWN_PLACE);
         fputc('}', f);
     }
@@ -362,7 +368,13 @@ int sas_profile_set_site(SasProfile *p, const SasSite *s)
     if (s->id[0]) copy(id, sizeof id, s->id);
     else if (i < had) copy(id, sizeof id, p->sites[i].id);
     else new_id(id, sizeof id);
+    SasSite old;
+    memset(&old, 0, sizeof old);
+    if (i < had) old = p->sites[i];
     p->sites[i] = *s;
+    if (!(s->bortle > 0)) p->sites[i].bortle = old.bortle;
+    if (!(s->sqm > 0)) p->sites[i].sqm = old.sqm;
+    if (!(s->nelm > 0)) p->sites[i].nelm = old.nelm;
     copy(p->sites[i].id, sizeof p->sites[i].id, id);
     p->current = i;
     return i;

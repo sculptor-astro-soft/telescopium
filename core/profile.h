@@ -24,7 +24,8 @@
  *                   "tz": "America/Montevideo", "default": true } ]
  *               lat y lon en grados (WGS 84, Este positiva), elev en m; tz: el huso de la base de husos horarios, o
  *               "GMT-03:00" si es una diferencia fija; sin la clave, la hora del sistema. default: el lugar en uso.
- *               Android agrega bortle, nelm y min_alt, que acá solo se conservan.
+ *               Si se saben: bortle (clase), sqm (mag/″² en el cenit) y nelm (magnitud límite a ojo).
+ *               Android agrega min_alt, que acá solo se conserva.
  *   }
  *
  * La versión 1 de escritorio (sites, site, height, tz en horas y binoculars con el campo en afov) se lee igual, y al
@@ -54,6 +55,7 @@ typedef struct {
     double tz_hours;          /* sin tz: la diferencia fija con UTC, o NAN, la hora del sistema */
     char   tz[48];            /* el huso con nombre, "America/Montevideo"; "" si no hay */
     char   id[48];            /* "" en uno nuevo: se le inventa al agregarlo */
+    double bortle, sqm, nelm; /* clase de Bortle, brillo en el cenit (mag/″²) y magnitud límite a ojo; 0 si no se sabe */
 } SasSite;
 
 typedef struct {
@@ -77,7 +79,8 @@ int  sas_profile_load(SasProfile *p, const char *path);
 int  sas_profile_save(SasProfile *p, const char *path, const char *app);
 void sas_profile_free(SasProfile *p);
 
-/* Agrega o reemplaza (por nombre) un sitio y lo deja en uso; devuelve su índice. Al reemplazar conserva el id. */
+/* Agrega o reemplaza (por nombre) un sitio y lo deja en uso; devuelve su índice. Al reemplazar conserva el id y,
+ * si vienen en 0, bortle, sqm y nelm. */
 int  sas_profile_set_site(SasProfile *p, const SasSite *s);
 void sas_profile_remove_site(SasProfile *p, int i);
 /* Agrega o reemplaza (por id) un equipo; con id vacío le inventa uno. Devuelve su índice. */
