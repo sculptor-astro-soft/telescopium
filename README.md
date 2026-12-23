@@ -313,7 +313,8 @@ telescopium --startest extra.ser intra.ser --type newtonian --star-distance 25 -
 ## Datos y archivos
 
 ```
-~/.config/sculptor-astro-soft/profile.json   el perfil compartido: los telescopios (nombre, abertura y focal)
+~/.config/sculptor-astro-soft/profile.json   el perfil compartido, el mismo de Android: los telescopios
+                                             (nombre, abertura y focal) y el lugar por defecto
 ~/.config/telescopium/instruments.json       lo que solo usa Telescopium: tipo, obstrucción, araña, cámara,
                                              espejos y superficies de vidrio con su tratamiento
 ~/.config/telescopium/desktop.ini            preferencias, la vista y el último estudio abierto
