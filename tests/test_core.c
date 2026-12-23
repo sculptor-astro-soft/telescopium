@@ -211,6 +211,21 @@ static void test_profile(void)
     f = fopen(path, "r");
     char buf[4096]; size_t k = fread(buf, 1, sizeof buf - 1, f); buf[k] = 0; fclose(f);
     CHECK(strstr(buf, "\"future\"") != NULL, "las claves desconocidas se conservan");
+    /* el de Android, versión 2: el lugar por defecto, y lo que hay dentro de un equipo o de un lugar no se pierde */
+    f = fopen(path, "w");
+    fputs("{\"format\":\"sculptor-profile\",\"version\":2,\"gear\":[{\"id\":\"t1\",\"kind\":\"telescope\",\"name\":\"R80\",\"aperture\":80,"
+          "\"focal\":1200,\"motor\":true}],\"places\":[{\"id\":\"a\",\"name\":\"Rocha\",\"lat\":-34.48,\"lon\":-54.33},{\"id\":\"b\",\"name\":"
+          "\"El Pinar\",\"lat\":-34.8,\"lon\":-55.9,\"elev\":20,\"tz\":\"America/Montevideo\",\"bortle\":5,\"default\":true}]}", f);
+    fclose(f);
+    sas_profile_load(&p, path);
+    CHECK(p.nsites == 2 && p.current == 1 && p.sites[1].height == 20, "el lugar por defecto de places");
+    g = p.gear[0]; g.focal = 1210;
+    sas_profile_set_gear(&p, &g);
+    CHECK(sas_profile_save(&p, path, "telescopium") == 1, "guardar el perfil de la versión 2");
+    sas_profile_free(&p);
+    f = fopen(path, "r"); k = fread(buf, 1, sizeof buf - 1, f); buf[k] = 0; fclose(f);
+    CHECK(strstr(buf, "\"focal\": 1210, \"motor\": true}") && strstr(buf, "\"default\": true, \"bortle\": 5}")
+          && strstr(buf, "\"version\": 2") && !strstr(buf, "sites"), "se escribe con los nombres de Android");
     unlink(path); rmdir(dir);
 }
 
