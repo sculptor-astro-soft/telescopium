@@ -136,14 +136,17 @@ Cairo.
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/telescopium/releases/download/windows/telescopium-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://sculptor-astro.net/escritorio/telescopium.html) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh telescopium`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-Para Windows 7 en adelante (7, 8, 8.1, 10 y 11, de 32 o 64 bits), en el release
-[«windows»](https://github.com/sculptor-astro-soft/telescopium/releases/tag/windows):
+El instalador y la versión portable para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11, de 32 bits; anda también en
+los de 64) se consiguen en la [página de Telescopium](https://sculptor-astro.net/escritorio/telescopium.html), junto
+con el instalador de toda la suite. Instala en `Archivos de programa\Sculptor Observatorium\Telescopium`, con acceso
+en el menú Inicio (carpeta «Sculptor Observatorium»), y se desinstala desde **Agregar o quitar programas**. Como no
+está firmado, Windows puede avisar al abrir el instalador: «Más información» → «Ejecutar de todas formas».
 
 - **`telescopium-win7-setup.exe`**, el instalador: instala en «Archivos de programa\Sculptor Observatorium\Telescopium»,
   con un acceso en la carpeta **Sculptor Observatorium** del menú Inicio y, si se elige, en el escritorio. Trae todo lo
@@ -152,8 +155,7 @@ Para Windows 7 en adelante (7, 8, 8.1, 10 y 11, de 32 o 64 bits), en el release
 - **`telescopium-win7-i686.zip`**, la versión portable: se descomprime en cualquier carpeta y se abre
   `bin\telescopium.exe`; no instala nada.
 
-Los dos se rehacen solos con cada cambio en main (la acción `.github/workflows/windows.yml`); en un PR, la acción los
-deja en la ejecución, para probarlos antes de fusionar. La versión para Windows **está en desarrollo**.
+La versión para Windows **está en desarrollo**.
 
 Se desinstala desde «Agregar o quitar programas» (o «Aplicaciones», en Windows 10 y 11), con la misma regla que en
 Linux: borra solo Telescopium, pregunta si se borran también tus archivos (`%LOCALAPPDATA%\telescopium`; por
@@ -172,9 +174,6 @@ sh windows/make-installer.sh ../observatorium   # dist/telescopium-win7-i686.zip
 
 El instalador se arma con NSIS (`sudo apt install nsis`) a partir de `windows/installer.nsi`. `make windows
 WINROOT=…` compila solo el programa y las pruebas (`build-win/`).
-
-Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
-[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
 
 ### Con la suite
 
