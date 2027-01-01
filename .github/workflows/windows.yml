@@ -1,3 +1,9 @@
+# Desde enero de 2027 este archivo no publica nada: en este repo público solo compila, para comprobar que la
+# versión de Windows no se rompe, y no guarda artefactos. Los instaladores los arma y los guarda el repo privado
+# sculptor-astro-soft/windows-builds, que llama a este mismo archivo (workflow_call). No volver a agregar la
+# subida al release «windows» ni artefactos públicos. El Makefile y el script de NSIS siguen acá: son parte del
+# código fuente según la GPL.
+#
 # Telescopium para Windows: con cada cambio en main arma el instalador y el zip portable y los publica en el release
 # «windows» (siempre la misma dirección de descarga). Con una etiqueta v* los publica además en el release de esa
 # versión. En un PR solo lo arma (queda en la ejecución, como artefacto), sin publicar nada. También se puede correr
@@ -8,6 +14,7 @@
 name: Windows
 
 on:
+  workflow_call:   # lo llama sculptor-astro-soft/windows-builds (privado), que guarda los instaladores
   push:
     branches: [main]
     tags: ['v*']
@@ -15,10 +22,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: windows-${{ github.ref }}
+  group: windows-telescopium-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -28,6 +35,7 @@ jobs:
       - name: Telescopium
         uses: actions/checkout@v4
         with:
+          repository: sculptor-astro-soft/telescopium
           path: telescopium
 
       - name: Sculptor Observatorium (la pila para Windows)
@@ -63,45 +71,8 @@ jobs:
         run: sh telescopium/windows/make-installer.sh observatorium
 
       - name: Guardar en la ejecución
+        if: github.repository == 'sculptor-astro-soft/windows-builds'   # en el repo público no se guarda nada
         uses: actions/upload-artifact@v4
         with:
           name: telescopium-windows
           path: telescopium/dist/*
-
-      - name: Publicar en el release «windows»
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        working-directory: telescopium
-        run: |
-          SHA=$(git rev-parse --short HEAD)
-          NOTES="Última compilación de main ($SHA, $(date -u +%Y-%m-%d)) para Windows 7 en adelante, 32 bits.
-
-          - **telescopium-win7-setup.exe**: instala en Program Files y pone el acceso en el menú Inicio, carpeta «Sculptor Observatorium». Se desinstala desde «Agregar o quitar programas».
-          - **telescopium-win7-i686.zip**: se descomprime en cualquier lugar y se abre bin\\telescopium.exe. No instala nada.
-
-          Se rehace sola con cada cambio. Es una versión en desarrollo."
-          if gh release view windows >/dev/null 2>&1; then
-            gh release edit windows --title "Telescopium para Windows (última de main)" --notes "$NOTES" --prerelease
-          else
-            gh release create windows --title "Telescopium para Windows (última de main)" --notes "$NOTES" \
-              --prerelease --target "$GITHUB_SHA"
-          fi
-          gh release upload windows dist/* --clobber
-          # fuera lo que no se armó ahora (nombres viejos, pruebas)
-          for a in $(gh release view windows --json assets --jq '.assets[].name'); do
-            [ -f "dist/$a" ] || gh release delete-asset windows "$a" --yes
-          done
-          # la etiqueta sigue al commit compilado
-          git tag -f windows "$GITHUB_SHA"
-          git push -f origin refs/tags/windows
-
-      - name: Publicar en el release de la versión
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        working-directory: telescopium
-        run: |
-          TAG=${GITHUB_REF#refs/tags/}
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Telescopium $TAG" --notes ""
-          gh release upload "$TAG" dist/* --clobber
