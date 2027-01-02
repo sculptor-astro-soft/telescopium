@@ -615,6 +615,7 @@ static void act_full(GtkAction *x, App *a) { (void)x; set_full(a, !a->full); }
 static void act_quit(GtkAction *x, App *a) { (void)x; (void)a; gtk_main_quit(); }
 static void act_prefs(GtkAction *x, App *a) { (void)x; ts_prefs_dialog(a); }
 static void act_keys(GtkAction *x, App *a) { (void)x; ts_keys_dialog(a); }
+static void act_guide(GtkAction *x, App *a) { (void)x; ts_help_dialog(a); }
 static void act_about(GtkAction *x, App *a) { (void)x; ts_about_dialog(a); }
 
 static const GtkActionEntry ACTIONS[] = {
@@ -645,6 +646,7 @@ static const GtkActionEntry ACTIONS[] = {
     { "Perfect", "tp-perfect", N_("_Perfecto"), NULL, N_("Todas las aberraciones a cero (Z)"), G_CALLBACK(act_perfect) },
     { "Full", GTK_STOCK_FULLSCREEN, N_("_Pantalla completa"), "F11", N_("P o F11; Esc para salir"), G_CALLBACK(act_full) },
     { "Prefs", NULL, N_("_Preferencias…"), NULL, N_("Presentación, tema, idioma"), G_CALLBACK(act_prefs) },
+    { "Guide", GTK_STOCK_HELP, N_("_Guía de uso"), NULL, NULL, G_CALLBACK(act_guide) },
     { "Keys", NULL, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
     { "About", NULL, N_("_Acerca de Sculptor Telescopium"), NULL, NULL, G_CALLBACK(act_about) },
 };
@@ -676,7 +678,7 @@ static const char *UI =
     "<menu action='ViewMenu'><menuitem action='ViewFocus'/><menuitem action='ViewStarTest'/><menuitem action='ViewWave'/>"
     "<menuitem action='ViewMtf'/><menuitem action='ViewEe'/><menuitem action='ViewRonchi'/><menuitem action='ViewFit'/><separator/><menuitem action='Night'/><menuitem action='Full'/></menu>"
     "<menu action='EditMenu'><menuitem action='Prefs'/></menu>"
-    "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='About'/></menu>"
+    "<menu action='HelpMenu'><menuitem action='Guide'/><menuitem action='Keys'/><menuitem action='About'/></menu>"
     "</menubar>"
     "<toolbar name='Tools'><toolitem action='NewSim'/><toolitem action='Pdf'/><separator/>"
     "<toolitem action='ViewFocus'/><toolitem action='ViewStarTest'/><toolitem action='ViewWave'/><toolitem action='ViewMtf'/>"

@@ -123,6 +123,7 @@ void ts_sheet_dialog(App *a, const TsScope *sc);
 int  ts_study_dialog(App *a, TsStudy *s);   /* nombre y notas; 1 si se aceptó */
 void ts_prefs_dialog(App *a);
 void ts_keys_dialog(App *a);
+void ts_help_dialog(App *a);
 void ts_about_dialog(App *a);
 /* El editor de un instrumento: 1 si se aceptó (y s quedó cambiado). */
 int  ts_scope_dialog(App *a, TsScope *s, const char *title);

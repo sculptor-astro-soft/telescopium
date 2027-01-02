@@ -131,6 +131,7 @@ Cairo.
 - **Línea de comandos** sin ventana: el informe, cualquier vista en PNG y las curvas en CSV.
 - Presentación, ícono, barra de herramientas, visión nocturna (V o F12), pantalla completa (P o F11), F1 con las
   teclas y los cuatro idiomas de la familia (Preferencias → Idioma).
+- **Guía de uso** en el menú Ayuda, en los cuatro idiomas. El texto está en `docs/ayuda/` y entra en el programa al compilar (`tools/make_help.sh`).
 
 ## Instalar
 

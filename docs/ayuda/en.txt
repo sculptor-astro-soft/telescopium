@@ -1,0 +1,61 @@
+# Telescopium user guide
+
+## Overview
+
+Telescopium studies the optical performance of a telescope. It simulates the image of a star through an instrument with its flaws, estimates the real quality of the optics from images of a defocused star, measures seeing from a short video, and designs simple optical systems. It applies to refractors, Newtonians and catadioptrics.
+
+## Instruments
+
+Instruments are defined in the **Instrument** menu: **New instrument** (`N`), **Edit the instrument** (`E`) and **Characteristics** (`C`). The characteristics sheet gathers the values that follow from the aperture and focal length, such as resolving power, limiting magnitude and useful magnifications.
+
+## Studies
+
+Each piece of work is a study, saved automatically and listed in the left panel, grouped by type. **File → New** creates one of four types:
+
+- **Diffraction simulation** (`Ctrl+N`): the theoretical image of a star with the chosen instrument.
+- **Star test**: the analysis of real images of a star on both sides of focus.
+- **Seeing measurement**: the analysis of a short video of a star.
+- **Optical system**: the design of a system, for instance a doublet or a Cassegrain, and its evaluation by ray tracing.
+
+The **Study** menu changes the name and notes (`F2`), duplicates or deletes the study, and exports a PDF report (`Ctrl+P`).
+
+## Simulation
+
+In a simulation you choose the aberrations of the optics, the state of the mirror or lenses, the presence of warm air in the tube, the type of light and atmospheric turbulence. The result is examined in several views, with keys `1` to `7`:
+
+- **In focus**: the image of the star at focus.
+- **Star test**: the star on both sides of focus; `[` and `]` decrease or increase the defocus.
+- **Wavefront**: the error of the optical surface; `I` shows it as an interferogram.
+- **MTF** and **Encircled energy**: the transmitted contrast and the concentration of light.
+- **Star test fit**: the comparison between the measured and the simulated images.
+- **Ronchi and Foucault**: the classic tests of the optical workshop.
+
+`Z` sets every aberration to zero, for comparison with a perfect instrument. `T` generates another turbulence frame and `S` changes the brightness scale.
+
+## Star test with real images
+
+In a star test you load one image of a star inside focus and another outside it. The program estimates the aberrations that best reproduce those images and states the quality of the instrument in the usual measures. **Study → Simulate with the measured aberrations** creates a simulation with those values.
+
+## Seeing measurement
+
+In a seeing measurement you load a video a few seconds long of a bright star. The program measures the motion and distortion of the image and gives the seeing in arcseconds and on the Antoniadi and Pickering scales.
+
+## Export
+
+**File → Export the PDF report** produces the report of the study, and **Save the view as PNG** (`Ctrl+S`) keeps the current view as an image.
+
+## Display
+
+`V` or `F12` turn on night vision; `P` or `F11` full screen. `+`, `−` and the mouse wheel change the magnification of the in-focus image. `Esc` leaves full screen or an edit field.
+
+## Keys
+
+`F1` shows the full list of keys.
+
+## Location of files
+
+Instruments and studies are stored in the user's folder: on GNU/Linux and BSD, in `~/.local/share/telescopium`; on Windows, in `%LOCALAPPDATA%\telescopium`. The observer profile and its instruments are shared by all the programs of the suite.
+
+## Reporting problems
+
+The program is in alpha. Errors or unusual results can be reported to info@sculptor-astro.net or in the GitHub repository, with a description of the problem and, if possible, the images or video that caused it.

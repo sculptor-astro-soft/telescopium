@@ -5276,3 +5276,9 @@ msgid ""
 msgstr ""
 "Uma simulação nova com a frente de onda deste sistema (a λ principal): a "
 "estrela, o star test, a MTF…"
+
+msgid "_Guía de uso"
+msgstr "_Guia de uso"
+
+msgid "Guía de uso"
+msgstr "Guia de uso"
