@@ -5302,3 +5302,9 @@ msgid ""
 msgstr ""
 "Une nouvelle simulation avec le front d’onde de ce système (λ principale) : "
 "l’étoile, le star test, la FTM…"
+
+msgid "_Guía de uso"
+msgstr "_Guide d’utilisation"
+
+msgid "Guía de uso"
+msgstr "Guide d’utilisation"

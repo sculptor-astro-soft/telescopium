@@ -54,7 +54,7 @@ CORE = core/fft.o core/json.o core/jsonw.o core/profile.o core/optics.o core/tur
        core/image.o core/ser.o core/ststack.o core/stfit.o core/seeing.o core/sheet.o core/glass.o core/glass_data.o core/raytrace.o core/rttemplates.o core/rtio.o core/rtplot.o
 CORE += core/sas_compat.o
 
-SRC  = src/settings.o src/sim.o src/draw.o src/report.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/about.o src/sculptor_icons.o \
+SRC  = src/settings.o src/sim.o src/draw.o src/report.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/about.o src/help.o src/sculptor_icons.o \
        src/tp_icons.o src/studies_ui.o src/imgload.o src/sttext.o src/startest_ui.o src/seeing_ui.o src/sheet_ui.o src/system_ui.o src/simextra_ui.o src/i18n.o src/app.o
 
 all: $(APP) $(MO)
@@ -64,6 +64,12 @@ $(APP): $(CORE) $(SRC)
 
 core/%.o: core/%.c core/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(I18N) -c -o $@ $<
+
+# La guía de uso (docs/ayuda/*.txt) va dentro del programa: ver src/help.h.
+src/help_text.h: docs/ayuda/*.txt tools/make_help.sh
+	sh tools/make_help.sh src/help_text.h
+
+src/dialogs.o: src/help_text.h
 
 src/%.o: src/%.c src/*.h core/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Wno-deprecated-declarations -DDATADIR='"$(DATADIR)"' $(I18N) $(GTK_CFLAGS) -c -o $@ $<
@@ -156,6 +162,8 @@ $(WB)/tests/test_core.exe: tests/test_core.c $(WCORE)
 $(WB)/core/%.o: core/%.c core/*.h
 	@mkdir -p $(dir $@)
 	$(WCC) $(WCFLAGS) -c -o $@ $<
+
+$(WB)/src/dialogs.o: src/help_text.h
 
 $(WB)/src/%.o: src/%.c src/*.h core/*.h
 	@mkdir -p $(dir $@)

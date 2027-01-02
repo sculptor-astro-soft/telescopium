@@ -5279,3 +5279,9 @@ msgid ""
 msgstr ""
 "A new simulation with this system’s wavefront (main λ): the star, the star "
 "test, the MTF…"
+
+msgid "_Guía de uso"
+msgstr "_User guide"
+
+msgid "Guía de uso"
+msgstr "User guide"

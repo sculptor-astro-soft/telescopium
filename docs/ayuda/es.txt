@@ -1,0 +1,61 @@
+# Guía de uso de Telescopium
+
+## Descripción general
+
+Telescopium estudia el rendimiento óptico de un telescopio. Permite simular la imagen de una estrella a través de un instrumento con sus defectos, estimar la calidad real de la óptica a partir de imágenes de una estrella desenfocada, medir el seeing con un video corto y diseñar sistemas ópticos sencillos. Es aplicable a refractores, newtonianos y catadióptricos.
+
+## Instrumentos
+
+Los instrumentos se definen en el menú **Instrumento**: **Instrumento nuevo** (`N`), **Editar el instrumento** (`E`) y **Características** (`C`). La hoja de características reúne los valores que se derivan de la abertura y la focal, como el poder resolutivo, la magnitud límite y los aumentos útiles.
+
+## Estudios
+
+Cada trabajo constituye un estudio, que se guarda automáticamente y figura en el panel izquierdo, agrupado por tipo. La orden **Archivo → Nuevo** crea uno de cuatro tipos:
+
+- **Simulación de difracción** (`Ctrl+N`): la imagen teórica de una estrella con el instrumento elegido.
+- **Prueba de star test**: el análisis de imágenes reales de una estrella a ambos lados del foco.
+- **Medición de seeing**: el análisis de un video corto de una estrella.
+- **Sistema óptico**: el diseño de un sistema, por ejemplo un doblete o un Cassegrain, y su evaluación por trazado de rayos.
+
+El menú **Estudio** permite cambiar el nombre y las notas (`F2`), duplicar o borrar el estudio, y exportar un informe en PDF (`Ctrl+P`).
+
+## Simulación
+
+En una simulación se eligen las aberraciones de la óptica, el estado del espejo o de las lentes, la presencia de aire caliente en el tubo, el tipo de luz y la turbulencia atmosférica. El resultado se examina en varias vistas, con las teclas `1` a `7`:
+
+- **En foco**: la imagen de la estrella en el foco.
+- **Star test**: la estrella a ambos lados del foco; `[` y `]` reducen o aumentan el desenfoque.
+- **Frente de onda**: el error de la superficie óptica; `I` lo muestra como interferograma.
+- **MTF** y **Energía encerrada**: el contraste transmitido y la concentración de la luz.
+- **Ajuste del star test**: la comparación entre las imágenes medidas y las simuladas.
+- **Ronchi y Foucault**: las pruebas clásicas del taller óptico.
+
+La tecla `Z` lleva todas las aberraciones a cero, lo que permite comparar con un instrumento perfecto. `T` genera otro cuadro de turbulencia y `S` cambia la escala de brillo.
+
+## Star test con imágenes reales
+
+En una prueba de star test se cargan una imagen de una estrella dentro del foco y otra fuera de él. El programa estima las aberraciones que mejor reproducen esas imágenes y expresa la calidad del instrumento en los indicadores habituales. La orden **Estudio → Simular con las aberraciones medidas** crea una simulación con esos valores.
+
+## Medición del seeing
+
+En una medición de seeing se carga un video de unos segundos de una estrella brillante. El programa mide el movimiento y la deformación de la imagen y expresa el seeing en segundos de arco y en las escalas de Antoniadi y Pickering.
+
+## Exportación
+
+**Archivo → Exportar el informe en PDF** genera el informe del estudio y **Guardar la vista en PNG** (`Ctrl+S`) conserva la vista actual como imagen.
+
+## Visualización
+
+`V` o `F12` activan la visión nocturna; `P` o `F11` la pantalla completa. `+`, `−` y la rueda del mouse modifican la ampliación de la imagen en foco. `Esc` sale de la pantalla completa o de un campo de edición.
+
+## Teclas
+
+La tecla `F1` muestra la lista completa de teclas.
+
+## Ubicación de los archivos
+
+Los instrumentos y los estudios se guardan en la carpeta del usuario: en GNU/Linux y BSD, en `~/.local/share/telescopium`; en Windows, en `%LOCALAPPDATA%\telescopium`. El perfil del observador y sus instrumentos son comunes a todos los programas de la suite.
+
+## Comunicación de errores
+
+El programa se encuentra en versión alfa. Los errores o resultados anómalos pueden comunicarse a info@sculptor-astro.net o en el repositorio de GitHub, con una descripción del problema y, de ser posible, las imágenes o el video que lo produjeron.

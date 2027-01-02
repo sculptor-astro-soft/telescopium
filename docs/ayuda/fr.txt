@@ -1,0 +1,61 @@
+# Guide d’utilisation de Telescopium
+
+## Présentation
+
+Telescopium étudie les performances optiques d’un télescope. Il simule l’image d’une étoile à travers un instrument avec ses défauts, estime la qualité réelle de l’optique à partir d’images d’une étoile défocalisée, mesure le seeing à partir d’une courte vidéo et conçoit des systèmes optiques simples. Il s’applique aux lunettes, aux Newton et aux catadioptriques.
+
+## Instruments
+
+Les instruments se définissent dans le menu **Instrument** : **Nouvel instrument** (`N`), **Modifier l’instrument** (`E`) et **Caractéristiques** (`C`). La fiche des caractéristiques réunit les valeurs qui découlent du diamètre et de la focale, comme le pouvoir séparateur, la magnitude limite et les grossissements utiles.
+
+## Études
+
+Chaque travail constitue une étude, enregistrée automatiquement et présentée dans le panneau de gauche, regroupée par type. La commande **Fichier → Nouveau** crée l’un des quatre types suivants :
+
+- **Simulation de diffraction** (`Ctrl+N`) : l’image théorique d’une étoile avec l’instrument choisi.
+- **Star test** : l’analyse d’images réelles d’une étoile de part et d’autre du foyer.
+- **Mesure du seeing** : l’analyse d’une courte vidéo d’une étoile.
+- **Système optique** : la conception d’un système, par exemple un doublet ou un Cassegrain, et son évaluation par tracé de rayons.
+
+Le menu **Étude** permet de changer le nom et les notes (`F2`), de dupliquer ou de supprimer l’étude, et d’exporter un rapport PDF (`Ctrl+P`).
+
+## Simulation
+
+Dans une simulation, on choisit les aberrations de l’optique, l’état du miroir ou des lentilles, la présence d’air chaud dans le tube, le type de lumière et la turbulence atmosphérique. Le résultat s’examine dans plusieurs vues, avec les touches `1` à `7` :
+
+- **Au foyer** : l’image de l’étoile au foyer.
+- **Star test** : l’étoile de part et d’autre du foyer ; `[` et `]` réduisent ou augmentent la défocalisation.
+- **Front d’onde** : l’erreur de la surface optique ; `I` l’affiche sous forme d’interférogramme.
+- **FTM** et **Énergie encerclée** : le contraste transmis et la concentration de la lumière.
+- **Ajustement du star test** : la comparaison entre les images mesurées et simulées.
+- **Ronchi et Foucault** : les essais classiques de l’atelier d’optique.
+
+La touche `Z` ramène toutes les aberrations à zéro, pour comparer avec un instrument parfait. `T` produit une autre image de turbulence et `S` change l’échelle de luminosité.
+
+## Star test avec des images réelles
+
+Dans un star test, on charge une image d’une étoile en deçà du foyer et une autre au-delà. Le programme estime les aberrations qui reproduisent le mieux ces images et exprime la qualité de l’instrument selon les indicateurs usuels. La commande **Étude → Simuler avec les aberrations mesurées** crée une simulation avec ces valeurs.
+
+## Mesure du seeing
+
+Dans une mesure du seeing, on charge une vidéo de quelques secondes d’une étoile brillante. Le programme mesure le mouvement et la déformation de l’image et exprime le seeing en secondes d’arc et selon les échelles d’Antoniadi et de Pickering.
+
+## Exportation
+
+**Fichier → Exporter le rapport en PDF** produit le rapport de l’étude, et **Enregistrer la vue en PNG** (`Ctrl+S`) conserve la vue courante comme image.
+
+## Affichage
+
+`V` ou `F12` activent la vision nocturne ; `P` ou `F11` le plein écran. `+`, `−` et la molette de la souris modifient le grossissement de l’image au foyer. `Échap` quitte le plein écran ou un champ de saisie.
+
+## Touches
+
+La touche `F1` affiche la liste complète des touches.
+
+## Emplacement des fichiers
+
+Les instruments et les études sont enregistrés dans le dossier de l’utilisateur : sous GNU/Linux et BSD, dans `~/.local/share/telescopium` ; sous Windows, dans `%LOCALAPPDATA%\telescopium`. Le profil de l’observateur et ses instruments sont communs à tous les programmes de la suite.
+
+## Signalement des problèmes
+
+Le programme est en version alpha. Les erreurs ou résultats anormaux peuvent être signalés à info@sculptor-astro.net ou dans le dépôt GitHub, avec une description du problème et, si possible, les images ou la vidéo en cause.

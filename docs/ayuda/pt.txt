@@ -1,0 +1,61 @@
+# Guia de uso do Telescopium
+
+## Apresentação
+
+O Telescopium estuda o desempenho óptico de um telescópio. Permite simular a imagem de uma estrela através de um instrumento com seus defeitos, estimar a qualidade real da óptica a partir de imagens de uma estrela desfocada, medir o seeing com um vídeo curto e projetar sistemas ópticos simples. Aplica-se a refratores, newtonianos e catadióptricos.
+
+## Instrumentos
+
+Os instrumentos são definidos no menu **Instrumento**: **Instrumento novo** (`N`), **Editar o instrumento** (`E`) e **Características** (`C`). A folha de características reúne os valores que derivam da abertura e da distância focal, como o poder de resolução, a magnitude limite e os aumentos úteis.
+
+## Estudos
+
+Cada trabalho constitui um estudo, que é salvo automaticamente e aparece no painel esquerdo, agrupado por tipo. O comando **Arquivo → Novo** cria um de quatro tipos:
+
+- **Simulação de difração** (`Ctrl+N`): a imagem teórica de uma estrela com o instrumento escolhido.
+- **Teste de estrela**: a análise de imagens reais de uma estrela dos dois lados do foco.
+- **Medição de seeing**: a análise de um vídeo curto de uma estrela.
+- **Sistema óptico**: o projeto de um sistema, por exemplo um dubleto ou um Cassegrain, e sua avaliação por traçado de raios.
+
+O menu **Estudo** permite mudar o nome e as notas (`F2`), duplicar ou apagar o estudo e exportar um relatório em PDF (`Ctrl+P`).
+
+## Simulação
+
+Em uma simulação escolhem-se as aberrações da óptica, o estado do espelho ou das lentes, a presença de ar quente no tubo, o tipo de luz e a turbulência atmosférica. O resultado é examinado em várias vistas, com as teclas `1` a `7`:
+
+- **Em foco**: a imagem da estrela no foco.
+- **Teste de estrela**: a estrela dos dois lados do foco; `[` e `]` diminuem ou aumentam o desfoque.
+- **Frente de onda**: o erro da superfície óptica; `I` o mostra como interferograma.
+- **MTF** e **Energia contida**: o contraste transmitido e a concentração da luz.
+- **Ajuste do teste de estrela**: a comparação entre as imagens medidas e as simuladas.
+- **Ronchi e Foucault**: os testes clássicos da oficina óptica.
+
+A tecla `Z` leva todas as aberrações a zero, o que permite comparar com um instrumento perfeito. `T` gera outro quadro de turbulência e `S` muda a escala de brilho.
+
+## Teste de estrela com imagens reais
+
+Em um teste de estrela carregam-se uma imagem de uma estrela dentro do foco e outra fora dele. O programa estima as aberrações que melhor reproduzem essas imagens e expressa a qualidade do instrumento nos indicadores habituais. O comando **Estudo → Simular com as aberrações medidas** cria uma simulação com esses valores.
+
+## Medição do seeing
+
+Em uma medição de seeing carrega-se um vídeo de alguns segundos de uma estrela brilhante. O programa mede o movimento e a deformação da imagem e expressa o seeing em segundos de arco e nas escalas de Antoniadi e Pickering.
+
+## Exportação
+
+**Arquivo → Exportar o relatório em PDF** gera o relatório do estudo, e **Salvar a vista em PNG** (`Ctrl+S`) guarda a vista atual como imagem.
+
+## Visualização
+
+`V` ou `F12` ativam a visão noturna; `P` ou `F11` a tela cheia. `+`, `−` e a roda do mouse alteram a ampliação da imagem em foco. `Esc` sai da tela cheia ou de um campo de edição.
+
+## Teclas
+
+A tecla `F1` mostra a lista completa de teclas.
+
+## Localização dos arquivos
+
+Os instrumentos e os estudos são guardados na pasta do usuário: no GNU/Linux e no BSD, em `~/.local/share/telescopium`; no Windows, em `%LOCALAPPDATA%\telescopium`. O perfil do observador e seus instrumentos são comuns a todos os programas da suíte.
+
+## Comunicação de problemas
+
+O programa está em versão alfa. Erros ou resultados anômalos podem ser comunicados a info@sculptor-astro.net ou no repositório do GitHub, com uma descrição do problema e, se possível, as imagens ou o vídeo que o causaram.
